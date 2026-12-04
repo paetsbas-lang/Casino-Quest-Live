@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+  <title>Casino Quest Live</title>
+  <link rel="manifest" href="{{ url_for('static', filename='manifest.webmanifest') }}">
+  <meta name="theme-color" content="#0b3d2e">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="CasinoQuest">
+  <link rel="apple-touch-icon" href="{{ url_for('static', filename='icons/icon-192.png') }}">
+  <link rel="icon" href="{{ url_for('static', filename='icons/icon-192.png') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+  <header id="topbar">
+    <h1>🎰 Casino Quest Live</h1>
+    <div id="wallet">
+      <span id="vip-badge" class="hidden">🎖️</span>
+      <span id="coffre">💎0 🪙0</span>
+      <span id="balance">…</span> 🎩
+      <button id="btn-stats" class="btn small" title="Statistiques">📊</button>
+      <button id="btn-recharge" class="btn small">+1000</button>
+    </div>
+  </header>
+
+  <div id="stats-panel" class="stats-panel hidden">
+    <span>Coups joués : <b id="stat-rounds">0</b></span>
+    <span>Plus gros gain : <b id="stat-biggest">0</b></span>
+    <span>Série en cours : <b id="stat-streak">0</b></span>
+    <span>Meilleure série : <b id="stat-best">0</b></span>
+  </div>
+
+  <nav id="tabs">
+    <button class="tab active" data-game="blackjack">🃏 Blackjack</button>
+    <button class="tab" data-game="baccarat">🎴 Baccarat</button>
+    <button class="tab" data-game="poker">♠️ Poker</button>
+    <button class="tab" data-game="roulette">🎡 Roulette</button>
+    <button class="tab" data-game="duel">⚔️ Duel</button>
+    <button class="tab" data-game="banque">🏦 Banque</button>
+    <button class="tab" data-game="boutique">🛍️ Boutique</button>
+  </nav>
+
+  <main>
+    <section id="game-blackjack" class="game active">
+      <div class="table">
+        <div class="hand-row">
+          <span class="label">Croupier <b id="bj-dealer-value"></b></span>
+          <div id="bj-dealer" class="cards"></div>
+        </div>
+        <div id="bj-message" class="message">Place ta mise pour commencer.</div>
+        <div class="hand-row">
+          <span class="label">Toi <b id="bj-player-value"></b></span>
+          <div id="bj-player" class="cards"></div>
+        </div>
+      </div>
+      <div class="controls" id="bj-controls">
+        <div class="bet-row">
+          <span>Mise :</span>
+          <button class="chip" data-chip="10">10</button>
+          <button class="chip" data-chip="25">25</button>
+          <button class="chip" data-chip="50">50</button>
+          <button class="chip" data-chip="100">100</button>
+          <span class="bet-amount" id="bj-bet">0</span>
+        </div>
+        <button id="bj-deal" class="btn primary">Distribuer</button>
+        <button id="bj-hit" class="btn hidden">Tirer</button>
+        <button id="bj-stand" class="btn hidden">Rester</button>
+        <button id="bj-double" class="btn hidden">Doubler</button>
+      </div>
+    </section>
+
+    <section id="game-baccarat" class="game">
+      <div class="table">
+        <div class="hand-row">
+          <span class="label">Banque <b id="bc-banker-total"></b></span>
+          <div id="bc-banker" class="cards"></div>
+        </div>
+        <div id="bc-message" class="message">Choisis ton pari.</div>
+        <div class="hand-row">
+          <span class="label">Joueur <b id="bc-player-total"></b></span>
+          <div id="bc-player" class="cards"></div>
+        </div>
+      </div>
+      <div class="controls" id="bc-controls">
+        <div class="bet-row">
+          <span>Mise :</span>
+          <button class="chip" data-chip="10">10</button>
+          <button class="chip" data-chip="25">25</button>
+          <button class="chip" data-chip="50">50</button>
+          <button class="chip" data-chip="100">100</button>
+          <span class="bet-amount" id="bc-bet">0</span>
+        </div>
+        <div class="bet-row">
+          <button id="bc-player" class="btn primary">Joueur (×2)</button>
+          <button id="bc-banker" class="btn primary">Banque (×1,95)</button>
+          <button id="bc-tie" class="btn primary">Égalité (×9)</button>
+        </div>
+      </div>
+    </section>
+
+    <section id="game-poker" class="game">
+      <div class="table">
+        <div id="pk-paytable" class="paytable">
+          <span>Quinte flush royale ×250</span><span>Quinte flush ×50</span>
+          <span>Carré ×25</span><span>Full ×9</span><span>Couleur ×6</span>
+          <span>Quinte ×4</span><span>Brelan ×3</span><span>Double paire ×2</span>
+          <span>Paire J+ ×1</span>
+        </div>
+        <div id="pk-message" class="message">Touche une carte pour la garder, puis échange.</div>
+        <div id="pk-hand" class="cards big"></div>
+      </div>
+      <div class="controls" id="pk-controls">
+        <div class="bet-row">
+          <span>Mise :</span>
+          <button class="chip" data-chip="10">10</button>
+          <button class="chip" data-chip="25">25</button>
+          <button class="chip" data-chip="50">50</button>
+          <button class="chip" data-chip="100">100</button>
+          <span class="bet-amount" id="pk-bet">0</span>
+        </div>
+        <button id="pk-deal" class="btn primary">Distribuer</button>
+        <button id="pk-draw" class="btn hidden">Échanger</button>
+      </div>
+    </section>
+
+    <section id="game-roulette" class="game">
+      <div class="table">
+        <div id="rl-result" class="roulette-result hidden">
+          <span id="rl-number" class="rl-number">0</span>
+          <span id="rl-color" class="rl-color"></span>
+        </div>
+        <div id="rl-message" class="message">Choisis ton pari puis lance la roue.</div>
+        <div id="rl-board"></div>
+      </div>
+      <div class="controls" id="rl-controls">
+        <div class="bet-row">
+          <span>Mise :</span>
+          <button class="chip" data-chip="10">10</button>
+          <button class="chip" data-chip="25">25</button>
+          <button class="chip" data-chip="50">50</button>
+          <button class="chip" data-chip="100">100</button>
+          <span class="bet-amount" id="rl-bet">0</span>
+        </div>
+        <div class="bet-row outside-row">
+          <button class="btn outside" data-bet="red">Rouge</button>
+          <button class="btn outside" data-bet="black">Noir</button>
+          <button class="btn outside" data-bet="even">Pair</button>
+          <button class="btn outside" data-bet="odd">Impair</button>
+          <button class="btn outside" data-bet="low">1-18</button>
+          <button class="btn outside" data-bet="high">19-36</button>
+        </div>
+        <button id="rl-spin" class="btn primary" disabled>Lancer la roue</button>
+      </div>
+    </section>
+    <section id="game-duel" class="game">
+      <div class="table">
+        <div class="duel-scores">
+          <span>Toi — tas <b id="dl-player-pile">22</b> · gagnées <b id="dl-player-won">0</b></span>
+          <span id="dl-color" class="duel-color">Atout : rouge</span>
+          <span>Jemo — tas <b id="dl-ai-pile">22</b> · gagnées <b id="dl-ai-won">0</b></span>
+        </div>
+        <div id="dl-message" class="message">Nouvelle partie, puis retourne une carte !</div>
+        <div class="duel-arena">
+          <div id="dl-player-card" class="cards big"></div>
+          <span class="vs">VS</span>
+          <div id="dl-ai-card" class="cards big"></div>
+        </div>
+      </div>
+      <div class="controls">
+        <button id="dl-new" class="btn">Nouvelle partie</button>
+        <button id="dl-flip" class="btn primary">Retourner !</button>
+      </div>
+    </section>
+
+    <section id="game-banque" class="game">
+      <div class="table">
+        <div id="bn-message" class="message">Bienvenue à la banque : 1 🪙 = 10 🎩, 1 💎 = 100 🎩.</div>
+        <div class="bank-vault">
+          <span>💎 <b id="bn-diamonds">0</b></span>
+          <span>🪙 <b id="bn-pieces">0</b></span>
+          <span>🎩 <b id="bn-jetons">0</b></span>
+        </div>
+        <div class="bank-grid">
+          <button class="btn bank-btn" data-dir="jetons_vers_pieces" data-amount="10">100 🎩 → 10 🪙</button>
+          <button class="btn bank-btn" data-dir="pieces_vers_jetons" data-amount="10">10 🪙 → 100 🎩</button>
+          <button class="btn bank-btn" data-dir="pieces_vers_diamants" data-amount="10">100 🪙 → 10 💎</button>
+          <button class="btn bank-btn" data-dir="diamants_vers_pieces" data-amount="10">10 💎 → 100 🪙</button>
+          <button class="btn bank-btn" data-dir="jetons_vers_diamants" data-amount="1">100 🎩 → 1 💎</button>
+          <button class="btn bank-btn" data-dir="diamants_vers_jetons" data-amount="1">1 💎 → 100 🎩</button>
+        </div>
+      </div>
+    </section>
+
+    <section id="game-boutique" class="game">
+      <div class="table">
+        <div id="sh-message" class="message">Des objets de prestige, payables en 🎩 🪙 💎.</div>
+        <div id="sh-items" class="shop-grid"></div>
+      </div>
+    </section>
+  </main>
+
+  <div id="jemo" class="jemo">
+    <div id="jemo-bubble" class="jemo-bubble">
+      <span id="jemo-text">Bienvenue au Casino Quest Live ! Je suis Jemo, ton croupier attitré. Installe-toi, la table est à toi…</span>
+    </div>
+    <div class="jemo-avatar">
+      <span class="jemo-face">🎩</span>
+      <span class="jemo-name">Jemo</span>
+    </div>
+  </div>
+
+  <script src="{{ url_for('static', filename='js/sfx.js') }}"></script>
+  <script src="{{ url_for('static', filename='js/jemo.js') }}"></script>
+  <script src="{{ url_for('static', filename='js/app.js') }}"></script>
+  <script>
+    if ("serviceWorker" in navigator) {
+      navigator.serviceWorker.register("/static/sw.js").catch(() => {});
+    }
+  </script>
+</body>
+</html>
