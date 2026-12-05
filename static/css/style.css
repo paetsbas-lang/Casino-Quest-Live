@@ -366,3 +366,69 @@ body.theme-neon {
   --btn: #6a2fb5;
 }
 body.theme-neon #topbar { box-shadow: 0 0 18px rgba(185, 103, 255, 0.6); }
+
+/* ---------- Version ordinateur ---------- */
+
+#kbd-legend {
+  display: none;
+  gap: 18px;
+  justify-content: center;
+  flex-wrap: wrap;
+  padding: 6px 12px;
+  background: var(--panel-dark);
+  font-size: 0.8rem;
+  color: var(--text);
+}
+#kbd-legend kbd {
+  background: var(--panel);
+  border: 1px solid var(--gold);
+  border-radius: 6px;
+  padding: 2px 7px;
+  font-family: inherit;
+  font-weight: bold;
+  color: var(--gold);
+  margin-right: 4px;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  #kbd-legend { display: flex; }
+}
+
+@media (min-width: 1024px) {
+  main { padding: 24px; }
+  .game { max-width: 1150px; gap: 18px; }
+  .table { padding: 28px; gap: 18px; }
+  .card { width: 100px; height: 142px; font-size: 2.4rem; border-radius: 12px; }
+  .cards { min-height: 150px; gap: 12px; }
+  .cards.big { min-height: 160px; }
+  .message { font-size: 1.35rem; }
+  .btn { font-size: 1.2rem; padding: 16px 34px; min-height: 58px; }
+  .chip { width: 64px; height: 64px; font-size: 1.15rem; }
+  #topbar { padding: 14px 32px; }
+  #topbar h1 { font-size: 1.6rem; }
+  #wallet { font-size: 1.35rem; }
+  .tab { font-size: 1.2rem; padding: 16px 14px; }
+  #rl-board .spot { min-height: 60px; font-size: 1.25rem; padding: 14px 0; }
+  .rl-number { width: 80px; height: 80px; font-size: 2.2rem; }
+  .roulette-result { font-size: 1.6rem; }
+  .duel-arena { gap: 40px; min-height: 160px; }
+  .vs { font-size: 1.8rem; }
+  .duel-scores { font-size: 1.1rem; }
+  .bank-vault { font-size: 1.5rem; gap: 40px; }
+  .shop-item { padding: 20px; }
+  .shop-emoji { font-size: 2.8rem; }
+  .paytable { font-size: 1rem; gap: 8px; }
+  .btn:hover:not(:disabled) { filter: brightness(1.12); transform: translateY(-1px); }
+  .tab:hover { filter: brightness(1.12); }
+  .spot:hover { outline: 2px solid var(--gold); }
+  .chip:hover { outline: 2px solid var(--gold); }
+  .card-slot { cursor: pointer; }
+
+  .jemo {
+    bottom: 20px;
+    right: 20px;
+    max-width: 460px;
+  }
+  .jemo-face { width: 76px; height: 76px; font-size: 2.3rem; }
+  .jemo-bubble { font-size: 1.05rem; padding: 14px 18px; }
+}

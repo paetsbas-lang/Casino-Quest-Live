@@ -55,6 +55,13 @@ L'app s'ouvre alors en plein écran avec sa propre icône, comme une application
 | 🏦 Banque | Échanges 1 🪙 = 10 🎩 et 1 💎 = 100 🎩 |
 | 🛍️ Boutique | Objets cosmétiques : badge VIP, couronne de Jemo, thèmes Or et Néon |
 
+## Version ordinateur
+
+L'interface s'adapte automatiquement aux grands écrans (tables plus vastes, cartes
+plus grandes, effets de survol). Sur ordinateur, des raccourcis clavier sont
+disponibles : `Espace` action principale, `T` tirer, `R` rester, `D` doubler,
+`1-5` garder une carte au poker, `N` nouvelle partie de Duel.
+
 ## Verrou PIN (hébergement en ligne)
 
 Pour rendre l'app accessible uniquement avec un code (hébergement sur Render,

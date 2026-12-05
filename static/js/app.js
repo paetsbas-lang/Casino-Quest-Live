@@ -479,6 +479,48 @@ async function shopBuy(itemId) {
   }
 }
 
+/* ---------- Clavier (version ordinateur) ---------- */
+
+function activeGame() {
+  const active = document.querySelector(".game.active");
+  return active ? active.id.replace("game-", "") : null;
+}
+
+function togglePokerHold(i) {
+  if (state.poker.phase !== "draw") return;
+  if (state.poker.holds.has(i)) state.poker.holds.delete(i);
+  else state.poker.holds.add(i);
+  renderPokerHand(true);
+}
+
+document.addEventListener("keydown", (e) => {
+  if (e.repeat || e.target.tagName === "INPUT") return;
+  const game = activeGame();
+  const key = e.key.toLowerCase();
+
+  if (e.key === " ") {
+    e.preventDefault();
+    if (game === "blackjack") {
+      if (!$("#bj-deal").classList.contains("hidden")) bjDeal();
+    } else if (game === "poker") {
+      if (!$("#pk-draw").classList.contains("hidden")) pkDraw();
+      else pkDeal();
+    } else if (game === "roulette" && !$("#rl-spin").disabled) rlSpin();
+    else if (game === "duel") duelPlay();
+    return;
+  }
+
+  if (game === "blackjack" && !$("#bj-hit").classList.contains("hidden")) {
+    if (key === "t") bjAction("hit");
+    else if (key === "r") bjAction("stand");
+    else if (key === "d") bjAction("double");
+  } else if (game === "poker" && "12345".includes(key)) {
+    togglePokerHold(Number(key) - 1);
+  } else if (key === "n" && game === "duel") {
+    duelNew();
+  }
+});
+
 /* ---------- Init ---------- */
 
 document.querySelectorAll(".tab").forEach((tab) => {
