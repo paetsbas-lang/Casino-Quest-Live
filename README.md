@@ -70,7 +70,9 @@ principale, `T` tirer, `R` rester, `D` doubler, `1-5` garder une carte au poker,
 ## Animations et effets
 
 - Cartes qui volent depuis le sabot à chaque distribution.
-- Rouleaux de la machine à sous qui tourbillonnent avec un effet de suspense.
+- **Roue de roulette qui tourne en temps réel** : 5 tours complets et le numéro gagnant
+  s'arrête sous le pointeur doré.
+- Rouleaux de la machine à sous qui tourbillonnent puis se bloquent l'un après l'autre.
 - Pluie de confettis sur les gros gains et le jackpot.
 - Effets sonores générés en direct (Web Audio), désactivables en coupant le son.
 - Jemo commente les jackpots, les séries de Hi-Lo, le bonus quotidien et plus encore.

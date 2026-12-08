@@ -72,7 +72,7 @@ const state = {
   blackjack: { bet: 0, phase: "idle" },
   baccarat: { bet: 0 },
   poker: { bet: 0, holds: new Set(), phase: "idle", hand: [] },
-  roulette: { bet: 0, betType: null, value: null, variant: "eu" },
+  roulette: { bet: 0, betType: null, value: null, variant: "eu", spinning: false },
   slots: { bet: 0, spinning: false },
   hilo: { bet: 0, phase: "idle" },
 };
@@ -350,6 +350,47 @@ function buildRouletteBoard() {
 
 const RED_NUMBERS = new Set([1, 3, 5, 7, 9, 12, 14, 16, 18, 19, 21, 23, 25, 27, 30, 32, 34, 36]);
 
+/* Ordre réel des cases sur la roue (sens horaire depuis le zéro) */
+const EU_ORDER = [0, 32, 15, 19, 4, 21, 2, 25, 17, 34, 6, 27, 13, 36, 11, 30, 8, 23, 10, 5, 24, 16, 33, 1, 20, 14, 31, 9, 22, 18, 29, 7, 28, 12, 35, 3, 26];
+const US_ORDER = [0, 28, 9, 26, 30, 11, 7, 20, 32, 17, 5, 22, 34, 15, 3, 24, 36, 13, 1, "00", 27, 10, 25, 29, 12, 8, 19, 31, 18, 6, 21, 33, 16, 4, 23, 35, 14, 2];
+
+function wheelColor(n) {
+  if (n === 0 || n === "00") return "green";
+  return RED_NUMBERS.has(n) ? "red" : "black";
+}
+
+function buildRouletteWheel() {
+  const wheel = $("#rl-wheel");
+  if (!wheel) return;
+  const order = state.roulette.variant === "us" ? US_ORDER : EU_ORDER;
+  const seg = 360 / order.length;
+  const stops = order.map((n, i) => `${wheelColor(n)} ${i * seg}deg ${(i + 1) * seg}deg`).join(", ");
+  wheel.style.background = `conic-gradient(${stops})`;
+  wheel.innerHTML = "";
+  order.forEach((n, i) => {
+    const span = document.createElement("span");
+    span.textContent = String(n);
+    span.style.transform = `rotate(${i * seg + seg / 2}deg) translate(-50%, calc(-1 * var(--label-r)))`;
+    wheel.appendChild(span);
+  });
+}
+
+let rlRotation = 0;
+
+async function animateRoulette(number) {
+  const wheel = $("#rl-wheel");
+  if (!wheel) return;
+  const order = state.roulette.variant === "us" ? US_ORDER : EU_ORDER;
+  const idx = order.indexOf(number === "00" ? "00" : Number(number));
+  if (idx === -1) return;
+  const seg = 360 / order.length;
+  const center = idx * seg + seg / 2;
+  const base = Math.ceil(rlRotation / 360) * 360;
+  rlRotation = base + 5 * 360 + ((360 - center) % 360);
+  wheel.style.transform = `rotate(${rlRotation}deg)`;
+  await new Promise((resolve) => setTimeout(resolve, 3600));
+}
+
 function selectOutside(betType) {
   document.querySelectorAll("#rl-board .spot").forEach((s) => s.classList.remove("selected"));
   document.querySelectorAll(".btn.outside").forEach((b) => b.classList.toggle("selected", b.dataset.bet === betType));
@@ -360,6 +401,8 @@ function selectOutside(betType) {
 
 async function rlSpin() {
   if (!state.roulette.bet) return msg("#rl-message", "Choisis d'abord une mise.");
+  if (state.roulette.spinning) return;
+  state.roulette.spinning = true;
   try {
     const data = await api("/api/roulette/spin", {
       bet_type: state.roulette.betType,
@@ -367,6 +410,8 @@ async function rlSpin() {
       amount: state.roulette.bet,
       variant: state.roulette.variant,
     });
+    Sfx.spin();
+    await animateRoulette(data.number);
     const el = $("#rl-result");
     el.classList.remove("hidden");
     $("#rl-number").textContent = data.number;
@@ -381,6 +426,8 @@ async function rlSpin() {
     finishRound(data.payout - state.roulette.bet);
   } catch (e) {
     msg("#rl-message", e.message);
+  } finally {
+    state.roulette.spinning = false;
   }
 }
 
@@ -453,21 +500,26 @@ async function slSpin() {
   state.slots.spinning = true;
   const reelEls = [0, 1, 2].map((i) => $(`#sl-reel-${i}`));
   reelEls.forEach((el) => el.classList.add("spinning"));
+  const stopped = [false, false, false];
   const shuffleTimer = setInterval(() => {
-    reelEls.forEach((el) => (el.textContent = SLOT_SYMBOLS[Math.floor(Math.random() * SLOT_SYMBOLS.length)]));
-  }, 90);
-  try {
-    const spinPromise = api("/api/slots/spin", { amount: state.slots.bet });
-    await new Promise((resolve) => setTimeout(resolve, 900));
-    const data = await spinPromise;
-    clearInterval(shuffleTimer);
     reelEls.forEach((el, i) => {
-      el.classList.remove("spinning");
-      el.textContent = data.reels[i];
-      el.classList.remove("pop");
-      void el.offsetWidth;
-      el.classList.add("pop");
+      if (!stopped[i]) el.textContent = SLOT_SYMBOLS[Math.floor(Math.random() * SLOT_SYMBOLS.length)];
     });
+  }, 80);
+  try {
+    const data = await api("/api/slots/spin", { amount: state.slots.bet });
+    /* Arrêts décalés en temps réel : un rouleau après l'autre, comme en vrai */
+    for (let i = 0; i < 3; i++) {
+      await new Promise((resolve) => setTimeout(resolve, i === 0 ? 1200 : 550));
+      stopped[i] = true;
+      reelEls[i].classList.remove("spinning");
+      reelEls[i].textContent = data.reels[i];
+      reelEls[i].classList.remove("pop");
+      void reelEls[i].offsetWidth;
+      reelEls[i].classList.add("pop");
+      Sfx.chip();
+    }
+    clearInterval(shuffleTimer);
     if (data.won) {
       const jackpot = data.mult >= 20;
       msg("#sl-message", jackpot ? `JACKPOT ! ×${data.mult} ! +${data.payout} jetons 🎉` : `Gagné ! ×${data.mult} — +${data.payout} jetons 🎉`);
@@ -681,6 +733,7 @@ document.querySelectorAll(".tab").forEach((tab) => {
 
 setupChips();
 buildRouletteBoard();
+buildRouletteWheel();
 document.querySelectorAll(".btn.outside").forEach((b) => {
   b.addEventListener("click", () => selectOutside(b.dataset.bet));
 });
@@ -710,6 +763,7 @@ document.querySelectorAll("#rl-controls .variant").forEach((btn) => {
     btn.classList.add("selected");
     state.roulette.variant = btn.dataset.variant;
     buildRouletteBoard();
+    buildRouletteWheel();
   });
 });
 
