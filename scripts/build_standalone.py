@@ -30,7 +30,8 @@ html = re.sub(r'<link rel="icon"[^>]*>\n?', "", html)
 
 scripts = f"<script>\n{sfx}\n</script>\n<script>\n{jemo}\n</script>\n<script>\n{engine}\n</script>\n<script>\n{app_js}\n</script>"
 html = re.sub(r'<script src="\{\{ url_for\(\'static\', filename=\'js/[^"]*\'\) \}\}"></script>\n?', "", html)
-html = re.sub(r'<script>\n?\s*if \("serviceWorker" in navigator\).*?</script>', scripts, html, flags=re.DOTALL)
+# lambda obligatoire : le JS contient des séquences \u que re.sub interpréterait sinon
+html = re.sub(r'<script>\n?\s*if \("serviceWorker" in navigator\).*?</script>', lambda m: scripts, html, flags=re.DOTALL)
 html = html.replace("<title>Casino Quest Live</title>", "<title>Casino Quest Live — Solo</title>")
 
 out = os.path.join(ROOT, "standalone.html")

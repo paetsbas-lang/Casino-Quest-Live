@@ -204,5 +204,246 @@ const Jemo = (() => {
     show(line);
   }
 
-  return { say };
+  /* ---------- Assistant conversationnel ---------- */
+
+  function normalize(text) {
+    return String(text || "")
+      .toLowerCase()
+      .normalize("NFD")
+      .replace(/[\u0300-\u036f]/g, "")
+      .replace(/[’']/g, "")
+      .replace(/\s+/g, " ")
+      .trim();
+  }
+
+  const pickFrom = (list) => list[Math.floor(Math.random() * list.length)];
+
+  function walletSummary() {
+    const bal = document.getElementById("balance");
+    const coffre = document.getElementById("coffre");
+    return `Tu as actuellement ${bal ? bal.textContent : "?"} jetons 🎩, et ton coffre contient ${coffre ? coffre.textContent : "?"}. La fortune te va bien !`;
+  }
+
+  const REPLIES = [
+    {
+      test: /(bonjour|salut|coucou|bonsoir|hello|\bhey\b|\byo\b)\b/,
+      replies: [
+        "Salut toi ! Prêt à tenter la chance ? Demande-moi une règle, ton solde, ou juste un conseil !",
+        "Bonjour ! La table est chaude et les jetons t'attendent. Que puis-je pour toi ?",
+      ],
+    },
+    {
+      test: /comment (ca|\u00e7a) va|la forme|comment te sens/,
+      replies: [
+        "Nickel ! Les cartes sont mélangées, la roue est huilée et mon sourire est impeccable. Et toi ?",
+        "Très bien, merci ! Je n'ai jamais été aussi bien entouré que par des jetons.",
+      ],
+    },
+    {
+      test: /qui es[- ]tu|ton (nom|pr[ée]nom|histoire)|tappelles|cest quoi jemo|tu es qui/,
+      replies: [
+        "Je suis Jemo, le croupier-assistant du Casino Quest Live. Je distribue les cartes, je fais tourner la roue, et depuis peu je bavarde avec toi !",
+        "Jemo, de mon nom de scène. Croupier le jour, confident de joueurs la nuit.",
+      ],
+    },
+    {
+      test: /(aide|help|que sais[- ]tu|que peux[- ]tu|quoi demander|sujets)/,
+      replies: [
+        "Je peux t'expliquer les règles (blackjack, roulette, poker, baccarat, duel, machine à sous, Hi-Lo), te donner ton solde, la banque, la boutique, un conseil ou une blague. Essaie : « règles de la roulette » !",
+        "Pose-moi une question sur un jeu (« comment jouer au blackjack ? »), sur ton solde, le bonus 🎁, la boutique… ou demande-moi une blague !",
+      ],
+    },
+    {
+      test: /blackjack|vingt[- ]et[- ]un|21 ?$/,
+      replies: [
+        "Au blackjack 🃏 : rapproche-toi de 21 sans dépasser. L'as vaut 1 ou 11, les figures 10. Tu peux tirer (T), rester (R) ou doubler (D). Un blackjack naturel est payé 3:2, et le croupier s'arrête à 17.",
+        "Blackjack : la banque tire jusqu'à 17. Si tu dépasses 21, c'est perdu, même si le croupier déborde après. Doubler double ta mise pour une seule carte supplémentaire !",
+      ],
+    },
+    {
+      test: /roulette/,
+      replies: [
+        "À la roulette 🎡 : mises sur un numéro exact (×35 !) ou en extérieur : rouge/noir, pair/impair, 1-18/19-36 (×2), douzaine/colonne (×3). Le 0 — et le 00 en version 🇺🇸 américaine — fait perdre les paris extérieurs. La roue tourne vraiment, regarde-la !",
+        "Roulette : choisis ta mise, puis une case du tapis ou un bouton extérieur, et lance la roue. Le numéro gagnant s'arrête sous le pointeur doré !",
+      ],
+    },
+    {
+      test: /poker/,
+      replies: [
+        "Poker vidéo « Jacks or Better » ♠️ : choisis ta mise, touche les cartes à GARDER, puis échange les autres. Une paire de valets ou mieux est payée, jusqu'à ×250 pour la quinte flush royale !",
+        "Au poker vidéo, la patience paie : garde tes paires hautes et tente tes couleurs. Le tableau des gains est affiché au-dessus de la main.",
+      ],
+    },
+    {
+      test: /baccarat|punto|banco/,
+      replies: [
+        "Au baccarat 🂴 : parie sur Joueur (×2), Banque (×1,95) ou Égalité (×9). Les mains se comptent modulo 10 et le tirage suit des règles fixes — tu n'as qu'une décision : ta mise !",
+      ],
+    },
+    {
+      test: /duel|bataille/,
+      replies: [
+        "Le Duel ⚔️, c'est ma bataille contre toi : 22 cartes chacun, la plus forte remporte le pli, et l'égalité déclenche une bataille ! Petit plus : gagne avec la couleur atout et tu me voles une carte. Ne t'habitue pas !",
+      ],
+    },
+    {
+      test: /machine (a|à) sous|\bslots?\b|rouleau|jackpot/,
+      replies: [
+        "La machine à sous 🎰 : 3 rouleaux, arrêts décalés pour le suspense. Deux 🍒 = mise ×2, et trois symboles identiques de ×6 (cerises) à ×100 (trois 💎) ! Choisis ta mise et lance.",
+        "Mon record fictif à la machine à sous ? Trois 💎. Enfin… dans mes rêves. À toi de faire mieux !",
+      ],
+    },
+    {
+      test: /hi[- ]?lo|plus ou moins|plus haute|plus basse/,
+      replies: [
+        "Hi-Lo ⬆️⬇️ : une carte visible, la prochaine sera-t-elle plus haute ou plus basse ? L'égalité est POUR toi. Chaque bonne réponse ×1,85 — encaisse (E) avant que la chance ne tourne !",
+      ],
+    },
+    {
+      test: /banque|echang|convertir|convertir|pi[èe]ces?|diamants?|coffre/,
+      replies: [
+        "À la banque 🏦 : 1 🪙 = 10 🎩 et 1 💎 = 100 🎩. Les boutons échangent dans les deux sens. Les 💎 servent surtout aux objets de prestige en boutique !",
+      ],
+    },
+    {
+      test: /boutique|acheter|objet|th[èe]me|couronne|badge|vip/,
+      replies: [
+        "La boutique 🛍️ : badge VIP (500 🎩), ma superbe couronne 👑 (5 🪙), thème Or massif (8 🪙) et thème Néon (1 💎). Franchement, la couronne me va remarquablement bien.",
+      ],
+    },
+    {
+      test: /bonus|cadeau|gratuit|offre/,
+      replies: [
+        "Le bouton 🎁 en haut t'offre 200 jetons gratuits, une fois par jour. Reviens demain, je ressortirai la caisse !",
+      ],
+    },
+    {
+      test: /solde|combien (jai|il me reste|de jetons|de diamants|de pieces)|mon (argent|fortune)|mes jetons|mon coffre/,
+      replies: ["__WALLET__", "__WALLET__"],
+    },
+    {
+      test: /(recharger|plus de jetons|ruin[ée]|fauch[ée]|plus rien|cramer|casse de poches)/,
+      replies: [
+        "Caisse vide ? Le bouton +1000 en haut te ressert des jetons fictifs à volonté. La maison est généreuse — profite, ça n'arrivera jamais en vrai !",
+      ],
+    },
+    {
+      test: /(conseil|astuce|strategie|stratégie|comment gagner|bien jouer)/,
+      replies: [
+        "Mon conseil de croupier : mise petit, préfère les jeux où TU décides (blackjack, Hi-Lo), réclame le bonus 🎁 chaque jour… et souviens-toi que c'est fictif, donc le seul vrai gain, c'est le plaisir !",
+        "L'astuce n°1 du casino : savoir s'arrêter. L'astuce n°2 : demander mon avis. L'astuce n°3 : il n'y a pas d'astuce n°3. 😉",
+      ],
+    },
+    {
+      test: /(blague|drole|drôle|fais[- ]moi rire|marrant)/,
+      replies: [
+        "Pourquoi les fantômes ne jouent pas au casino ? Parce qu'ils ont peur des détecteurs de billets ! 👻",
+        "Un joueur demande : « Vous êtes sûr que cette roue est équilibrée ? » — « Mais oui, elle penche pareil pour tout le monde ! »",
+        "C'est quoi le comble pour un croupier ? Avoir un as dans la manche… et ne pas pouvoir le jouer !",
+      ],
+    },
+    {
+      test: /merci/,
+      replies: [
+        "Avec plaisir ! C'est mon métier de veiller sur toi… et sur les jetons.",
+        "De rien ! Reviens quand tu veux, la table ne ferme jamais.",
+      ],
+    },
+    {
+      test: /(au revoir|bye|bonne nuit|a demain|à demain|adieu|salut à plus)/,
+      replies: [
+        "À bientôt ! La table restera chaude et les jetons t'attendront.",
+        "Bonne route ! Et n'oublie pas ton bonus 🎁 demain.",
+      ],
+    },
+    {
+      test: /(je taime|jtaime|tes le meilleur|tu es genial)/,
+      replies: [
+        "Oh… moi aussi je t'apprécie beaucoup. Mais chut, ne le dis pas à la banque ! 💛",
+        "Merci ! Entre nous, tu es mon joueur préféré. Ne le répète pas aux autres tables.",
+      ],
+    },
+    {
+      test: /(tricheur|triche|arnaque|\bnul\b|stupide|\bbete\b|injuste)/,
+      replies: [
+        "Moi, tricher ?! Un croupier ne triche jamais… il emballe juste la chance avec style !",
+        "Je jure sur ma couronne (fictive) : tout est aléatoire ici. La chance, elle, fait un peu ce qu'elle veut…",
+      ],
+    },
+  ];
+
+  const FALLBACKS = [
+    "Hmm, là tu me dépasses ! Demande-moi plutôt les règles d'un jeu, ton solde, un conseil ou une blague.",
+    "Je ne suis qu'un croupier, pas un génie ! Essaie : « comment jouer au poker » ou « mon solde ».",
+    "Intéressant… mais parlons casino ! Je connais les règles, la banque, la boutique, le bonus 🎁 et quelques blagues.",
+  ];
+
+  function respond(text) {
+    const t = normalize(text);
+    for (const rule of REPLIES) {
+      if (rule.test.test(t)) {
+        const reply = pickFrom(rule.replies);
+        return reply === "__WALLET__" ? walletSummary() : reply;
+      }
+    }
+    return pickFrom(FALLBACKS);
+  }
+
+  /* ---------- Fenêtre de discussion ---------- */
+
+  const chatPanel = document.getElementById("jemo-chat");
+  const chatBox = document.getElementById("jemo-messages");
+  const chatInput = document.getElementById("jemo-input");
+  let greeted = false;
+
+  function scrollChat() {
+    if (chatBox) chatBox.scrollTop = chatBox.scrollHeight;
+  }
+
+  function addMsg(who, text) {
+    if (!chatBox) return null;
+    const div = document.createElement("div");
+    div.className = `chat-msg from-${who}`;
+    div.textContent = text;
+    chatBox.appendChild(div);
+    scrollChat();
+    return div;
+  }
+
+  function toggleChat(force) {
+    if (!chatPanel) return;
+    const show = force !== undefined ? force : chatPanel.classList.contains("hidden");
+    chatPanel.classList.toggle("hidden", !show);
+    if (show && !greeted) {
+      greeted = true;
+      addMsg("jemo", "Coucou ! 🎩 Je suis Jemo, ton croupier qui parle ! Demande-moi les règles d'un jeu, ton solde, un conseil… ou une blague !");
+    }
+    if (show && window.matchMedia("(hover: hover)").matches && chatInput) chatInput.focus();
+  }
+
+  function chat(raw) {
+    const text = String(raw || "").trim();
+    if (!text) return;
+    addMsg("user", text);
+    const pending = addMsg("jemo", "…");
+    setTimeout(() => {
+      if (pending) pending.textContent = respond(text);
+      scrollChat();
+      const jemo = document.getElementById("jemo");
+      if (jemo) {
+        jemo.classList.add("speaking");
+        setTimeout(() => jemo.classList.remove("speaking"), 3000);
+      }
+    }, 350 + Math.random() * 350);
+  }
+
+  document.querySelector(".jemo-avatar")?.addEventListener("click", () => toggleChat());
+  document.getElementById("jemo-form")?.addEventListener("submit", (e) => {
+    e.preventDefault();
+    if (!chatInput) return;
+    chat(chatInput.value);
+    chatInput.value = "";
+  });
+
+  return { say, chat, toggleChat, respond };
 })();

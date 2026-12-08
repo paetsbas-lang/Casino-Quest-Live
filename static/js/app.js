@@ -132,9 +132,13 @@ function msg(id, text) {
   $(id).textContent = text;
 }
 
+/* Préfixes des affichages de mise : ne jamais les deviner, ils diffèrent (blackjack → bj, etc.) */
+const BET_DISPLAY = { blackjack: "bj", baccarat: "bc", poker: "pk", roulette: "rl", slots: "sl", hilo: "hi" };
+
 function setBet(game, amount) {
   state[game].bet = amount;
-  $(`#${game.slice(0, 2)}-bet`).textContent = amount;
+  const display = $(`#${BET_DISPLAY[game]}-bet`);
+  if (display) display.textContent = amount;
 }
 
 const GAME_BY_PREFIX = { bj: "blackjack", bc: "baccarat", pk: "poker", rl: "roulette", sl: "slots", hl: "hilo" };
@@ -308,6 +312,8 @@ async function pkDraw() {
 
 /* ---------- Roulette ---------- */
 
+let boardListenerInstalled = false;
+
 function buildRouletteBoard() {
   const board = $("#rl-board");
   board.innerHTML = "";
@@ -331,6 +337,9 @@ function buildRouletteBoard() {
     spot.dataset.number = n;
     board.appendChild(spot);
   }
+  /* Un seul écouteur, posé une seule fois, même si on reconstruit le tapis */
+  if (boardListenerInstalled) return;
+  boardListenerInstalled = true;
   board.addEventListener("click", (e) => {
     const spot = e.target.closest(".spot");
     if (!spot) return;
@@ -794,8 +803,7 @@ $("#sh-items").addEventListener("click", (e) => {
   if (btn && !btn.disabled) shopBuy(btn.dataset.item);
 });
 
-$("#rl-spin").addEventListener("click", () => Sfx.spin());
-$("#rl-spin").addEventListener("click", rlSpin);
+$("#rl-spin").addEventListener("click", rlSpin); /* le son de roue est joué dans rlSpin */
 
 $("#btn-stats").addEventListener("click", () => {
   $("#stats-panel").classList.toggle("hidden");

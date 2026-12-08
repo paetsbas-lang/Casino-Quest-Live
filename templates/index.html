@@ -282,10 +282,17 @@
   </main>
 
   <div id="jemo" class="jemo">
+    <div id="jemo-chat" class="jemo-chat hidden">
+      <div id="jemo-messages" class="jemo-messages"></div>
+      <form id="jemo-form" class="jemo-form">
+        <input id="jemo-input" type="text" placeholder="Parle à Jemo…" autocomplete="off" maxlength="200">
+        <button type="submit" class="btn small">Envoyer</button>
+      </form>
+    </div>
     <div id="jemo-bubble" class="jemo-bubble">
       <span id="jemo-text">Bienvenue au Casino Quest Live ! Je suis Jemo, ton croupier attitré. Installe-toi, la table est à toi…</span>
     </div>
-    <div class="jemo-avatar">
+    <div class="jemo-avatar" title="Ouvrir la discussion avec Jemo">
       <span class="jemo-face">🎩</span>
       <span class="jemo-name">Jemo</span>
     </div>

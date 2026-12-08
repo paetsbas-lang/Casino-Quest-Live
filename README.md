@@ -77,6 +77,13 @@ principale, `T` tirer, `R` rester, `D` doubler, `1-5` garder une carte au poker,
 - Effets sonores générés en direct (Web Audio), désactivables en coupant le son.
 - Jemo commente les jackpots, les séries de Hi-Lo, le bonus quotidien et plus encore.
 
+## Jemo, l'assistant conversationnel
+
+Touchez l'avatar de Jemo (en bas à gauche) pour ouvrir une **fenêtre de discussion** :
+il répond en français aux questions sur les règles des jeux, votre solde, la banque,
+la boutique, le bonus quotidien, et il donne des conseils ou des blagues. Tout
+fonctionne hors ligne (aucun service externe), dans l'app comme dans `standalone.html`.
+
 ## Verrou PIN (hébergement en ligne)
 
 Pour rendre l'app accessible uniquement avec un code (hébergement sur Render,

@@ -225,6 +225,73 @@ main { flex: 1; padding: 12px 12px 150px; display: flex; }
 
 .jemo.speaking .jemo-bubble { opacity: 1; transform: translateY(-2px); }
 
+/* ---------- Fenêtre de discussion avec Jemo ---------- */
+
+.jemo-avatar { cursor: pointer; }
+
+.jemo-chat {
+  position: fixed;
+  bottom: 100px;
+  left: 12px;
+  width: min(86vw, 340px);
+  max-height: min(54vh, 430px);
+  display: flex;
+  flex-direction: column;
+  background: var(--panel-dark);
+  border: 2px solid var(--gold);
+  border-radius: 16px;
+  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.55);
+  overflow: hidden;
+  z-index: 60;
+}
+.jemo-messages {
+  flex: 1;
+  overflow-y: auto;
+  padding: 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-height: 120px;
+}
+.chat-msg {
+  max-width: 85%;
+  padding: 8px 12px;
+  border-radius: 12px;
+  font-size: 0.92rem;
+  line-height: 1.35;
+  animation: deal-in 0.25s ease;
+}
+.chat-msg.from-jemo {
+  background: #fffdf5;
+  color: #2b2313;
+  border-bottom-left-radius: 4px;
+  align-self: flex-start;
+}
+.chat-msg.from-user {
+  background: var(--gold);
+  color: #231a04;
+  border-bottom-right-radius: 4px;
+  align-self: flex-end;
+  font-weight: 600;
+}
+.jemo-form {
+  display: flex;
+  gap: 6px;
+  padding: 8px;
+  border-top: 1px solid rgba(255, 255, 255, 0.15);
+  background: var(--panel-dark);
+}
+.jemo-form input {
+  flex: 1;
+  min-width: 0;
+  padding: 10px 12px;
+  border-radius: 10px;
+  border: 1px solid rgba(255, 255, 255, 0.3);
+  background: var(--panel);
+  color: var(--text);
+  font-size: 1rem;
+}
+
 .paytable {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
@@ -576,6 +643,12 @@ body.theme-neon #topbar { box-shadow: 0 0 18px rgba(185, 103, 255, 0.6); }
     left: 20px;
     max-width: 460px;
   }
+  .jemo-chat {
+    left: 20px;
+    bottom: 116px;
+    width: 380px;
+  }
+  .chat-msg { font-size: 1rem; }
   .jemo-face { width: 76px; height: 76px; font-size: 2.3rem; }
   .jemo-bubble { font-size: 1.05rem; padding: 14px 18px; }
 }
