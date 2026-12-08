@@ -22,6 +22,7 @@
       <span id="balance">…</span> 🎩
       <button id="btn-stats" class="btn small" title="Statistiques">📊</button>
       <button id="btn-recharge" class="btn small">+1000</button>
+      <button id="btn-bonus" class="btn small bonus-btn" title="Bonus quotidien">🎁</button>
     </div>
   </header>
 
@@ -39,6 +40,9 @@
     <span><kbd>D</kbd>Doubler</span>
     <span><kbd>1-5</kbd>Garder une carte</span>
     <span><kbd>N</kbd>Nouvelle partie</span>
+    <span><kbd>H</kbd>Plus haute</span>
+    <span><kbd>B</kbd>Plus basse</span>
+    <span><kbd>E</kbd>Encaisser</span>
   </div>
 
   <nav id="tabs">
@@ -47,6 +51,8 @@
     <button class="tab" data-game="poker">♠️ Poker</button>
     <button class="tab" data-game="roulette">🎡 Roulette</button>
     <button class="tab" data-game="duel">⚔️ Duel</button>
+    <button class="tab" data-game="slots">🎰 Machine à sous</button>
+    <button class="tab" data-game="hilo">⬆️ Hi-Lo</button>
     <button class="tab" data-game="banque">🏦 Banque</button>
     <button class="tab" data-game="boutique">🛍️ Boutique</button>
   </nav>
@@ -152,6 +158,10 @@
           <button class="chip" data-chip="100">100</button>
           <span class="bet-amount" id="rl-bet">0</span>
         </div>
+        <div class="bet-row variant-row">
+          <button class="btn small variant selected" data-variant="eu">🇪🇺 Européenne</button>
+          <button class="btn small variant" data-variant="us">🇺🇸 Américaine (00)</button>
+        </div>
         <div class="bet-row outside-row">
           <button class="btn outside" data-bet="red">Rouge</button>
           <button class="btn outside" data-bet="black">Noir</button>
@@ -180,6 +190,63 @@
       <div class="controls">
         <button id="dl-new" class="btn">Nouvelle partie</button>
         <button id="dl-flip" class="btn primary">Retourner !</button>
+      </div>
+    </section>
+
+    <section id="game-slots" class="game">
+      <div class="table">
+        <div id="sl-machine" class="slot-machine">
+          <div class="reel" id="sl-reel-0">🍒</div>
+          <div class="reel" id="sl-reel-1">🍋</div>
+          <div class="reel" id="sl-reel-2">🔔</div>
+        </div>
+        <div id="sl-message" class="message">Choisis ta mise et lance les rouleaux !</div>
+      </div>
+      <div class="controls" id="sl-controls">
+        <div class="bet-row">
+          <span>Mise :</span>
+          <button class="chip" data-chip="10">10</button>
+          <button class="chip" data-chip="25">25</button>
+          <button class="chip" data-chip="50">50</button>
+          <button class="chip" data-chip="100">100</button>
+          <span class="bet-amount" id="sl-bet">0</span>
+        </div>
+        <button id="sl-spin" class="btn primary">Lancer !</button>
+        <div class="paytable slot-paytable">
+          <span>3×💎 ×100</span><span>3×7️⃣ ×50</span><span>3×⭐ ×20</span>
+          <span>3×🔔 ×12</span><span>3×🍋 ×8</span><span>3×🍒 ×6</span>
+          <span>2×🍒 ×2</span>
+        </div>
+      </div>
+    </section>
+
+    <section id="game-hilo" class="game">
+      <div class="table">
+        <div class="hilo-status">
+          <span>Série : <b id="hl-streak">0</b></span>
+          <span>Gain en jeu : <b id="hl-potential">0</b> 🎩</span>
+        </div>
+        <div id="hl-message" class="message">Place ta mise : une carte va être tirée.</div>
+        <div class="hilo-arena">
+          <div id="hl-current" class="cards big"></div>
+          <div id="hl-next" class="cards big"></div>
+        </div>
+      </div>
+      <div class="controls" id="hl-controls">
+        <div class="bet-row">
+          <span>Mise :</span>
+          <button class="chip" data-chip="10">10</button>
+          <button class="chip" data-chip="25">25</button>
+          <button class="chip" data-chip="50">50</button>
+          <button class="chip" data-chip="100">100</button>
+          <span class="bet-amount" id="hi-bet">0</span>
+        </div>
+        <div class="bet-row">
+          <button id="hl-start" class="btn primary">Distribuer</button>
+          <button id="hl-up" class="btn hidden">⬆️ Plus haute</button>
+          <button id="hl-down" class="btn hidden">⬇️ Plus basse</button>
+          <button id="hl-cashout" class="btn hidden">💰 Encaisser</button>
+        </div>
       </div>
     </section>
 

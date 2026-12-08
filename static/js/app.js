@@ -43,9 +43,26 @@ const Stats = (() => {
 
 function finishRound(net) {
   Stats.record(net);
-  if (net >= 500) Sfx.bigWin();
-  else if (net > 0) Sfx.win();
+  if (net >= 500) {
+    Sfx.bigWin();
+    confetti(80);
+  } else if (net > 0) Sfx.win();
   else if (net < 0) Sfx.lose();
+}
+
+/* Confettis en emojis purs (aucune image ni librairie) */
+function confetti(count = 60) {
+  const emojis = ["🎉", "✨", "🎊", "💫", "🪙"];
+  for (let i = 0; i < count; i++) {
+    const piece = document.createElement("div");
+    piece.className = "confetti";
+    piece.textContent = emojis[i % emojis.length];
+    piece.style.left = Math.random() * 100 + "vw";
+    piece.style.animationDelay = Math.random() * 0.7 + "s";
+    piece.style.fontSize = 14 + Math.random() * 18 + "px";
+    document.body.appendChild(piece);
+    setTimeout(() => piece.remove(), 3200);
+  }
 }
 
 let balance = 0;
@@ -55,7 +72,9 @@ const state = {
   blackjack: { bet: 0, phase: "idle" },
   baccarat: { bet: 0 },
   poker: { bet: 0, holds: new Set(), phase: "idle", hand: [] },
-  roulette: { bet: 0, betType: null, value: null },
+  roulette: { bet: 0, betType: null, value: null, variant: "eu" },
+  slots: { bet: 0, spinning: false },
+  hilo: { bet: 0, phase: "idle" },
 };
 
 function authHeaders() {
@@ -118,6 +137,8 @@ function setBet(game, amount) {
   $(`#${game.slice(0, 2)}-bet`).textContent = amount;
 }
 
+const GAME_BY_PREFIX = { bj: "blackjack", bc: "baccarat", pk: "poker", rl: "roulette", sl: "slots", hl: "hilo" };
+
 function setupChips() {
   document.querySelectorAll(".controls").forEach((controls) => {
     controls.querySelectorAll(".chip").forEach((chip) => {
@@ -125,8 +146,8 @@ function setupChips() {
         controls.querySelectorAll(".chip").forEach((c) => c.classList.remove("selected"));
         chip.classList.add("selected");
         Sfx.chip();
-        const game = chip.closest(".controls").id.split("-")[0];
-        setBet(game === "bj" ? "blackjack" : game === "bc" ? "baccarat" : game === "pk" ? "poker" : "roulette", Number(chip.dataset.chip));
+        const prefix = chip.closest(".controls").id.split("-")[0];
+        setBet(GAME_BY_PREFIX[prefix] || "roulette", Number(chip.dataset.chip));
       });
     });
   });
@@ -289,10 +310,20 @@ async function pkDraw() {
 
 function buildRouletteBoard() {
   const board = $("#rl-board");
+  board.innerHTML = "";
+  const us = state.roulette.variant === "us";
+  board.classList.toggle("us", us);
   const zero = document.createElement("button");
   zero.className = "spot green zero";
   zero.textContent = "0";
   board.appendChild(zero);
+  if (us) {
+    const doubleZero = document.createElement("button");
+    doubleZero.className = "spot green zero double-zero";
+    doubleZero.textContent = "00";
+    doubleZero.dataset.number = "00";
+    board.appendChild(doubleZero);
+  }
   for (let n = 1; n <= 36; n++) {
     const spot = document.createElement("button");
     spot.className = `spot ${n % 2 === (RED_NUMBERS.has(n) ? 1 : 0) ? "red" : "black"}`;
@@ -308,7 +339,7 @@ function buildRouletteBoard() {
     document.querySelectorAll(".btn.outside").forEach((b) => b.classList.remove("selected"));
     if (spot.dataset.number !== undefined) {
       state.roulette.betType = "straight";
-      state.roulette.value = Number(spot.dataset.number);
+      state.roulette.value = spot.dataset.number === "00" ? "00" : Number(spot.dataset.number);
     } else {
       state.roulette.betType = "straight";
       state.roulette.value = 0;
@@ -334,6 +365,7 @@ async function rlSpin() {
       bet_type: state.roulette.betType,
       value: state.roulette.value,
       amount: state.roulette.bet,
+      variant: state.roulette.variant,
     });
     const el = $("#rl-result");
     el.classList.remove("hidden");
@@ -408,6 +440,116 @@ async function duelPlay() {
     renderDuel(data);
   } catch (e) {
     msg("#dl-message", e.message);
+  }
+}
+
+/* ---------- Machine à sous ---------- */
+
+const SLOT_SYMBOLS = ["🍒", "🍋", "🔔", "⭐", "7️⃣", "💎"];
+
+async function slSpin() {
+  if (!state.slots.bet) return msg("#sl-message", "Choisis d'abord une mise.");
+  if (state.slots.spinning) return;
+  state.slots.spinning = true;
+  const reelEls = [0, 1, 2].map((i) => $(`#sl-reel-${i}`));
+  reelEls.forEach((el) => el.classList.add("spinning"));
+  const shuffleTimer = setInterval(() => {
+    reelEls.forEach((el) => (el.textContent = SLOT_SYMBOLS[Math.floor(Math.random() * SLOT_SYMBOLS.length)]));
+  }, 90);
+  try {
+    const spinPromise = api("/api/slots/spin", { amount: state.slots.bet });
+    await new Promise((resolve) => setTimeout(resolve, 900));
+    const data = await spinPromise;
+    clearInterval(shuffleTimer);
+    reelEls.forEach((el, i) => {
+      el.classList.remove("spinning");
+      el.textContent = data.reels[i];
+      el.classList.remove("pop");
+      void el.offsetWidth;
+      el.classList.add("pop");
+    });
+    if (data.won) {
+      const jackpot = data.mult >= 20;
+      msg("#sl-message", jackpot ? `JACKPOT ! ×${data.mult} ! +${data.payout} jetons 🎉` : `Gagné ! ×${data.mult} — +${data.payout} jetons 🎉`);
+      if (jackpot) {
+        confetti(140);
+        Jemo.say("slots_jackpot");
+      } else {
+        confetti(35);
+        Jemo.say("slots_win");
+      }
+    } else {
+      msg("#sl-message", "Raté… les rouleaux t'attendent !");
+      Jemo.say("slots_lose");
+    }
+    finishRound(data.payout - state.slots.bet);
+  } catch (e) {
+    clearInterval(shuffleTimer);
+    reelEls.forEach((el) => el.classList.remove("spinning"));
+    msg("#sl-message", e.message);
+  } finally {
+    state.slots.spinning = false;
+  }
+}
+
+/* ---------- Hi-Lo (Plus ou Moins) ---------- */
+
+async function hiloStart() {
+  if (!state.hilo.bet) return msg("#hl-message", "Choisis d'abord une mise.");
+  try {
+    const data = await api("/api/hilo/start", { bet: state.hilo.bet });
+    Sfx.card();
+    state.hilo.phase = "guess";
+    $("#hl-current").innerHTML = cardHTML(data.current);
+    $("#hl-next").innerHTML = "";
+    $("#hl-streak").textContent = 0;
+    $("#hl-potential").textContent = data.potential;
+    $("#hl-start").classList.add("hidden");
+    $("#hl-up").classList.remove("hidden");
+    $("#hl-down").classList.remove("hidden");
+    $("#hl-cashout").classList.add("hidden");
+    msg("#hl-message", "Plus haute ou plus basse ? (égalité = gagné !)");
+  } catch (e) {
+    msg("#hl-message", e.message);
+  }
+}
+
+async function hiloGuess(direction) {
+  if ($("#hl-up").classList.contains("hidden")) return;
+  try {
+    const data = await api("/api/hilo/guess", { direction });
+    Sfx.card();
+    $("#hl-current").innerHTML = cardHTML(data.current);
+    $("#hl-next").innerHTML = cardHTML(data.next_card);
+    $("#hl-streak").textContent = data.streak;
+    $("#hl-potential").textContent = data.potential;
+    if (data.won) {
+      $("#hl-cashout").classList.remove("hidden");
+      msg("#hl-message", `Bien joué ! En jeu : ${data.potential} jetons. Continue ou encaisse !`);
+      Jemo.say("hilo_win");
+    } else {
+      ["#hl-up", "#hl-down", "#hl-cashout"].forEach((id) => $(id).classList.add("hidden"));
+      $("#hl-start").classList.remove("hidden");
+      msg("#hl-message", "Perdu… la carte t'a trahi !");
+      Jemo.say("hilo_lose");
+      finishRound(-state.hilo.bet);
+    }
+  } catch (e) {
+    msg("#hl-message", e.message);
+  }
+}
+
+async function hiloCashout() {
+  if ($("#hl-cashout").classList.contains("hidden")) return;
+  try {
+    const data = await api("/api/hilo/cashout");
+    ["#hl-up", "#hl-down", "#hl-cashout"].forEach((id) => $(id).classList.add("hidden"));
+    $("#hl-start").classList.remove("hidden");
+    msg("#hl-message", `Encaissé : +${data.return} jetons 🎉`);
+    Jemo.say("hilo_cashout");
+    finishRound(data.return - state.hilo.bet);
+  } catch (e) {
+    msg("#hl-message", e.message);
   }
 }
 
@@ -507,6 +649,7 @@ document.addEventListener("keydown", (e) => {
       else pkDeal();
     } else if (game === "roulette" && !$("#rl-spin").disabled) rlSpin();
     else if (game === "duel") duelPlay();
+    else if (game === "slots") slSpin();
     return;
   }
 
@@ -518,6 +661,10 @@ document.addEventListener("keydown", (e) => {
     togglePokerHold(Number(key) - 1);
   } else if (key === "n" && game === "duel") {
     duelNew();
+  } else if (game === "hilo") {
+    if (key === "h") hiloGuess("up");
+    else if (key === "b") hiloGuess("down");
+    else if (key === "e") hiloCashout();
   }
 });
 
@@ -555,6 +702,37 @@ $("#dl-flip").addEventListener("click", duelPlay);
 
 document.querySelectorAll(".bank-btn").forEach((btn) => {
   btn.addEventListener("click", () => bankExchange(btn.dataset.dir, Number(btn.dataset.amount)));
+});
+
+document.querySelectorAll("#rl-controls .variant").forEach((btn) => {
+  btn.addEventListener("click", () => {
+    document.querySelectorAll("#rl-controls .variant").forEach((b) => b.classList.remove("selected"));
+    btn.classList.add("selected");
+    state.roulette.variant = btn.dataset.variant;
+    buildRouletteBoard();
+  });
+});
+
+$("#sl-spin").addEventListener("click", slSpin);
+
+$("#hl-start").addEventListener("click", hiloStart);
+$("#hl-up").addEventListener("click", () => hiloGuess("up"));
+$("#hl-down").addEventListener("click", () => hiloGuess("down"));
+$("#hl-cashout").addEventListener("click", hiloCashout);
+
+$("#btn-bonus").addEventListener("click", async () => {
+  try {
+    const data = await api("/api/bonus");
+    if (data.claimed) {
+      Jemo.say("bonus", { amount: data.amount });
+      Sfx.bigWin();
+      confetti(50);
+    } else {
+      Jemo.say("bonus_already");
+    }
+  } catch (e) {
+    /* pas de message bloquant pour le bonus */
+  }
 });
 
 $("#sh-items").addEventListener("click", (e) => {

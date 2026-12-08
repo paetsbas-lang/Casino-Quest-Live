@@ -7,6 +7,7 @@ La boutique vend des objets (cosmétiques) payables en jetons, pièces ou diaman
 import json
 import os
 import threading
+from datetime import date
 
 JETONS_PER_PIECE = 10
 JETONS_PER_DIAMOND = 100
@@ -22,6 +23,7 @@ class Wallet:
         self.pieces = data.get("pieces", 0)
         self.diamonds = data.get("diamonds", 0)
         self.items = data.get("items", [])
+        self.last_bonus = data.get("last_bonus", "")
 
     def _load(self):
         try:
@@ -32,6 +34,7 @@ class Wallet:
                 "pieces": max(0, int(data.get("pieces", 0))),
                 "diamonds": max(0, int(data.get("diamonds", 0))),
                 "items": [str(i) for i in data.get("items", [])],
+                "last_bonus": str(data.get("last_bonus", "")),
             }
         except (FileNotFoundError, ValueError, TypeError):
             return {
@@ -50,6 +53,7 @@ class Wallet:
                     "pieces": self.pieces,
                     "diamonds": self.diamonds,
                     "items": self.items,
+                    "last_bonus": self.last_bonus,
                 },
                 f,
             )
@@ -60,6 +64,7 @@ class Wallet:
             "pieces": self.pieces,
             "diamonds": self.diamonds,
             "items": list(self.items),
+            "last_bonus": self.last_bonus,
         }
 
     def can_afford(self, amount):
@@ -92,7 +97,23 @@ class Wallet:
             self.pieces = 0
             self.diamonds = 0
             self.items = []
+            self.last_bonus = ""
             self.save()
+
+    def claim_daily_bonus(self, amount=200):
+        """Bonus quotidien : une fois par jour civile.
+
+        Retourne (reçu, montant) : (True, montant) si le bonus est versé,
+        (False, 0) s'il a déjà été réclamé aujourd'hui.
+        """
+        with self.lock:
+            today = date.today().isoformat()
+            if self.last_bonus == today:
+                return False, 0
+            self.last_bonus = today
+            self.balance += amount
+            self.save()
+            return True, amount
 
     def _fund(self, currency):
         return {"jetons": self.balance, "pieces": self.pieces, "diamants": self.diamonds}[currency]

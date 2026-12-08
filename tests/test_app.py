@@ -98,3 +98,62 @@ def test_poker_flow(client):
 def test_poker_draw_without_deal(client):
     res = client.post("/api/poker/draw", json={"holds": []})
     assert res.status_code == 400
+
+
+def test_slots_flow(client):
+    data = client.post("/api/slots/spin", json={"amount": 25}).get_json()
+    assert data["ok"] is True
+    assert len(data["reels"]) == 3
+    assert data["payout"] >= 0
+
+
+def test_slots_invalid_amount(client):
+    res = client.post("/api/slots/spin", json={"amount": 0})
+    assert res.status_code == 400
+
+
+def test_hilo_flow(client):
+    data = client.post("/api/hilo/start", json={"bet": 50}).get_json()
+    assert data["ok"] is True
+    assert data["phase"] == "guess"
+    assert len(data["current"]) == 2
+    data = client.post("/api/hilo/guess", json={"direction": "up"}).get_json()
+    assert data["ok"] is True
+    assert data["won"] in (True, False)
+    if data["won"]:
+        data = client.post("/api/hilo/cashout").get_json()
+        assert data["ok"] is True
+        assert data["return"] >= 50
+    else:
+        res = client.post("/api/hilo/cashout")
+        assert res.status_code == 400
+
+
+def test_hilo_guess_without_round(client):
+    res = client.post("/api/hilo/guess", json={"direction": "up"})
+    assert res.status_code == 400
+
+
+def test_hilo_invalid_direction(client):
+    client.post("/api/hilo/start", json={"bet": 10})
+    res = client.post("/api/hilo/guess", json={"direction": "diagonal"})
+    assert res.status_code == 400
+
+
+def test_roulette_american_variant(client):
+    data = client.post(
+        "/api/roulette/spin", json={"bet_type": "red", "amount": 10, "variant": "us"}
+    ).get_json()
+    assert data["ok"] is True
+    assert data["number"] == "00" or 0 <= data["number"] <= 36
+
+
+def test_daily_bonus_once_per_day(client):
+    data = client.post("/api/bonus").get_json()
+    assert data["claimed"] is True
+    assert data["amount"] == 200
+    assert data["balance"] == 1200
+    data = client.post("/api/bonus").get_json()
+    assert data["claimed"] is False
+    assert data["amount"] == 0
+    assert data["balance"] == 1200

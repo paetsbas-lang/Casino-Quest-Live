@@ -22,10 +22,10 @@ const Engine = (() => {
     try {
       const d = JSON.parse(localStorage.getItem(WKEY));
       if (d && typeof d.balance === "number") {
-        return { balance: d.balance, pieces: d.pieces || 0, diamonds: d.diamonds || 0, items: d.items || [] };
+        return { balance: d.balance, pieces: d.pieces || 0, diamonds: d.diamonds || 0, items: d.items || [], last_bonus: d.last_bonus || "" };
       }
     } catch {}
-    return { balance: 1000, pieces: 0, diamonds: 0, items: [] };
+    return { balance: 1000, pieces: 0, diamonds: 0, items: [], last_bonus: "" };
   }
   function saveWallet() {
     localStorage.setItem(WKEY, JSON.stringify(wallet));
@@ -206,11 +206,18 @@ const Engine = (() => {
     if (bt === "column") return ((n - 1) % 3) + 1 === value;
     return false;
   }
-  function rouletteSpin(bt, value, amount) {
-    const n = Math.floor(Math.random() * 37);
-    const won = betWins(bt, value, n);
+  function rouletteSpin(bt, value, amount, variant = "eu") {
+    const us = variant === "us";
+    const n = Math.floor(Math.random() * (us ? 38 : 37));
+    const straightValue = value === "00" && us ? 37 : value;
+    const won = betWins(bt, straightValue, n);
     const rates = { straight: 36, dozen: 3, column: 3 };
-    return { number: n, color: colorOf(n), payout: won ? amount * (rates[bt] || 2) : 0, won };
+    return {
+      number: n === 37 ? "00" : n,
+      color: n === 37 ? "green" : colorOf(n),
+      payout: won ? amount * (rates[bt] || 2) : 0,
+      won,
+    };
   }
 
   /* ---------- Duel ---------- */
@@ -313,7 +320,7 @@ const Engine = (() => {
     return { ok: true, ...snapshot(), recharged: 1000 };
   };
   R["/api/reset"] = () => {
-    wallet = { balance: 1000, pieces: 0, diamonds: 0, items: [] };
+    wallet = { balance: 1000, pieces: 0, diamonds: 0, items: [], last_bonus: "" };
     saveWallet();
     Object.keys(games).forEach((k) => delete games[k]);
     return { ok: true, ...snapshot() };
@@ -355,13 +362,100 @@ const Engine = (() => {
     credit(r.payout);
     return { ok: true, balance: wallet.balance, betType: bet_type, ...r };
   };
-  R["/api/roulette/spin"] = ({ bet_type, value, amount }) => {
+  R["/api/roulette/spin"] = ({ bet_type, value, amount, variant }) => {
     if (!(Number.isInteger(amount) && amount > 0 && amount <= wallet.balance)) throw new Error("Mise invalide ou solde insuffisant.");
-    if (bet_type === "straight" && !(Number.isInteger(value) && value >= 0 && value <= 36)) throw new Error("Numéro attendu entre 0 et 36.");
+    if (!["eu", "us"].includes(variant || "eu")) throw new Error(`Variante inconnue : ${variant}`);
+    const us = (variant || "eu") === "us";
+    if (bet_type === "straight") {
+      if (value === "00") {
+        if (!us) throw new Error("Le 00 n'existe qu'en roulette américaine.");
+      } else if (!(Number.isInteger(value) && value >= 0 && value <= 36)) throw new Error("Numéro attendu entre 0 et 36.");
+    }
     debit(amount);
-    const r = rouletteSpin(bet_type, value, amount);
+    const r = rouletteSpin(bet_type, value, amount, variant || "eu");
     credit(r.payout);
     return { ok: true, balance: wallet.balance, betType: bet_type, ...r };
+  };
+
+  /* ---------- Machine à sous ---------- */
+  const SLOT_REELS = [
+    ["🍒", 5, 6],
+    ["🍋", 4, 8],
+    ["🔔", 3, 12],
+    ["⭐", 2, 20],
+    ["7️⃣", 1, 50],
+    ["💎", 1, 100],
+  ];
+  const SLOT_POOL = SLOT_REELS.flatMap(([sym, weight]) => Array(weight).fill(sym));
+  R["/api/slots/spin"] = ({ amount }) => {
+    if (!(Number.isInteger(amount) && amount > 0 && amount <= wallet.balance)) throw new Error("Mise invalide ou solde insuffisant.");
+    debit(amount);
+    const reels = [0, 0, 0].map(() => SLOT_POOL[Math.floor(Math.random() * SLOT_POOL.length)]);
+    let payout = 0;
+    if (reels[0] === reels[1] && reels[1] === reels[2]) {
+      payout = amount * SLOT_REELS.find(([sym]) => sym === reels[0])[2];
+    } else if (reels.filter((s) => s === "🍒").length === 2) {
+      payout = amount * 2;
+    }
+    credit(payout);
+    return { ok: true, balance: wallet.balance, reels, payout, won: payout > 0, mult: payout / amount };
+  };
+
+  /* ---------- Hi-Lo (Plus ou Moins) ---------- */
+  const HILO_GAIN = 1.85;
+  const hiloPotential = (s) => Math.floor(s.bet * Math.pow(HILO_GAIN, s.streak));
+  function hiloPublic(s) {
+    return { bet: s.bet, current: s.current, streak: s.streak, potential: hiloPotential(s), phase: s.phase, return: s.ret };
+  }
+  R["/api/hilo/start"] = ({ bet }) => {
+    if (!(Number.isInteger(bet) && bet > 0 && bet <= wallet.balance)) throw new Error("Mise invalide ou solde insuffisant.");
+    debit(bet);
+    const deck = newDeck();
+    games.hilo = { bet, deck, current: deck.shift(), streak: 0, phase: "guess", ret: null };
+    return { ok: true, balance: wallet.balance, ...hiloPublic(games.hilo) };
+  };
+  R["/api/hilo/guess"] = ({ direction }) => {
+    const s = games.hilo;
+    if (!s) throw new Error("Aucune manche en cours.");
+    if (s.phase !== "guess") throw new Error("La manche est déjà terminée.");
+    if (!["up", "down"].includes(direction)) throw new Error("Direction inconnue : 'up' ou 'down'.");
+    if (!s.deck.length) {
+      const fresh = newDeck().filter((c) => c[0] !== s.current[0] || c[1] !== s.current[1]);
+      s.deck = fresh.length ? fresh : newDeck();
+    }
+    const nxt = s.deck.shift();
+    const ci = RANKS.indexOf(s.current[0]);
+    const ni = RANKS.indexOf(nxt[0]);
+    const won = ni === ci || (direction === "up" ? ni > ci : ni < ci);
+    if (!won) {
+      s.phase = "done";
+      s.ret = 0;
+      delete games.hilo;
+      return { ok: true, balance: wallet.balance, ...hiloPublic(s), won, next_card: nxt, streak: s.streak, return: 0 };
+    }
+    s.current = nxt;
+    s.streak += 1;
+    return { ok: true, balance: wallet.balance, ...hiloPublic(s), won, next_card: nxt, streak: s.streak, return: hiloPotential(s) };
+  };
+  R["/api/hilo/cashout"] = () => {
+    const s = games.hilo;
+    if (!s) throw new Error("Aucune manche en cours.");
+    if (s.phase !== "guess") throw new Error("La manche est déjà terminée.");
+    s.phase = "done";
+    s.ret = hiloPotential(s);
+    credit(s.ret);
+    delete games.hilo;
+    return { ok: true, balance: wallet.balance, ...hiloPublic(s) };
+  };
+
+  /* ---------- Bonus quotidien ---------- */
+  R["/api/bonus"] = () => {
+    const today = new Date().toISOString().slice(0, 10);
+    if (wallet.last_bonus === today) return { ok: true, claimed: false, amount: 0, ...snapshot() };
+    wallet.last_bonus = today;
+    wallet.balance += 200;
+    saveWallet();
+    return { ok: true, claimed: true, amount: 200, ...snapshot() };
   };
   R["/api/poker/deal"] = ({ bet }) => {
     if (!(Number.isInteger(bet) && bet > 0 && bet <= wallet.balance)) throw new Error("Mise invalide ou solde insuffisant.");

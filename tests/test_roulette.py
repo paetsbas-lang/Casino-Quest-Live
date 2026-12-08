@@ -88,3 +88,51 @@ def test_spin_always_returns_number_in_range():
         result = roulette.spin("red", None, 5, rng=rng)
         assert 0 <= result["number"] <= 36
         assert result["color"] == roulette.color_of(result["number"])
+
+
+# ---------- Variante américaine (double zéro) ----------
+
+
+def test_american_color_of_00():
+    assert roulette.color_of(37) == "green"
+
+
+def test_american_straight_00_pays_36x():
+    result = roulette.spin("straight", "00", 10, variant="us", rng=FixedRng(37))
+    assert result["number"] == "00"
+    assert result["color"] == "green"
+    assert result["payout"] == 360
+
+
+def test_american_double_zero_loses_outside_bets():
+    for bet_type in ("red", "black", "even", "odd", "low", "high"):
+        assert not roulette._bet_wins(bet_type, None, 37)
+
+
+def test_american_odd_37_is_not_a_win():
+    # 37 est impair en interne mais représente le 00 : les paris extérieurs perdent.
+    assert not roulette._bet_wins("odd", None, 37)
+    assert not roulette._bet_wins("high", None, 37)
+
+
+def test_american_random_numbers_in_range():
+    rng = random.Random(5)
+    for _ in range(300):
+        result = roulette.spin("red", None, 5, variant="us", rng=rng)
+        assert result["number"] == "00" or 0 <= result["number"] <= 36
+        assert result["color"] in ("red", "black", "green")
+
+
+def test_european_rejects_00():
+    with pytest.raises(ValueError):
+        roulette.spin("straight", "00", 10)
+
+
+def test_american_rejects_integer_37():
+    with pytest.raises(ValueError):
+        roulette.spin("straight", 37, 10, variant="us")
+
+
+def test_unknown_variant():
+    with pytest.raises(ValueError):
+        roulette.spin("red", None, 10, variant="martienne")

@@ -92,6 +92,11 @@ main { flex: 1; padding: 12px; display: flex; }
   font-weight: bold;
   box-shadow: 0 3px 6px rgba(0, 0, 0, 0.45);
   user-select: none;
+  animation: deal-in 0.3s ease;
+}
+@keyframes deal-in {
+  from { transform: translateY(-26px) rotate(-5deg); opacity: 0; }
+  to { transform: translateY(0) rotate(0); opacity: 1; }
 }
 .card.red { color: var(--red); }
 .card.back { background: repeating-linear-gradient(45deg, #7a1f2b, #7a1f2b 6px, #5c1620 6px, #5c1620 12px); color: transparent; }
@@ -250,6 +255,8 @@ main { flex: 1; padding: 12px; display: flex; }
 #rl-board .spot.green { background: #1e6f34; }
 #rl-board .spot.selected { outline: 3px solid var(--gold); }
 #rl-board .spot.zero { grid-column: 7; grid-row: 1 / span 6; display: flex; align-items: center; justify-content: center; }
+#rl-board.us .spot.zero { grid-row: 1 / span 3; }
+#rl-board.us .spot.double-zero { grid-column: 7; grid-row: 4 / span 3; }
 
 .roulette-result {
   display: flex;
@@ -276,6 +283,17 @@ main { flex: 1; padding: 12px; display: flex; }
 @media (min-width: 700px) {
   .card { width: 82px; height: 116px; font-size: 1.9rem; }
   #rl-board .spot { font-size: 1.15rem; }
+  .reel { width: 110px; height: 130px; font-size: 3.6rem; }
+}
+
+/* Tablettes en paysage : tapis et machine plus larges */
+@media (min-width: 700px) and (max-width: 1023px) and (orientation: landscape) {
+  .game { max-width: 1000px; }
+  .table { padding: 22px; }
+  .slot-machine { gap: 20px; padding: 26px; }
+  .reel { width: 116px; height: 138px; font-size: 3.8rem; }
+  .hilo-arena { gap: 40px; min-height: 150px; }
+  #rl-board .spot { min-height: 54px; }
 }
 
 /* ---------- Duel ---------- */
@@ -355,6 +373,80 @@ main { flex: 1; padding: 12px; display: flex; }
 .shop-desc { font-size: 0.85rem; opacity: 0.8; }
 .shop-price { color: var(--gold); font-weight: bold; }
 
+/* ---------- Machine à sous ---------- */
+
+.slot-machine {
+  display: flex;
+  justify-content: center;
+  gap: 14px;
+  background: linear-gradient(160deg, #431212, #1a0808);
+  border: 3px solid var(--gold);
+  border-radius: 18px;
+  padding: 22px;
+  box-shadow: inset 0 0 24px rgba(0, 0, 0, 0.55);
+}
+.reel {
+  width: 92px;
+  height: 110px;
+  background: #fffdf5;
+  border-radius: 14px;
+  border: 3px solid #231a04;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 3rem;
+  box-shadow: inset 0 6px 14px rgba(0, 0, 0, 0.35);
+  user-select: none;
+}
+.reel.spinning { filter: blur(1.5px); animation: reel-shake 0.14s linear infinite; }
+@keyframes reel-shake {
+  0% { transform: translateY(-9%); }
+  50% { transform: translateY(9%); }
+  100% { transform: translateY(-9%); }
+}
+.reel.pop { animation: reel-pop 0.35s ease; }
+@keyframes reel-pop {
+  0% { transform: scale(0.6); }
+  60% { transform: scale(1.15); }
+  100% { transform: scale(1); }
+}
+.slot-paytable { grid-template-columns: repeat(4, 1fr); }
+
+/* ---------- Hi-Lo ---------- */
+
+.hilo-status {
+  display: flex;
+  justify-content: space-around;
+  flex-wrap: wrap;
+  gap: 8px;
+  font-size: 1.05rem;
+}
+.hilo-status b { color: var(--gold); }
+.hilo-arena {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 26px;
+  min-height: 140px;
+}
+#hl-next .card { outline: 2px dashed rgba(255, 255, 255, 0.35); }
+
+/* ---------- Confettis ---------- */
+
+.confetti {
+  position: fixed;
+  top: -40px;
+  z-index: 200;
+  pointer-events: none;
+  animation: confetti-fall 2.4s linear forwards;
+}
+@keyframes confetti-fall {
+  to { transform: translateY(115vh) rotate(540deg); }
+}
+
+.btn.variant.selected { outline: 3px solid var(--gold); }
+.bonus-btn { font-size: 1.1rem; }
+
 /* ---------- Thèmes achetés ---------- */
 
 body.theme-gold { --gold: #ffd700; --panel: #8a6d1d; }
@@ -418,6 +510,11 @@ body.theme-neon #topbar { box-shadow: 0 0 18px rgba(185, 103, 255, 0.6); }
   .shop-item { padding: 20px; }
   .shop-emoji { font-size: 2.8rem; }
   .paytable { font-size: 1rem; gap: 8px; }
+  .slot-machine { padding: 30px; gap: 24px; }
+  .reel { width: 130px; height: 160px; font-size: 4.4rem; }
+  .slot-paytable { grid-template-columns: repeat(7, 1fr); }
+  .hilo-arena { gap: 50px; min-height: 180px; }
+  .hilo-status { font-size: 1.25rem; }
   .btn:hover:not(:disabled) { filter: brightness(1.12); transform: translateY(-1px); }
   .tab:hover { filter: brightness(1.12); }
   .spot:hover { outline: 2px solid var(--gold); }

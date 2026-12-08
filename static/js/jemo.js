@@ -128,6 +128,44 @@ const Jemo = (() => {
       "Voilà 1000 jetons tout frais ! Dépense-les avec sagesse… ou pas.",
       "La banque t'offre de nouveaux jetons. Ça ne se verra jamais en vrai, ça !",
     ],
+    slots_win: [
+      "Les rouleaux te sourient ! Encaisse, encaisse !",
+      "Deux cerises bien placées, voilà une belle garniture !",
+      "Gagné ! Cette machine me suspecte de tricher… enfin non, enfin si !",
+    ],
+    slots_jackpot: [
+      "JACKPOT !!! Tout le casino entend tes pièces ! Splendide !",
+      "Le jackpot ! Je le voyais dans tes yeux depuis le début !",
+      "Incroyable ! Même la roue s'est arrêtée pour regarder !",
+    ],
+    slots_lose: [
+      "Raté ! Les rouleaux sont capricieux aujourd'hui.",
+      "Presque ! Enfin… presque, c'est pas gagné, hein.",
+      "La machine garde ton jeton bien au chaud. Retente !",
+    ],
+    hilo_win: [
+      "Bien deviné ! On continue ou on encaisse, c'est toi le chef.",
+      "Bonne lecture des cartes ! La série monte…",
+      "Exact ! Tu sens l'odeur des cartes, c'est rare.",
+    ],
+    hilo_lose: [
+      "Ah, la carte de trop… C'est le jeu !",
+      "Perdu ! Mais quelle série quand même !",
+      "La suivante était invisible, je le jure. Retente ta chance !",
+    ],
+    hilo_cashout: [
+      "Encaissé comme un pro ! La prudence paie.",
+      "Tu connais le dicton : un jeton encaissé vaut mieux que deux qui tournent.",
+      "Belle sortie ! Savoir s'arrêter, c'est ça, un vrai joueur.",
+    ],
+    bonus: [
+      "Et voilà {amount} jetons de bonus quotidien ! Offerts par la maison, évidemment.",
+      "Le cadeau du jour : {amount} jetons ! Reviens demain pour le prochain.",
+    ],
+    bonus_already: [
+      "Le bonus a déjà été pris aujourd'hui ! Reviens demain, je serai là.",
+      "Un seul bonus par jour ! La maison est généreuse, mais pas folle.",
+    ],
     big_win: [
       "ENORME ! {amount} jetons d'un coup ! J'appelle la sécurité… pour t'escorter vers la sortie VIP !",
       "{amount} jetons ! Je sors le champagne (fictif) !",

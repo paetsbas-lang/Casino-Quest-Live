@@ -10,7 +10,7 @@ import secrets
 
 from flask import Flask, jsonify, render_template, request, session
 
-from casino import Wallet, baccarat, blackjack, duel, poker, roulette
+from casino import Wallet, baccarat, blackjack, duel, hilo, poker, roulette, slots
 from casino import shop as shop_catalog
 
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
@@ -168,12 +168,75 @@ def api_roulette_spin():
     except ValueError as exc:
         return _error(exc)
     try:
-        result = roulette.spin(bet_type, value, amount)
+        result = roulette.spin(bet_type, value, amount, variant=payload.get("variant", "eu"))
     except ValueError as exc:
         return _error(exc)
     wallet.debit(amount)
     _settle(amount, result["payout"])
     return jsonify({"ok": True, "balance": wallet.balance, "betType": bet_type, **result})
+
+
+@app.route("/api/slots/spin", methods=["POST"])
+def api_slots_spin():
+    payload = request.get_json(silent=True) or {}
+    try:
+        amount = _bet_amount(payload, "amount")
+    except ValueError as exc:
+        return _error(exc)
+    wallet.debit(amount)
+    result = slots.spin(amount)
+    _settle(amount, result["payout"])
+    return jsonify({"ok": True, "balance": wallet.balance, **result})
+
+
+@app.route("/api/hilo/start", methods=["POST"])
+def api_hilo_start():
+    payload = request.get_json(silent=True) or {}
+    try:
+        bet = _bet_amount(payload)
+    except ValueError as exc:
+        return _error(exc)
+    wallet.debit(bet)
+    session["games"] = {"hilo": hilo.start(bet)}
+    return jsonify({"ok": True, "balance": wallet.balance, **hilo.public_view(session["games"]["hilo"])})
+
+
+@app.route("/api/hilo/guess", methods=["POST"])
+def api_hilo_guess():
+    payload = request.get_json(silent=True) or {}
+    try:
+        state = _game_state().get("hilo")
+        if state is None:
+            raise ValueError("Aucune manche en cours.")
+        result = hilo.guess(state, payload.get("direction"))
+    except ValueError as exc:
+        return _error(exc)
+    if state["phase"] == "done":
+        _settle(state["bet"], state["return"])
+        session["games"] = {}
+    else:
+        session["games"] = {"hilo": state}
+    return jsonify({"ok": True, "balance": wallet.balance, **hilo.public_view(state), **result})
+
+
+@app.route("/api/hilo/cashout", methods=["POST"])
+def api_hilo_cashout():
+    try:
+        state = _game_state().get("hilo")
+        if state is None:
+            raise ValueError("Aucune manche en cours.")
+        returned = hilo.cashout(state)
+    except ValueError as exc:
+        return _error(exc)
+    _settle(state["bet"], returned)
+    session["games"] = {}
+    return jsonify({"ok": True, "balance": wallet.balance, **hilo.public_view(state)})
+
+
+@app.route("/api/bonus", methods=["POST"])
+def api_bonus():
+    claimed, amount = wallet.claim_daily_bonus()
+    return jsonify({"ok": True, "claimed": claimed, "amount": amount, **wallet.snapshot()})
 
 
 @app.route("/api/poker/deal", methods=["POST"])
