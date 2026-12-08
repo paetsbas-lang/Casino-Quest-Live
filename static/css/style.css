@@ -253,6 +253,27 @@ main { flex: 1; padding: 12px 12px 150px; display: flex; }
   gap: 8px;
   min-height: 120px;
 }
+.jemo-chat-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 8px 12px;
+  background: var(--panel);
+  font-size: 0.85rem;
+  font-weight: bold;
+  color: var(--gold);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.15);
+}
+.jemo-close {
+  background: transparent;
+  border: none;
+  color: var(--text);
+  font-size: 1.1rem;
+  padding: 4px 8px;
+  cursor: pointer;
+  border-radius: 8px;
+}
+.jemo-close:hover { background: rgba(255, 255, 255, 0.12); }
 .chat-msg {
   max-width: 85%;
   padding: 8px 12px;

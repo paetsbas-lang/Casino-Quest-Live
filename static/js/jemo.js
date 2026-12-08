@@ -300,7 +300,12 @@ const Jemo = (() => {
       ],
     },
     {
-      test: /banque|echang|convertir|convertir|pi[èe]ces?|diamants?|coffre/,
+      /* Placée AVANT la règle banque : sinon « combien de diamants » répondrait banque */
+      test: /solde|combien (j ?ai|il me reste|de jetons|de diamants|de pieces)|mon (argent|fortune)|mes jetons|mon coffre/,
+      replies: ["__WALLET__", "__WALLET__"],
+    },
+    {
+      test: /banque|echang|convertir|pi[èe]ces?|diamants?|coffre/,
       replies: [
         "À la banque 🏦 : 1 🪙 = 10 🎩 et 1 💎 = 100 🎩. Les boutons échangent dans les deux sens. Les 💎 servent surtout aux objets de prestige en boutique !",
       ],
@@ -316,10 +321,6 @@ const Jemo = (() => {
       replies: [
         "Le bouton 🎁 en haut t'offre 200 jetons gratuits, une fois par jour. Reviens demain, je ressortirai la caisse !",
       ],
-    },
-    {
-      test: /solde|combien (jai|il me reste|de jetons|de diamants|de pieces)|mon (argent|fortune)|mes jetons|mon coffre/,
-      replies: ["__WALLET__", "__WALLET__"],
     },
     {
       test: /(recharger|plus de jetons|ruin[ée]|fauch[ée]|plus rien|cramer|casse de poches)/,
@@ -438,6 +439,7 @@ const Jemo = (() => {
   }
 
   document.querySelector(".jemo-avatar")?.addEventListener("click", () => toggleChat());
+  document.getElementById("jemo-close")?.addEventListener("click", () => toggleChat(false));
   document.getElementById("jemo-form")?.addEventListener("submit", (e) => {
     e.preventDefault();
     if (!chatInput) return;
