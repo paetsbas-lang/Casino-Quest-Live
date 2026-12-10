@@ -666,7 +666,7 @@ const Jemo = (() => {
     {
       test: /(menu|liste des jeux|tous les jeux)/,
       replies: [
-        "Le bouton 🎲 en haut ouvre le grand menu : 17 jeux au total ! Blackjack, roulette, poker, Plinko, Yam's, Memory, courses de chevaux… De quoi ne jamais s'ennuyer !",
+        "Le bouton 🎲 en haut ouvre le grand menu : 29 jeux au total ! Blackjack, roulette, poker, Plinko, Yam's, Memory, courses de chevaux… De quoi ne jamais s'ennuyer !",
       ],
     },
     {
@@ -770,5 +770,7 @@ const Jemo = (() => {
     chatInput.value = "";
   });
 
-  return { say, chat, toggleChat, respond };
+  const api = { say, chat, toggleChat, respond };
+  window.Jemo = api; /* exposition explicite : const top-level ne cree pas window.Jemo */
+  return api;
 })();

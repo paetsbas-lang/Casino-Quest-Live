@@ -2898,7 +2898,7 @@ const JemoBrain = (() => {
       fr: ["qui es tu", "tu es qui", "ton nom", "ton prenom", "c est quoi jemo", "tu sais faire quoi", "que peux tu", "aide", "help"],
       en: ["who are you", "your name", "what can you do", "help"],
       frReplies: [
-        "Je suis Jemo, le croupier-assistant du casino. Et je ne me contente pas de distribuer : je connais les règles des 26 jeux, ton solde, la banque, la boutique, je fais les calculs, je lance les dés et je raconte des blagues. Essaie : « règles de la roulette », « combien font 12×35 » ou « mon solde » !",
+        "Je suis Jemo, le croupier-assistant du casino. Et je ne me contente pas de distribuer : je connais les règles des 29 jeux, ton solde, la banque, la boutique, je fais les calculs, je lance les dés et je raconte des blagues. Essaie : « règles de la roulette », « combien font 12×35 » ou « mon solde » !",
         "Jemo, de mon nom de scène. Croupier le jour, assistant de poche la nuit. Demande-moi une règle, un conseil, une anecdote… ou tape « aide ».",
       ],
       enReplies: [
@@ -3034,7 +3034,7 @@ const JemoBrain = (() => {
       id: "menu",
       fr: ["menu", "liste des jeux", "tous les jeux", "combien de jeux"],
       en: ["menu", "game list", "all games", "how many games"],
-      frReplies: ["Le bouton 🎲 en haut ouvre le grand menu : 26 jeux ! Blackjack, roulette, poker, Plinko, Yam's, Memory, courses de chevaux, Crash, flipper… De quoi ne jamais s'ennuyer !"],
+      frReplies: ["Le bouton 🎲 en haut ouvre le grand menu : 29 jeux ! Blackjack, roulette, poker, Plinko, Yam's, Memory, courses de chevaux, Crash, flipper… De quoi ne jamais s'ennuyer !"],
       enReplies: ["The 🎲 button up top opens the big menu: 26 games! Blackjack, roulette, poker, Plinko, Yam's, Memory, horse racing, Crash, pinball… You'll never get bored!"],
     },
     {
@@ -3236,13 +3236,26 @@ const JemoBrain = (() => {
       frReplies: ["Le flipper 🕹️ : choisis la puissance du ressort (douce, moyenne, forte) et lance la boule. Chaque bumper touché = +3 % de bonus. Les couloirs du centre paient ×2 et ×1, les bords rien… et 9 bumpers défonnés = JACKPOT ×5 !"],
       enReplies: ["Pinball 🕹️: pick the plunger power (soft, medium, strong) and launch the ball. Every bumper hit = +3% bonus. Centre lanes pay ×2 and ×1, edges nothing… and 9+ bumpers smashed = JACKPOT ×5!"],
     },
+    {
+      id: "paris",
+      fr: ["carnet de paris", "paris", "parier", "pari", "cote", "cotes", "bookmaker", "bulletin"],
+      en: ["betting book", "bet", "bets", "odds", "bookmaker", "slip"],
+      frReplies: [
+        "Le carnet de paris 🧾 : coche une proposition sur le bulletin, mise, et valide ! Carte rouge ou noire \u00d71,9, c\u0153ur \u00d73,8, figure \u00d74, as \u00d711, somme de 7 \u00d75,5, double \u00d75,5, au moins un 6 \u00d73,1. Plus la cote est haute, plus \u00e7a paie\u2026 et plus c'est rare !",
+        "Paris 🧾 : 8 propositions \u00e0 cotes, carte ou d\u00e9s. Le \u00d711 sur l'as est pour les gens optimistes. Moi, je suis croupier, pas devin !",
+      ],
+      enReplies: [
+        "The betting book 🧾: tick a proposition on the slip, place your bet, and validate! Red or black card \u00d71.9, hearts \u00d73.8, face card \u00d74, ace \u00d711, sum of 7 \u00d75.5, doubles \u00d75.5, at least one 6 \u00d73.1. The higher the odds, the bigger the pay\u2026 and the rarer the win!",
+        "Bets 🧾: 8 propositions with odds, card or dice. The \u00d711 ace bet is for optimists. I'm a dealer, not a fortune teller!",
+      ],
+    },
   ];
 
   const FALLBACKS = {
     fr: [
       "Hmm, là tu me dépasses ! Demande-moi plutôt les règles d'un jeu, ton solde, un calcul, un conseil ou une blague.",
       "Je ne suis qu'un croupier-IA, pas ChatGPT ! Essaie : « comment jouer au poker », « mon solde » ou « lance un dé ».",
-      "Intéressant… mais parlons casino ! Je connais les 26 jeux, la banque, la boutique, le bonus 🎁 et quelques blagues.",
+      "Intéressant… mais parlons casino ! Je connais les 29 jeux, la banque, la boutique, le bonus 🎁 et quelques blagues.",
     ],
     en: [
       "Hmm, you lost me there! Ask me instead for a game's rules, your balance, some math, a tip or a joke.",
@@ -3324,6 +3337,19 @@ const JemoBrain = (() => {
     return pickFrom(replies);
   }
 
+  function tryNameRecall(t) {
+    const asks = /je m appelle comment|comment.*appelle|mon prenom|mon nom|qui je suis|tu te souviens|tu souviens|what s my name|whats my name|who am i|remember my name|do you know my name/.test(t);
+    if (!asks) return null;
+    if (memory.name) {
+      return isEn()
+        ? `You're ${memory.name}! I never forget a player 🧾. It's noted in the big players' register.`
+        : `Tu t'appelles ${memory.name} ! Je n'oublie jamais un joueur 🧾. C'est not\u00e9 au registre des grands joueurs.`;
+    }
+    return isEn()
+      ? "You haven't told me your name yet! Say \u201cmy name is \u2026\u201d and I'll remember it."
+      : "Tu ne m'as pas encore donn\u00e9 ton pr\u00e9nom ! Dis-moi \u00ab je m'appelle \u2026 \u00bb et je le retiens.";
+  }
+
   function respond(text) {
     const raw = String(text || "").trim();
     if (!raw) return null;
@@ -3332,6 +3358,9 @@ const JemoBrain = (() => {
 
     const nameLine = tryName(t, raw);
     if (nameLine) return nameLine;
+
+    const recall = tryNameRecall(t);
+    if (recall) return recall;
 
     /* Question de suivi courte : « et au poker ? », « lui », « ça » */
     if (t.split(" ").length <= 3 && /^(et |and |lui |ça |ca |le |la |the )/.test(t + " ") && memory.lastIntent) {
@@ -4191,7 +4220,7 @@ const Jemo = (() => {
     {
       test: /(menu|liste des jeux|tous les jeux)/,
       replies: [
-        "Le bouton 🎲 en haut ouvre le grand menu : 17 jeux au total ! Blackjack, roulette, poker, Plinko, Yam's, Memory, courses de chevaux… De quoi ne jamais s'ennuyer !",
+        "Le bouton 🎲 en haut ouvre le grand menu : 29 jeux au total ! Blackjack, roulette, poker, Plinko, Yam's, Memory, courses de chevaux… De quoi ne jamais s'ennuyer !",
       ],
     },
     {
@@ -4295,7 +4324,9 @@ const Jemo = (() => {
     chatInput.value = "";
   });
 
-  return { say, chat, toggleChat, respond };
+  const api = { say, chat, toggleChat, respond };
+  window.Jemo = api; /* exposition explicite : const top-level ne cree pas window.Jemo */
+  return api;
 })();
 
 </script>
