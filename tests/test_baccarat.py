@@ -77,3 +77,10 @@ def test_tie_payout():
 def test_invalid_bet_type():
     with pytest.raises(ValueError):
         baccarat.play("dragon", 100)
+
+
+def test_play_returns_bet_type():
+    """Le serveur doit renvoyer betType pour que le front sache si le pari gagne."""
+    result = baccarat.play("player", 50)
+    assert result["betType"] == "player"
+    assert result["betType"] in ("player", "banker", "tie")

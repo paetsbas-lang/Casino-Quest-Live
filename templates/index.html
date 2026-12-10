@@ -89,6 +89,7 @@
     <button class="tab" data-game="defi7">7️⃣ Défi 7</button>
     <button class="tab" data-game="parimp">🔢 Pair ou impair</button>
     <button class="tab" data-game="flipper">🕹️ Flipper</button>
+    <button class="tab" data-game="paris">🧾 Paris</button>
     <button class="tab" data-game="banque">🏦 Banque</button>
     <button class="tab" data-game="boutique">🛍️ Boutique</button>
   </nav>
@@ -512,6 +513,39 @@
         </div>
         <button id="fp-launch" class="btn primary">Lancer la boule !</button>
         <div class="paytable"><span>Centre ×2</span><span>Bumper +3 %</span><span>9+ bumpers = JACKPOT ×5</span></div>
+      </div>
+    </section>
+
+    <section id="game-paris" class="game">
+      <div class="table paris-table">
+        <div id="pa-message" class="message">Le carnet de paris : choisis une proposition, mise, et croise les doigts !</div>
+        <div id="pa-slip" class="paris-slip">
+          <div class="slip-head">🎫 Carnet de paris <span class="slip-brand">Casino Quest</span></div>
+          <div class="paris-grid" id="pa-grid">
+            <button class="paris-prop" data-choice="rouge"><span class="pa-label">Carte rouge</span><span class="pa-detail">♥ ou ♦</span><span class="pa-odds">×1.9</span></button>
+            <button class="paris-prop" data-choice="noir"><span class="pa-label">Carte noire</span><span class="pa-detail">♠ ou ♣</span><span class="pa-odds">×1.9</span></button>
+            <button class="paris-prop" data-choice="coeur"><span class="pa-label">Cœur</span><span class="pa-detail">la carte est un ♥</span><span class="pa-odds">×3.8</span></button>
+            <button class="paris-prop" data-choice="figure"><span class="pa-label">Figure</span><span class="pa-detail">J, Q ou K</span><span class="pa-odds">×4.0</span></button>
+            <button class="paris-prop" data-choice="as"><span class="pa-label">As</span><span class="pa-detail">l'as, n'importe la couleur</span><span class="pa-odds">×11</span></button>
+            <button class="paris-prop" data-choice="somme7"><span class="pa-label">Somme de 7</span><span class="pa-detail">deux dés totalisent 7</span><span class="pa-odds">×5.5</span></button>
+            <button class="paris-prop" data-choice="double"><span class="pa-label">Double</span><span class="pa-detail">les deux dés sont identiques</span><span class="pa-odds">×5.5</span></button>
+            <button class="paris-prop" data-choice="six"><span class="pa-label">Au moins un 6</span><span class="pa-detail">sur les deux dés</span><span class="pa-odds">×3.1</span></button>
+          </div>
+          <div id="pa-reveal" class="pa-reveal hidden"></div>
+        </div>
+      </div>
+      <div class="controls" id="pa-controls">
+        <div class="bet-row">
+          <span>Mise :</span>
+          <button class="chip" data-chip="10">10</button>
+          <button class="chip" data-chip="25">25</button>
+          <button class="chip" data-chip="50">50</button>
+          <button class="chip" data-chip="100">100</button>
+          <span class="bet-amount" id="pa-bet">0</span>
+        </div>
+        <div class="bet-row">
+          <button class="btn primary" id="pa-play">Valider le pari 🎫</button>
+        </div>
       </div>
     </section>
 

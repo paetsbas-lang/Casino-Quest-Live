@@ -79,4 +79,5 @@ def play(bet_type, amount, deck=None):
         "bankerTotal": banker_total,
         "winner": winner,
         "payout": payout,
+        "betType": bet_type,
     }

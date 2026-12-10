@@ -39,6 +39,15 @@ const Jemo = (() => {
       "Égalité ! Personne ne pleure, ta mise est de retour.",
       "Match nul avec le croupier. On rejoue ça ?",
     ],
+    baccarat_win: [
+      "Bien parié ! La banque s'incline devant ton flair.",
+      "Le bon cheval… euh, la bonne main ! Encaisse !",
+      "Tu lis le baccarat comme un livre ouvert !",
+    ],
+    baccarat_lose: [
+      "La banque gagne… comme souvent, il paraît. La revanche est proche !",
+      "Pas cette fois. Les cartes du baccarat sont fidèles à personne !",
+    ],
     baccarat_player: [
       "Le joueur l'emporte ! Bien vu d'avoir suivi ton instinct.",
       "Punto gagne ! Ça sent la soirée réussie.",
@@ -331,6 +340,14 @@ const Jemo = (() => {
     parimp_lose: [
       "Mauvaise parité ! L'autre fois sur deux, c'est le jeu.",
       "Raté d'un reste de division euclidienne ! Retente !",
+    ],
+    paris_win: [
+      "Paris gagnant ! Le carnet te doit {amount} jetons, et la maison paie toujours.",
+      "Bien vu le bookmaker ! Tu connais tes probabilités mieux que moi.",
+    ],
+    paris_lose: [
+      "Paris perdant… le carnet se referme, mais la prochaine cote t'attend.",
+      "Raté ! C'est ça, les paris : on ne gagne qu'en remettant sa chance en jeu.",
     ],
     flipper_win: [
       "La boule a adoré ton ressort ! Bonus encaissé.",

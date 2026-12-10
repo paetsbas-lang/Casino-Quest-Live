@@ -1392,3 +1392,190 @@ body.dice-gold .die {
   .mine-cell { font-size: 2.4rem; }
   .games-grid { grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); }
 }
+
+/* ---------- Messages colore's (good/bad, ajoute's par finishRound) ---------- */
+
+.message.good {
+  color: #68d391;
+  border-color: rgba(104, 211, 145, 0.55);
+  background: linear-gradient(135deg, rgba(34, 84, 61, 0.55), rgba(22, 101, 52, 0.35));
+  box-shadow: 0 0 14px rgba(104, 211, 145, 0.25);
+  text-shadow: 0 0 8px rgba(104, 211, 145, 0.35);
+}
+
+.message.bad {
+  color: #fc8181;
+  border-color: rgba(252, 129, 129, 0.55);
+  background: linear-gradient(135deg, rgba(114, 29, 44, 0.55), rgba(133, 22, 22, 0.35));
+  box-shadow: 0 0 14px rgba(252, 129, 129, 0.22);
+  text-shadow: 0 0 8px rgba(252, 129, 129, 0.3);
+}
+
+/* ---------- Graphismes ame'liore's : cartes, feutre, boutons, chips ---------- */
+
+.card {
+  background: linear-gradient(160deg, #ffffff 0%, #f3f4f6 55%, #e5e7eb 100%);
+  border: 1px solid rgba(255, 255, 255, 0.85);
+  border-radius: 10px;
+  box-shadow:
+    inset 0 0 0 2px rgba(255, 255, 255, 0.6),
+    inset 0 -10px 16px rgba(17, 24, 39, 0.08),
+    0 6px 14px rgba(0, 0, 0, 0.45);
+  transition: transform 0.15s ease, box-shadow 0.15s ease;
+}
+
+.card.red { color: #c0392b; text-shadow: 0 1px 0 rgba(255, 255, 255, 0.6); }
+.card:not(.back):hover { transform: translateY(-3px) rotate(-1deg); box-shadow: 0 10px 20px rgba(0, 0, 0, 0.55); }
+
+.table {
+  background:
+    radial-gradient(ellipse at 50% 0%, rgba(255, 255, 255, 0.06), transparent 55%),
+    radial-gradient(ellipse at 50% 45%, #1f6f54 0%, #17573f 60%, #0f3d2c 100%);
+  box-shadow:
+    inset 0 0 60px rgba(0, 0, 0, 0.55),
+    inset 0 0 0 3px rgba(246, 211, 101, 0.18),
+    0 10px 30px rgba(0, 0, 0, 0.5);
+}
+
+.btn {
+  background: linear-gradient(180deg, #2d7a5f, #1c5a44);
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  box-shadow: 0 3px 0 #113d2d, 0 6px 14px rgba(0, 0, 0, 0.4);
+  transition: transform 0.08s ease, box-shadow 0.08s ease, filter 0.15s ease;
+}
+
+.btn.primary {
+  background: linear-gradient(180deg, #d4af37, #9c7a1e);
+  box-shadow: 0 3px 0 #6b5313, 0 6px 16px rgba(212, 175, 55, 0.35);
+}
+
+.btn:hover:not(:disabled) { filter: brightness(1.12); }
+.btn:active:not(:disabled) { transform: translateY(2px) scale(0.98); box-shadow: 0 1px 0 #113d2d, 0 3px 8px rgba(0, 0, 0, 0.4); }
+.btn.primary:active:not(:disabled) { box-shadow: 0 1px 0 #6b5313, 0 3px 8px rgba(0, 0, 0, 0.35); }
+
+.chip {
+  background: radial-gradient(circle at 35% 30%, #f7f7f7, #d9d9d9 55%, #a8a8a8);
+  border: 2px dashed rgba(0, 0, 0, 0.35);
+  border-radius: 50%;
+  box-shadow: inset 0 -3px 6px rgba(0, 0, 0, 0.25), 0 3px 6px rgba(0, 0, 0, 0.45);
+  transition: transform 0.1s ease, box-shadow 0.1s ease;
+}
+
+.chip:hover { transform: translateY(-2px); }
+.chip:active { transform: translateY(1px) scale(0.96); }
+.chip.selected {
+  background: radial-gradient(circle at 35% 30%, #ffe9a8, #d4af37 60%, #9c7a1e);
+  box-shadow: inset 0 -3px 6px rgba(0, 0, 0, 0.3), 0 0 12px rgba(212, 175, 55, 0.7);
+}
+
+.jemo-bubble {
+  background: linear-gradient(150deg, rgba(37, 47, 74, 0.96), rgba(24, 30, 50, 0.96));
+  border: 1px solid rgba(246, 211, 101, 0.35);
+  box-shadow: 0 8px 22px rgba(0, 0, 0, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+}
+
+/* ---------- Carnet de paris 🧾 ---------- */
+
+.paris-table { padding: 14px; }
+
+.paris-slip {
+  max-width: 620px;
+  margin: 0 auto;
+  padding: 14px 16px 16px;
+  background: linear-gradient(170deg, #fdf6e3 0%, #f5ecd4 70%, #efe2c2 100%);
+  border-radius: 12px;
+  border-top: 2px dashed rgba(0, 0, 0, 0.25);
+  border-bottom: 2px dashed rgba(0, 0, 0, 0.25);
+  box-shadow: 0 10px 26px rgba(0, 0, 0, 0.5), inset 0 0 40px rgba(184, 134, 11, 0.08);
+  color: #3d3223;
+}
+
+.slip-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-weight: bold;
+  letter-spacing: 0.04em;
+  padding-bottom: 8px;
+  margin-bottom: 10px;
+  border-bottom: 2px solid rgba(0, 0, 0, 0.18);
+}
+
+.slip-brand {
+  font-size: 0.7rem;
+  text-transform: uppercase;
+  letter-spacing: 0.18em;
+  color: #8b6d1f;
+}
+
+.paris-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: 8px;
+}
+
+.paris-prop {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  grid-template-areas: "label odds" "detail odds";
+  gap: 2px 8px;
+  text-align: left;
+  padding: 9px 10px;
+  border-radius: 9px;
+  border: 1.5px solid rgba(0, 0, 0, 0.22);
+  background: linear-gradient(180deg, #fffdf6, #f3ead2);
+  cursor: pointer;
+  transition: transform 0.1s ease, box-shadow 0.12s ease, border-color 0.12s ease;
+  font-family: inherit;
+}
+
+.paris-prop:hover { transform: translateY(-2px); box-shadow: 0 5px 12px rgba(0, 0, 0, 0.25); }
+.paris-prop:active { transform: translateY(0) scale(0.98); }
+
+.paris-prop .pa-label { grid-area: label; font-weight: bold; font-size: 0.92rem; }
+.paris-prop .pa-detail { grid-area: detail; font-size: 0.72rem; color: #6d5c38; }
+.paris-prop .pa-odds {
+  grid-area: odds;
+  align-self: center;
+  font-weight: bold;
+  font-size: 0.86rem;
+  color: #fff;
+  background: linear-gradient(180deg, #2d7a5f, #1c5a44);
+  padding: 4px 8px;
+  border-radius: 999px;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.3);
+}
+
+.paris-prop.selected {
+  border-color: #b7791f;
+  background: linear-gradient(180deg, #fff3cf, #f7e6b2);
+  box-shadow: 0 0 0 2px rgba(212, 175, 55, 0.55), 0 5px 14px rgba(184, 134, 11, 0.35);
+}
+
+.paris-prop.selected .pa-odds { background: linear-gradient(180deg, #d4af37, #9c7a1e); }
+
+.pa-reveal {
+  margin-top: 12px;
+  padding: 12px;
+  border-radius: 10px;
+  text-align: center;
+  border: 1.5px dashed rgba(0, 0, 0, 0.25);
+  background: rgba(255, 255, 255, 0.5);
+}
+
+.pa-reveal.won { border-color: #2f855a; background: rgba(47, 133, 90, 0.14); }
+.pa-reveal.lost { border-color: #9b2c2c; background: rgba(155, 44, 44, 0.12); }
+.pa-reveal.hidden { display: none; }
+
+.pa-reveal-row { display: flex; justify-content: center; gap: 10px; margin-bottom: 6px; }
+.pa-reveal-row .die { font-size: 2.2rem; text-shadow: 0 2px 6px rgba(0, 0, 0, 0.3); }
+
+.pa-detail { font-weight: bold; color: #3d3223; }
+
+#game-paris .card.pa-card { width: 64px; height: 90px; font-size: 1.5rem; color: #1a202c; }
+#game-paris .card.pa-card.red { color: #c0392b; }
+
+@media (min-width: 700px) {
+  .paris-grid { grid-template-columns: repeat(4, 1fr); }
+  #game-paris .card.pa-card { width: 78px; height: 110px; font-size: 1.9rem; }
+}

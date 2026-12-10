@@ -151,7 +151,7 @@ const Engine = (() => {
     const winner = pt > bt ? "player" : bt > pt ? "banker" : "tie";
     const rates = { player: 2, banker: 1.95, tie: 9 };
     const payout = betType === winner ? Math.floor(amount * rates[winner]) : 0;
-    return { player, banker, playerTotal: pt, bankerTotal: bt, winner, payout };
+    return { player, banker, playerTotal: pt, bankerTotal: bt, winner, payout, betType };
   }
 
   /* ---------- Poker (Jacks or Better) ---------- */
@@ -905,6 +905,16 @@ const Engine = (() => {
 
   const FLIPPER_LANES = [0, 1, 2, 1, 0];
   const FLIPPER_POWERS = { douce: [0.35, 0.3, 0.2, 0.1, 0.05], moyenne: [0.15, 0.25, 0.3, 0.2, 0.1], puissante: [0.05, 0.1, 0.2, 0.3, 0.35] };
+  const PARIS_PROPS = [
+    { id: "rouge", label: "Carte rouge", detail: "\u2665 ou \u2666", odds: 1.9, kind: "card" },
+    { id: "noir", label: "Carte noire", detail: "\u2660 ou \u2663", odds: 1.9, kind: "card" },
+    { id: "coeur", label: "C\u0153ur", detail: "la carte est un \u2665", odds: 3.8, kind: "card" },
+    { id: "figure", label: "Figure", detail: "J, Q ou K", odds: 4.0, kind: "card" },
+    { id: "as", label: "As", detail: "l'as, n'importe la couleur", odds: 11.0, kind: "card" },
+    { id: "somme7", label: "Somme de 7", detail: "deux d\u00e9s totalisent 7", odds: 5.5, kind: "dice" },
+    { id: "double", label: "Double", detail: "les deux d\u00e9s sont identiques", odds: 5.5, kind: "dice" },
+    { id: "six", label: "Au moins un 6", detail: "sur les deux d\u00e9s", odds: 3.1, kind: "dice" },
+  ];
   R["/api/flipper/launch"] = ({ power, amount }) => {
     if (!(Number.isInteger(amount) && amount > 0 && amount <= wallet.balance)) throw new Error("Mise invalide ou solde insuffisant.");
     if (!(power in FLIPPER_POWERS)) throw new Error("Puissance inconnue : douce, moyenne ou puissante.");
@@ -922,6 +932,33 @@ const Engine = (() => {
     const payout = base + bonus + jackpotGain;
     credit(payout);
     return { ok: true, balance: wallet.balance, power, lane, bumpers, hits: bumpers.length, base, bonus, jackpot, jackpot_gain: jackpotGain, payout, won: payout > 0 };
+  };
+
+  R["/api/paris/play"] = ({ choice, amount }) => {
+    const prop = PARIS_PROPS.find((p) => p.id === choice);
+    if (!prop) throw new Error("Pari inconnu : choisis une proposition du carnet.");
+    if (!(Number.isInteger(amount) && amount > 0 && amount <= wallet.balance)) throw new Error("Mise invalide ou solde insuffisant.");
+    debit(amount);
+    if (prop.kind === "card") {
+      const [rank, suit] = newDeck().shift();
+      let won;
+      if (choice === "rouge") won = suit === "\u2665" || suit === "\u2666";
+      else if (choice === "noir") won = suit === "\u2660" || suit === "\u2663";
+      else if (choice === "coeur") won = suit === "\u2665";
+      else if (choice === "figure") won = ["J", "Q", "K"].includes(rank);
+      else won = rank === "A";
+      const payout = won ? Math.round(amount * prop.odds) : 0;
+      credit(payout);
+      return { ok: true, balance: wallet.balance, prop: choice, label: prop.label, odds: prop.odds, kind: "card", card: [rank, suit], dice: null, won, payout, detail: `Carte tir\u00e9e : ${rank}${suit}` };
+    }
+    const a = 1 + Math.floor(Math.random() * 6), b = 1 + Math.floor(Math.random() * 6);
+    let won;
+    if (choice === "somme7") won = a + b === 7;
+    else if (choice === "double") won = a === b;
+    else won = a === 6 || b === 6;
+    const payout = won ? Math.round(amount * prop.odds) : 0;
+    credit(payout);
+    return { ok: true, balance: wallet.balance, prop: choice, label: prop.label, odds: prop.odds, kind: "dice", card: null, dice: [a, b], won, payout, detail: `D\u00e9s : ${a} + ${b} = ${a + b}` };
   };
 
   R["/api/poker/deal"] = ({ bet }) => {

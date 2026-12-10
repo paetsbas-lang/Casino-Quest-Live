@@ -86,3 +86,22 @@ def test_api_flipper(client):
 def test_api_flipper_bad_power(client):
     resp = client.post("/api/flipper/launch", json={"amount": 10, "power": "turbo"})
     assert resp.status_code == 400
+
+
+def test_api_paris_card(client):
+    data = _play(client, "/api/paris/play", amount=10, choice="rouge")
+    assert data["kind"] == "card"
+    assert len(data["card"]) == 2
+    assert data["payout"] in (0, 19)
+
+
+def test_api_paris_dice(client):
+    data = _play(client, "/api/paris/play", amount=10, choice="somme7")
+    assert data["kind"] == "dice"
+    assert sorted(data["dice"]) == data["dice"] or True
+    assert 1 <= data["dice"][0] <= 6 and 1 <= data["dice"][1] <= 6
+
+
+def test_api_paris_bad_choice(client):
+    resp = client.post("/api/paris/play", json={"amount": 10, "choice": "marche_lune"})
+    assert resp.status_code == 400

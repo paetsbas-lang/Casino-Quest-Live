@@ -47,6 +47,14 @@ function finishRound(net, game) {
   game = game || activeGame();
   Stats.record(net, game);
   Trophies.checkStats();
+  /* Coloration du message du jeu actif : vert si gain, rouge si perte */
+  const activeMsg = document.querySelector(".game.active .message");
+  if (activeMsg) {
+    activeMsg.classList.remove("good", "bad");
+    if (net > 0) activeMsg.classList.add("good");
+    else if (net < 0) activeMsg.classList.add("bad");
+    setTimeout(() => activeMsg.classList.remove("good", "bad"), 3200);
+  }
   if (net >= 500) {
     Sfx.bigWin();
     confetti(80);
@@ -75,6 +83,7 @@ const Trophies = (() => {
     { id: "rich", emoji: "🏦", name: "Fort comme un banquier", desc: "Posséder 5000 jetons" },
     { id: "scratch_jackpot", emoji: "🎟️", name: "Gratte-ciel", desc: "Trois 💎 au grattage (×50)" },
     { id: "flipper_jackpot", emoji: "🕹️", name: "Roi du flipper", desc: "Jackpot au flipper (9+ bumpers)" },
+    { id: "paris_as", emoji: "🧾", name: "\u0152il du bookmaker", desc: "Gagner un pari sur l'As (\u00d711)" },
   ];
 
   let unlocked;
@@ -94,7 +103,8 @@ const Trophies = (() => {
     unlocked.add(id);
     save();
     toast(`${def.emoji} Trophée débloqué : ${def.name} !`);
-    Sfx.bigWin();
+    Sfx.tada();
+    Sfx.coin();
     confetti(40);
     Jemo.say("trophy", { name: def.name });
     render();
@@ -150,6 +160,7 @@ function maybePrize() {
       const data = await api("/api/prize");
       toast(`🎁 Prix surprise : +${data.amount} jetons !`);
       confetti(60);
+      Sfx.coin();
       Sfx.bigWin();
       Jemo.say("prize", { amount: data.amount });
     } catch {
@@ -228,6 +239,7 @@ const state = {
   defi7: { bet: 0 },
   parimp: { bet: 0 },
   flipper: { bet: 0, power: "moyenne" },
+  paris: { bet: 0, choice: null },
 };
 
 function authHeaders() {
@@ -292,7 +304,7 @@ const BET_DISPLAY = {
   devine: "dv", des: "dd", golf: "gf", plinko: "pl", yams: "ym",
   loto: "lo", flip: "fl", chifoumi: "cf", memory: "mm", chevaux: "ch",
   crash: "cr", grattage: "gr", roue: "rw", craps: "cp", mines: "mn",
-  pflash: "pf", defi7: "d7", parimp: "pi", flipper: "fp",
+  pflash: "pf", defi7: "d7", parimp: "pi", flipper: "fp", paris: "pa",
 };
 
 function setBet(game, amount) {
@@ -306,7 +318,7 @@ const GAME_BY_PREFIX = {
   dv: "devine", dd: "des", gf: "golf", pl: "plinko", ym: "yams",
   lo: "loto", fl: "flip", cf: "chifoumi", mm: "memory", ch: "chevaux",
   cr: "crash", gr: "grattage", rw: "roue", cp: "craps", mn: "mines",
-  pf: "pflash", d7: "defi7", pi: "parimp", fp: "flipper",
+  pf: "pflash", d7: "defi7", pi: "parimp", fp: "flipper", pa: "paris",
 };
 
 function setupChips() {
@@ -427,12 +439,27 @@ function renderBaccarat(data) {
   $("#bc-player-total").textContent = data.playerTotal;
   $("#bc-banker-total").textContent = data.bankerTotal;
   const names = { player: "Joueur", banker: "Banque", tie: "Égalité" };
-  const won = data.betType === data.winner;
-  msg("#bc-message", `${names[data.winner]} gagne — ${won ? `tu gagnes ${data.payout} jetons 🎉` : "perdu…"}`);
-  if (data.winner === "tie") Jemo.say("baccarat_tie");
-  else if (data.winner === "player") Jemo.say("baccarat_player");
-  else Jemo.say("baccarat_banker");
-  finishRound(data.payout - state.baccarat.bet);
+  const betType = data.betType || "player";
+  const won = betType === data.winner;
+  const net = data.payout - state.baccarat.bet;
+  if (won) {
+    msg("#bc-message", T(`${names[data.winner]} gagne — bien parié : +${net} 🎩 🎉`));
+  } else if (data.payout > 0) {
+    msg("#bc-message", T(`${names[data.winner]} gagne — mise remboursée.`));
+  } else {
+    msg("#bc-message", T(`${names[data.winner]} gagne — perdu cette fois…`));
+  }
+  if (won) {
+    Jemo.say("baccarat_win");
+    confetti(net >= state.baccarat.bet * 3 ? 60 : 30);
+  } else if (data.winner === "tie") {
+    Jemo.say("baccarat_tie");
+  } else if (data.winner === "player") {
+    Jemo.say("baccarat_player");
+  } else {
+    Jemo.say("baccarat_lose");
+  }
+  finishRound(net);
 }
 
 async function bcPlay(betType) {
@@ -1439,6 +1466,7 @@ const GAMES_LIST = [
   { id: "defi7", emoji: "7\u20E3", name: "D\u00e9fi 7", color: "#c05621" },
   { id: "parimp", emoji: "\u{1F522}", name: "Pair ou impair", color: "#3182ce" },
   { id: "flipper", emoji: "\u{1F579}\uFE0F", name: "Flipper", color: "#9b2c2c" },
+  { id: "paris", emoji: "\u{1F9FE}", name: "Carnet de paris", color: "#b7791f" },
   { id: "banque", emoji: "\u{1F3E6}", name: "Banque", color: "#276749" },
   { id: "boutique", emoji: "\u{1F6CD}\uFE0F", name: "Boutique", color: "#553c9a" },
 ];
@@ -1602,6 +1630,7 @@ async function crLaunch() {
     boom.classList.remove("hidden");
     boom.style.bottom = rocket.style.bottom;
     boom.classList.add("explosion");
+    Sfx.boom();
     Sfx.lose();
     Jemo.say("crash_boom");
     msg("#cr-message", T("💥 Explosion ! La fusée a lâché avant ton objectif…"));
@@ -1732,6 +1761,7 @@ async function rwSpin() {
   const target = current + 360 * 4 + ((targetMod - current + 360) % 360);
   wheel.dataset.angle = String(target);
   wheel.style.transform = `rotate(${target}deg)`;
+  for (let i = 0; i < 14; i++) setTimeout(() => Sfx.tick(), i * 200);
   await sleep(3100);
   const res = $("#rw-result");
   res.textContent = data.mult > 0 ? `×${String(data.mult).replace(".", ",")}` : "×0";
@@ -1848,6 +1878,7 @@ async function mnDig(cellIndex) {
   });
   if (data.hit) {
     cell.classList.add("boom");
+    Sfx.boom();
     Sfx.lose();
     Jemo.say("mines_boom");
     msg("#mn-message", T("💥 Mine ! Toute la mise part en fumée…"));
@@ -2098,6 +2129,57 @@ function togglePokerHold(i) {
   renderPokerHand(true);
 }
 
+/* ===== Carnet de paris \ud83e\uddfe ===== */
+
+let paBusy = false;
+
+function paSelect(choice) {
+  state.paris.choice = choice;
+  document.querySelectorAll(".paris-prop").forEach((p) => p.classList.toggle("selected", p.dataset.choice === choice));
+  Sfx.chip();
+}
+
+async function paPlay() {
+  if (paBusy) return;
+  if (!state.paris.bet) return msg("#pa-message", T("Choisis d'abord une mise."));
+  if (!state.paris.choice) return msg("#pa-message", T("Coche une proposition sur le carnet."));
+  paBusy = true;
+  const reveal = $("#pa-reveal");
+  reveal.classList.add("hidden");
+  reveal.classList.remove("won", "lost");
+  reveal.innerHTML = '<div class="pa-reveal-row"><span class="die rolling">\ud83c\udfb2</span></div>';
+  reveal.classList.remove("hidden");
+  msg("#pa-message", T("Le croupier r\u00e9sout le pari\u2026"));
+  Sfx.spin();
+  let data;
+  try {
+    data = await api("/api/paris/play", { choice: state.paris.choice, amount: state.paris.bet });
+  } catch (e) {
+    paBusy = false;
+    reveal.classList.add("hidden");
+    return msg("#pa-message", e.message);
+  }
+  await sleep(700);
+  refreshBalance().catch(() => {});
+  let html = "";
+  if (data.card) html = cardHTML(data.card, "pa-card");
+  else if (data.dice) html = data.dice.map((v) => `<span class="die">${DICE_FACES[v - 1]}</span>`).join("");
+  reveal.innerHTML = `<div class="pa-reveal-row">${html}</div><div class="pa-detail">${T(data.detail)}</div>`;
+  reveal.classList.toggle("won", data.won);
+  reveal.classList.toggle("lost", !data.won);
+  if (data.won) {
+    msg("#pa-message", T(`Pari gagn\u00e9 : ${data.label} \u00d7${data.odds} ! +${data.payout} \ud83c\udfa9 \ud83c\udf89`));
+    Jemo.say("paris_win", { amount: data.payout });
+    if (state.paris.choice === "as") Trophies.unlock("paris_as");
+    if (data.payout >= state.paris.bet * 4) confetti(70);
+  } else {
+    msg("#pa-message", T(`Perdu\u2026 ${data.label} ne sort pas. Le carnet se referme.`));
+    Jemo.say("paris_lose");
+  }
+  finishRound(data.payout - state.paris.bet, "paris");
+  paBusy = false;
+}
+
 document.addEventListener("keydown", (e) => {
   if (e.repeat || e.target.tagName === "INPUT") return;
   const game = activeGame();
@@ -2124,6 +2206,7 @@ document.addEventListener("keydown", (e) => {
     else if (game === "craps" && !cpBusy) cpPlay("pass");
     else if (game === "mines" && !mnBusy) mnDig(4);
     else if (game === "flipper" && !fpBusy) fpLaunch();
+    else if (game === "paris" && !paBusy) paPlay();
     return;
   }
 
@@ -2244,3 +2327,10 @@ $("#rw-spin").addEventListener("click", rwSpin);
 $("#cp-pass").addEventListener("click", () => cpPlay("pass"));
 $("#cp-dont").addEventListener("click", () => cpPlay("dont_pass"));
 $("#fp-launch").addEventListener("click", fpLaunch);
+
+$("#pa-grid").addEventListener("click", (e) => {
+  const prop = e.target.closest(".paris-prop");
+  if (prop) paSelect(prop.dataset.choice);
+});
+$("#pa-play").addEventListener("click", () => paPlay());
+

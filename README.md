@@ -1,10 +1,10 @@
 # 🎰 Casino Quest Live
 
-Casino **fictif** jouable sur tablette **et ordinateur** : **28 jeux** — blackjack,
+Casino **fictif** jouable sur tablette **et ordinateur** : **29 jeux** — blackjack,
 baccarat, poker vidéo, roulette (européenne et américaine), Duel (bataille + Uno),
 machine à sous, Hi-Lo, Plinko, Yam's, Loto, Memory, courses de chevaux, Crash 🚀,
 Grattage 🎟️, Roue de la fortune 🎡, Craps 🎯, Mines 💣, Poker flash 🃏, Défi 7 7️⃣,
-Pair ou impair 🔢, Flipper 🕹️ et plus — avec un portefeuille multi-devises
+Pair ou impair 🔢, Flipper 🕹️, Carnet de paris 🧾 et plus — avec un portefeuille multi-devises
 **sans aucune valeur réelle** (🎩 jetons, 🪙 pièces, 💎 diamants), une **banque**, une
 **boutique** (8 objets), un **bonus quotidien doublé en série de visites**, des
 **trophées** 🏆, un **profil joueur**, des **prix surprise** et le croupier **Jemo**,
@@ -77,6 +77,7 @@ L'app s'ouvre alors en plein écran avec sa propre icône, comme une application
 | 7️⃣ Défi 7 | Plus de 7, moins de 7, ou 7 exact ×5 |
 | 🔢 Pair ou impair | Nombre de 1 à 20 : bon côté ×2 |
 | 🕹️ Flipper | Boule animée, 12 bumpers bonus, jackpot si 9+ défonnés |
+| 🧾 Carnet de paris | 8 propositions à cotes (carte ou dés) : rouge ×1.9, as ×11… |
 | 🏦 Banque | Échanges 1 🪙 = 10 🎩 et 1 💎 = 100 🎩 |
 | 🛍️ Boutique | 8 objets : badge VIP, couronne de Jemo, 4 thèmes, 😎 porte-bonheur, 🎲 dés dorés |
 | 🎁 Bonus quotidien | +200 🎩/jour ; au 3ᵉ jour d'affilée, il est DOUBLÉ |
@@ -103,7 +104,7 @@ principale, `T` tirer, `R` rester, `D` doubler, `1-5` garder une carte au poker,
 ## Jemo, l'assistant conversationnel
 
 Touchez l'avatar de Jemo (en bas à gauche) pour ouvrir une **fenêtre de discussion**.
-Son **IA locale (JemoBrain)** répond aux questions sur les règles des **28 jeux**, votre
+Son **IA locale (JemoBrain)** répond aux questions sur les règles des **29 jeux**, votre
 solde, la banque, la boutique, le bonus ; elle fait les **calculs** (« combien font 12×35 »),
 lance un dé, donne conseils, anecdotes et blagues, et se souvient de votre prénom.
 Tout fonctionne **hors ligne** (aucun service externe), dans l'app comme dans `standalone.html`.

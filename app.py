@@ -10,7 +10,7 @@ import secrets
 
 from flask import Flask, jsonify, render_template, request, session
 
-from casino import Wallet, baccarat, blackjack, devine, dice, duel, flip, flipper, golf, hilo, horses, loto, memory, minis, plinko, poker, rps, roulette, slots, yams
+from casino import Wallet, baccarat, blackjack, devine, dice, duel, flip, flipper, golf, hilo, horses, loto, memory, minis, paris, plinko, poker, rps, roulette, slots, yams
 from casino import shop as shop_catalog
 
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
@@ -659,6 +659,22 @@ def api_flipper_launch():
         return _error(exc)
     try:
         result = flipper.launch(payload.get("power"), amount)
+    except ValueError as exc:
+        return _error(exc)
+    wallet.debit(amount)
+    _settle(amount, result["payout"])
+    return jsonify({"ok": True, "balance": wallet.balance, **result})
+
+
+@app.route("/api/paris/play", methods=["POST"])
+def api_paris_play():
+    payload = request.get_json(silent=True) or {}
+    try:
+        amount = _bet_amount(payload, "amount")
+    except ValueError as exc:
+        return _error(exc)
+    try:
+        result = paris.play(payload.get("choice"), amount)
     except ValueError as exc:
         return _error(exc)
     wallet.debit(amount)

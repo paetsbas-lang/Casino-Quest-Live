@@ -1404,6 +1404,193 @@ body.dice-gold .die {
   .games-grid { grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); }
 }
 
+/* ---------- Messages colore's (good/bad, ajoute's par finishRound) ---------- */
+
+.message.good {
+  color: #68d391;
+  border-color: rgba(104, 211, 145, 0.55);
+  background: linear-gradient(135deg, rgba(34, 84, 61, 0.55), rgba(22, 101, 52, 0.35));
+  box-shadow: 0 0 14px rgba(104, 211, 145, 0.25);
+  text-shadow: 0 0 8px rgba(104, 211, 145, 0.35);
+}
+
+.message.bad {
+  color: #fc8181;
+  border-color: rgba(252, 129, 129, 0.55);
+  background: linear-gradient(135deg, rgba(114, 29, 44, 0.55), rgba(133, 22, 22, 0.35));
+  box-shadow: 0 0 14px rgba(252, 129, 129, 0.22);
+  text-shadow: 0 0 8px rgba(252, 129, 129, 0.3);
+}
+
+/* ---------- Graphismes ame'liore's : cartes, feutre, boutons, chips ---------- */
+
+.card {
+  background: linear-gradient(160deg, #ffffff 0%, #f3f4f6 55%, #e5e7eb 100%);
+  border: 1px solid rgba(255, 255, 255, 0.85);
+  border-radius: 10px;
+  box-shadow:
+    inset 0 0 0 2px rgba(255, 255, 255, 0.6),
+    inset 0 -10px 16px rgba(17, 24, 39, 0.08),
+    0 6px 14px rgba(0, 0, 0, 0.45);
+  transition: transform 0.15s ease, box-shadow 0.15s ease;
+}
+
+.card.red { color: #c0392b; text-shadow: 0 1px 0 rgba(255, 255, 255, 0.6); }
+.card:not(.back):hover { transform: translateY(-3px) rotate(-1deg); box-shadow: 0 10px 20px rgba(0, 0, 0, 0.55); }
+
+.table {
+  background:
+    radial-gradient(ellipse at 50% 0%, rgba(255, 255, 255, 0.06), transparent 55%),
+    radial-gradient(ellipse at 50% 45%, #1f6f54 0%, #17573f 60%, #0f3d2c 100%);
+  box-shadow:
+    inset 0 0 60px rgba(0, 0, 0, 0.55),
+    inset 0 0 0 3px rgba(246, 211, 101, 0.18),
+    0 10px 30px rgba(0, 0, 0, 0.5);
+}
+
+.btn {
+  background: linear-gradient(180deg, #2d7a5f, #1c5a44);
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  box-shadow: 0 3px 0 #113d2d, 0 6px 14px rgba(0, 0, 0, 0.4);
+  transition: transform 0.08s ease, box-shadow 0.08s ease, filter 0.15s ease;
+}
+
+.btn.primary {
+  background: linear-gradient(180deg, #d4af37, #9c7a1e);
+  box-shadow: 0 3px 0 #6b5313, 0 6px 16px rgba(212, 175, 55, 0.35);
+}
+
+.btn:hover:not(:disabled) { filter: brightness(1.12); }
+.btn:active:not(:disabled) { transform: translateY(2px) scale(0.98); box-shadow: 0 1px 0 #113d2d, 0 3px 8px rgba(0, 0, 0, 0.4); }
+.btn.primary:active:not(:disabled) { box-shadow: 0 1px 0 #6b5313, 0 3px 8px rgba(0, 0, 0, 0.35); }
+
+.chip {
+  background: radial-gradient(circle at 35% 30%, #f7f7f7, #d9d9d9 55%, #a8a8a8);
+  border: 2px dashed rgba(0, 0, 0, 0.35);
+  border-radius: 50%;
+  box-shadow: inset 0 -3px 6px rgba(0, 0, 0, 0.25), 0 3px 6px rgba(0, 0, 0, 0.45);
+  transition: transform 0.1s ease, box-shadow 0.1s ease;
+}
+
+.chip:hover { transform: translateY(-2px); }
+.chip:active { transform: translateY(1px) scale(0.96); }
+.chip.selected {
+  background: radial-gradient(circle at 35% 30%, #ffe9a8, #d4af37 60%, #9c7a1e);
+  box-shadow: inset 0 -3px 6px rgba(0, 0, 0, 0.3), 0 0 12px rgba(212, 175, 55, 0.7);
+}
+
+.jemo-bubble {
+  background: linear-gradient(150deg, rgba(37, 47, 74, 0.96), rgba(24, 30, 50, 0.96));
+  border: 1px solid rgba(246, 211, 101, 0.35);
+  box-shadow: 0 8px 22px rgba(0, 0, 0, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+}
+
+/* ---------- Carnet de paris 🧾 ---------- */
+
+.paris-table { padding: 14px; }
+
+.paris-slip {
+  max-width: 620px;
+  margin: 0 auto;
+  padding: 14px 16px 16px;
+  background: linear-gradient(170deg, #fdf6e3 0%, #f5ecd4 70%, #efe2c2 100%);
+  border-radius: 12px;
+  border-top: 2px dashed rgba(0, 0, 0, 0.25);
+  border-bottom: 2px dashed rgba(0, 0, 0, 0.25);
+  box-shadow: 0 10px 26px rgba(0, 0, 0, 0.5), inset 0 0 40px rgba(184, 134, 11, 0.08);
+  color: #3d3223;
+}
+
+.slip-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-weight: bold;
+  letter-spacing: 0.04em;
+  padding-bottom: 8px;
+  margin-bottom: 10px;
+  border-bottom: 2px solid rgba(0, 0, 0, 0.18);
+}
+
+.slip-brand {
+  font-size: 0.7rem;
+  text-transform: uppercase;
+  letter-spacing: 0.18em;
+  color: #8b6d1f;
+}
+
+.paris-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: 8px;
+}
+
+.paris-prop {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  grid-template-areas: "label odds" "detail odds";
+  gap: 2px 8px;
+  text-align: left;
+  padding: 9px 10px;
+  border-radius: 9px;
+  border: 1.5px solid rgba(0, 0, 0, 0.22);
+  background: linear-gradient(180deg, #fffdf6, #f3ead2);
+  cursor: pointer;
+  transition: transform 0.1s ease, box-shadow 0.12s ease, border-color 0.12s ease;
+  font-family: inherit;
+}
+
+.paris-prop:hover { transform: translateY(-2px); box-shadow: 0 5px 12px rgba(0, 0, 0, 0.25); }
+.paris-prop:active { transform: translateY(0) scale(0.98); }
+
+.paris-prop .pa-label { grid-area: label; font-weight: bold; font-size: 0.92rem; }
+.paris-prop .pa-detail { grid-area: detail; font-size: 0.72rem; color: #6d5c38; }
+.paris-prop .pa-odds {
+  grid-area: odds;
+  align-self: center;
+  font-weight: bold;
+  font-size: 0.86rem;
+  color: #fff;
+  background: linear-gradient(180deg, #2d7a5f, #1c5a44);
+  padding: 4px 8px;
+  border-radius: 999px;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.3);
+}
+
+.paris-prop.selected {
+  border-color: #b7791f;
+  background: linear-gradient(180deg, #fff3cf, #f7e6b2);
+  box-shadow: 0 0 0 2px rgba(212, 175, 55, 0.55), 0 5px 14px rgba(184, 134, 11, 0.35);
+}
+
+.paris-prop.selected .pa-odds { background: linear-gradient(180deg, #d4af37, #9c7a1e); }
+
+.pa-reveal {
+  margin-top: 12px;
+  padding: 12px;
+  border-radius: 10px;
+  text-align: center;
+  border: 1.5px dashed rgba(0, 0, 0, 0.25);
+  background: rgba(255, 255, 255, 0.5);
+}
+
+.pa-reveal.won { border-color: #2f855a; background: rgba(47, 133, 90, 0.14); }
+.pa-reveal.lost { border-color: #9b2c2c; background: rgba(155, 44, 44, 0.12); }
+.pa-reveal.hidden { display: none; }
+
+.pa-reveal-row { display: flex; justify-content: center; gap: 10px; margin-bottom: 6px; }
+.pa-reveal-row .die { font-size: 2.2rem; text-shadow: 0 2px 6px rgba(0, 0, 0, 0.3); }
+
+.pa-detail { font-weight: bold; color: #3d3223; }
+
+#game-paris .card.pa-card { width: 64px; height: 90px; font-size: 1.5rem; color: #1a202c; }
+#game-paris .card.pa-card.red { color: #c0392b; }
+
+@media (min-width: 700px) {
+  .paris-grid { grid-template-columns: repeat(4, 1fr); }
+  #game-paris .card.pa-card { width: 78px; height: 110px; font-size: 1.9rem; }
+}
+
 </style>
 </head>
 <body>
@@ -1482,6 +1669,7 @@ body.dice-gold .die {
     <button class="tab" data-game="defi7">7️⃣ Défi 7</button>
     <button class="tab" data-game="parimp">🔢 Pair ou impair</button>
     <button class="tab" data-game="flipper">🕹️ Flipper</button>
+    <button class="tab" data-game="paris">🧾 Paris</button>
     <button class="tab" data-game="banque">🏦 Banque</button>
     <button class="tab" data-game="boutique">🛍️ Boutique</button>
   </nav>
@@ -1908,6 +2096,39 @@ body.dice-gold .die {
       </div>
     </section>
 
+    <section id="game-paris" class="game">
+      <div class="table paris-table">
+        <div id="pa-message" class="message">Le carnet de paris : choisis une proposition, mise, et croise les doigts !</div>
+        <div id="pa-slip" class="paris-slip">
+          <div class="slip-head">🎫 Carnet de paris <span class="slip-brand">Casino Quest</span></div>
+          <div class="paris-grid" id="pa-grid">
+            <button class="paris-prop" data-choice="rouge"><span class="pa-label">Carte rouge</span><span class="pa-detail">♥ ou ♦</span><span class="pa-odds">×1.9</span></button>
+            <button class="paris-prop" data-choice="noir"><span class="pa-label">Carte noire</span><span class="pa-detail">♠ ou ♣</span><span class="pa-odds">×1.9</span></button>
+            <button class="paris-prop" data-choice="coeur"><span class="pa-label">Cœur</span><span class="pa-detail">la carte est un ♥</span><span class="pa-odds">×3.8</span></button>
+            <button class="paris-prop" data-choice="figure"><span class="pa-label">Figure</span><span class="pa-detail">J, Q ou K</span><span class="pa-odds">×4.0</span></button>
+            <button class="paris-prop" data-choice="as"><span class="pa-label">As</span><span class="pa-detail">l'as, n'importe la couleur</span><span class="pa-odds">×11</span></button>
+            <button class="paris-prop" data-choice="somme7"><span class="pa-label">Somme de 7</span><span class="pa-detail">deux dés totalisent 7</span><span class="pa-odds">×5.5</span></button>
+            <button class="paris-prop" data-choice="double"><span class="pa-label">Double</span><span class="pa-detail">les deux dés sont identiques</span><span class="pa-odds">×5.5</span></button>
+            <button class="paris-prop" data-choice="six"><span class="pa-label">Au moins un 6</span><span class="pa-detail">sur les deux dés</span><span class="pa-odds">×3.1</span></button>
+          </div>
+          <div id="pa-reveal" class="pa-reveal hidden"></div>
+        </div>
+      </div>
+      <div class="controls" id="pa-controls">
+        <div class="bet-row">
+          <span>Mise :</span>
+          <button class="chip" data-chip="10">10</button>
+          <button class="chip" data-chip="25">25</button>
+          <button class="chip" data-chip="50">50</button>
+          <button class="chip" data-chip="100">100</button>
+          <span class="bet-amount" id="pa-bet">0</span>
+        </div>
+        <div class="bet-row">
+          <button class="btn primary" id="pa-play">Valider le pari 🎫</button>
+        </div>
+      </div>
+    </section>
+
     <section id="game-banque" class="game">
       <div class="table">
         <div id="bn-message" class="message">Bienvenue à la banque : 1 🪙 = 10 🎩, 1 💎 = 100 🎩.</div>
@@ -2251,6 +2472,7 @@ const I18n = (() => {
     "7️⃣ Défi 7": "7️⃣ Sevens",
     "🔢 Pair ou impair": "🔢 Odd or even",
     "🕹️ Flipper": "🕹️ Pinball",
+    "🧾 Paris": "🧾 Book",
     "🏦 Banque": "🏦 Bank",
     "🛍️ Boutique": "🛍️ Shop",
 
@@ -2295,6 +2517,25 @@ const I18n = (() => {
     "Plus de 7 ⬆️": "Over 7 ⬆️",
     "Moins de 7 ⬇️": "Under 7 ⬇️",
     "Exactement 7 🎯 ×5": "Exactly 7 🎯 ×5",
+    "Le carnet de paris : choisis une proposition, mise, et croise les doigts !": "The betting book: pick a proposition, place your bet, and cross your fingers!",
+    "Valider le pari 🎫": "Place bet 🎫",
+    "Choisis d'abord une mise.": "Choose a bet first.",
+    "Coche une proposition sur le carnet.": "Tick a proposition on the slip.",
+    "Le croupier résout le pari…": "The dealer is settling the bet...",
+    "Carte rouge": "Red card",
+    "Carte noire": "Black card",
+    "Cœur": "Hearts",
+    "la carte est un ♥": "the card is a ♥",
+    "Figure": "Face card",
+    "J, Q ou K": "J, Q or K",
+    "As": "Ace",
+    "l'as, n'importe la couleur": "the ace, any suit",
+    "Somme de 7": "Sum of 7",
+    "deux dés totalisent 7": "two dice add up to 7",
+    "Double": "Doubles",
+    "les deux dés sont identiques": "both dice are identical",
+    "Au moins un 6": "At least one 6",
+    "sur les deux dés": "across the two dice",
     "Ressort doux": "Soft plunger",
     "Ressort moyen": "Medium plunger",
     "Ressort fort": "Strong plunger",
@@ -2422,55 +2663,180 @@ function T(text) {
 
 </script>
 <script>
-/* Effets sonores générés par Web Audio API, sans aucun fichier audio. */
+/* Effets sonores générés par Web Audio API, sans aucun fichier audio.
+   Version 2 : enveloppes douces, bruit filtré, accords, nouveaux effets
+   (explosion, pièces, aiguille de roue…). Même API qu'avant + Sfx.boom,
+   Sfx.coin, Sfx.tick, Sfx.fanfare, Sfx.tada. */
 const Sfx = (() => {
   let ctx = null;
+  let muted = false;
 
   function audioContext() {
     if (!ctx) {
       const Ctx = window.AudioContext || window.webkitAudioContext;
       if (!Ctx) return null;
-      ctx = new Ctx();
+      try {
+        ctx = new Ctx();
+      } catch {
+        return null;
+      }
     }
     if (ctx.state === "suspended") ctx.resume();
     return ctx;
   }
 
-  function tone(freq, duration, type, gain, delay) {
+  /* Métronome interne : tempo léger, graves adoucis */
+  function tone(freq, duration, type, gain, delay, opts) {
     const ac = audioContext();
-    if (!ac) return;
+    if (!ac || muted) return;
+    opts = opts || {};
     const osc = ac.createOscillator();
     const vol = ac.createGain();
     const start = ac.currentTime + (delay || 0);
     osc.type = type || "sine";
-    osc.frequency.value = freq;
-    vol.gain.setValueAtTime(gain || 0.07, start);
+    osc.frequency.setValueAtTime(freq, start);
+    if (opts.glideTo) osc.frequency.exponentialRampToValueAtTime(Math.max(20, opts.glideTo), start + duration);
+    vol.gain.setValueAtTime(0.0001, start);
+    vol.gain.exponentialRampToValueAtTime(gain || 0.07, start + (opts.attack || 0.008));
     vol.gain.exponentialRampToValueAtTime(0.0001, start + duration);
-    osc.connect(vol).connect(ac.destination);
+    let node = osc;
+    if (opts.filter) {
+      const filter = ac.createBiquadFilter();
+      filter.type = "lowpass";
+      filter.frequency.value = opts.filter;
+      osc.connect(filter);
+      node = filter;
+    }
+    node.connect(vol).connect(ac.destination);
     osc.start(start);
-    osc.stop(start + duration + 0.02);
+    osc.stop(start + duration + 0.05);
+  }
+
+  /* Bruit blanc filtré : swish de cartes, explosions, roues… */
+  function noise(duration, gain, delay, opts) {
+    const ac = audioContext();
+    if (!ac || muted) return;
+    opts = opts || {};
+    const size = Math.floor(ac.sampleRate * duration);
+    const buffer = ac.createBuffer(1, size, ac.sampleRate);
+    const data = buffer.getChannelData(0);
+    for (let i = 0; i < size; i++) data[i] = Math.random() * 2 - 1;
+    const src = ac.createBufferSource();
+    src.buffer = buffer;
+    const filter = ac.createBiquadFilter();
+    filter.type = opts.type || "bandpass";
+    filter.frequency.setValueAtTime(opts.from || 1200, ac.currentTime + (delay || 0));
+    if (opts.to) filter.frequency.exponentialRampToValueAtTime(opts.to, ac.currentTime + (delay || 0) + duration);
+    filter.Q.value = opts.q || 0.8;
+    const vol = ac.createGain();
+    const start = ac.currentTime + (delay || 0);
+    vol.gain.setValueAtTime(0.0001, start);
+    vol.gain.exponentialRampToValueAtTime(gain || 0.05, start + (opts.attack || 0.01));
+    vol.gain.exponentialRampToValueAtTime(0.0001, start + duration);
+    src.connect(filter).connect(vol).connect(ac.destination);
+    src.start(start);
+    src.stop(start + duration + 0.05);
   }
 
   return {
+    /* Jetons empilés : double clic boisé */
     chip() {
-      tone(880, 0.06, "triangle", 0.06);
-      tone(1240, 0.06, "triangle", 0.05, 0.06);
+      tone(1900, 0.03, "square", 0.05, 0, { filter: 4000 });
+      noise(0.03, 0.03, 0.005, { from: 3000, to: 1500 });
+      tone(2400, 0.025, "square", 0.04, 0.045, { filter: 5000 });
     },
+
+    /* Carte distribuée : swish + petit claquement */
     card() {
-      tone(240, 0.05, "square", 0.025);
-      tone(320, 0.04, "square", 0.02, 0.05);
+      noise(0.09, 0.045, 0, { from: 2600, to: 900, q: 0.6 });
+      tone(210, 0.045, "triangle", 0.045, 0.06);
     },
+
+    /* Victoire : arpège majeur brillant */
     win() {
-      [523, 659, 784].forEach((f, i) => tone(f, 0.14, "triangle", 0.07, i * 0.09));
+      [523.25, 659.25, 783.99].forEach((f, i) => {
+        tone(f, 0.16, "triangle", 0.07, i * 0.085);
+        tone(f * 2, 0.1, "sine", 0.025, i * 0.085);
+      });
+      noise(0.18, 0.012, 0.02, { from: 5000, to: 2000, q: 0.5 });
     },
+
+    /* Gros gain : fanfare de 5 notes + étincelles */
     bigWin() {
-      [523, 659, 784, 1046, 1318].forEach((f, i) => tone(f, 0.18, "triangle", 0.08, i * 0.1));
+      const notes = [523.25, 659.25, 783.99, 1046.5, 1318.5];
+      notes.forEach((f, i) => {
+        tone(f, 0.22, "triangle", 0.08, i * 0.09);
+        tone(f * 1.5, 0.14, "sine", 0.03, i * 0.09 + 0.02);
+      });
+      tone(1568, 0.5, "sine", 0.05, 0.5);
+      tone(2093, 0.5, "sine", 0.035, 0.5);
+      for (let i = 0; i < 5; i++) {
+        noise(0.12, 0.02, 0.45 + i * 0.1, { from: 6000 - i * 600, to: 9000, q: 2 });
+      }
     },
+
+    /* Défaite : descente douce, pas punitif */
     lose() {
-      [330, 262, 196].forEach((f, i) => tone(f, 0.16, "sawtooth", 0.035, i * 0.11));
+      tone(392, 0.22, "triangle", 0.05, 0, { glideTo: 330 });
+      tone(311, 0.26, "triangle", 0.045, 0.16, { glideTo: 233 });
+      tone(233, 0.3, "sine", 0.04, 0.34, { glideTo: 196 });
     },
+
+    /* Roue / rouleaux : crécelle qui accélère puis ralentit */
     spin() {
-      for (let i = 0; i < 8; i++) tone(600 + i * 80, 0.03, "square", 0.02, i * 0.07);
+      for (let i = 0; i < 14; i++) {
+        const t = i * 0.065;
+        tone(500 + i * 55, 0.028, "square", 0.022, t, { filter: 2200 });
+      }
+      noise(0.5, 0.02, 0, { from: 900, to: 2400, q: 0.7 });
+    },
+
+    /* Explosion (crash, mines) : boum grave + souffle */
+    boom() {
+      noise(0.55, 0.14, 0, { type: "lowpass", from: 900, to: 90, q: 0.4 });
+      tone(70, 0.5, "sine", 0.14, 0, { glideTo: 32 });
+      tone(46, 0.6, "triangle", 0.1, 0.02, { glideTo: 24 });
+    },
+
+    /* Pièces qui retombent (prix surprise, jackpots) */
+    coin() {
+      const base = [2093, 2349, 2637, 2794];
+      base.forEach((f, i) => {
+        tone(f, 0.12, "square", 0.035, i * 0.07, { filter: 8000 });
+        tone(f * 1.01, 0.12, "square", 0.02, i * 0.07 + 0.005, { filter: 8000 });
+      });
+    },
+
+    /* Clic d'aiguille (roue de la fortune, sélecteurs) */
+    tick() {
+      noise(0.025, 0.05, 0, { from: 4200, to: 2600, q: 3 });
+      tone(1200, 0.02, "square", 0.02, 0, { filter: 5000 });
+    },
+
+    /* Petite fanfare courte (trophées, cash-out) */
+    tada() {
+      [392, 523.25, 659.25].forEach((f, i) => tone(f, 0.14, "triangle", 0.065, i * 0.07));
+      tone(783.99, 0.3, "triangle", 0.06, 0.22);
+    },
+
+    /* Fanfare complète (duel gagné, gros événements) */
+    fanfare() {
+      const seq = [[392, 0], [523.25, 0.12], [659.25, 0.24], [783.99, 0.36]];
+      seq.forEach(([f, t]) => {
+        tone(f, 0.18, "sawtooth", 0.035, t, { filter: 2400 });
+        tone(f / 2, 0.18, "triangle", 0.05, t);
+      });
+      tone(1046.5, 0.55, "triangle", 0.065, 0.52);
+      tone(783.99, 0.55, "triangle", 0.045, 0.52);
+      noise(0.5, 0.015, 0.52, { from: 4000, to: 7000, q: 1.5 });
+    },
+
+    toggleMute() {
+      muted = !muted;
+      return muted;
+    },
+    get muted() {
+      return muted;
     },
   };
 })();
@@ -3061,6 +3427,8 @@ const JemoBrain = (() => {
     blackjack_win_simple: ["And that's a win! The dealer bows."],
     blackjack_lose: ["Lost… the dealer had a hot hand."],
     blackjack_push: ["Tie! Nobody cries, your bet is back."],
+    baccarat_win: ["Well bet! The bank bows to your flair.", "Right call! Cash it in!"],
+    baccarat_lose: ["The bank wins… as it often does, apparently. Rematch is close!", "Not this time. Baccarat cards are loyal to no one!"],
     baccarat_player: ["Player wins! Good instinct."],
     baccarat_banker: ["The bank wins… as it often does, apparently."],
     baccarat_tie: ["Perfect tie! The rarest bet, paid 9 times!"],
@@ -3126,6 +3494,8 @@ const JemoBrain = (() => {
     defi7_lose: ["Not the right zone… the dice have no memory, nor mercy."],
     parimp_win: ["Right parity! Half the time it works, every time."],
     parimp_lose: ["Wrong parity! The other half of the time, that's the game."],
+    paris_win: ["Winning ticket! The book owes {amount} chips, and the house always pays."],
+    paris_lose: ["Losing ticket... the slip closes, but the next odds await you."],
     flipper_win: ["The ball loved your plunger! Bonus collected."],
     flipper_jackpot: ["PINBALL JACKPOT! 9+ bumpers smashed! The arcade salutes you!"],
     flipper_lose: ["Straight into the gutter… the ball chose chaos. Replay!"],
@@ -3193,6 +3563,15 @@ const Jemo = (() => {
     blackjack_push: [
       "Égalité ! Personne ne pleure, ta mise est de retour.",
       "Match nul avec le croupier. On rejoue ça ?",
+    ],
+    baccarat_win: [
+      "Bien parié ! La banque s'incline devant ton flair.",
+      "Le bon cheval… euh, la bonne main ! Encaisse !",
+      "Tu lis le baccarat comme un livre ouvert !",
+    ],
+    baccarat_lose: [
+      "La banque gagne… comme souvent, il paraît. La revanche est proche !",
+      "Pas cette fois. Les cartes du baccarat sont fidèles à personne !",
     ],
     baccarat_player: [
       "Le joueur l'emporte ! Bien vu d'avoir suivi ton instinct.",
@@ -3486,6 +3865,14 @@ const Jemo = (() => {
     parimp_lose: [
       "Mauvaise parité ! L'autre fois sur deux, c'est le jeu.",
       "Raté d'un reste de division euclidienne ! Retente !",
+    ],
+    paris_win: [
+      "Paris gagnant ! Le carnet te doit {amount} jetons, et la maison paie toujours.",
+      "Bien vu le bookmaker ! Tu connais tes probabilités mieux que moi.",
+    ],
+    paris_lose: [
+      "Paris perdant… le carnet se referme, mais la prochaine cote t'attend.",
+      "Raté ! C'est ça, les paris : on ne gagne qu'en remettant sa chance en jeu.",
     ],
     flipper_win: [
       "La boule a adoré ton ressort ! Bonus encaissé.",
@@ -4066,7 +4453,7 @@ const Engine = (() => {
     const winner = pt > bt ? "player" : bt > pt ? "banker" : "tie";
     const rates = { player: 2, banker: 1.95, tie: 9 };
     const payout = betType === winner ? Math.floor(amount * rates[winner]) : 0;
-    return { player, banker, playerTotal: pt, bankerTotal: bt, winner, payout };
+    return { player, banker, playerTotal: pt, bankerTotal: bt, winner, payout, betType };
   }
 
   /* ---------- Poker (Jacks or Better) ---------- */
@@ -4820,6 +5207,16 @@ const Engine = (() => {
 
   const FLIPPER_LANES = [0, 1, 2, 1, 0];
   const FLIPPER_POWERS = { douce: [0.35, 0.3, 0.2, 0.1, 0.05], moyenne: [0.15, 0.25, 0.3, 0.2, 0.1], puissante: [0.05, 0.1, 0.2, 0.3, 0.35] };
+  const PARIS_PROPS = [
+    { id: "rouge", label: "Carte rouge", detail: "\u2665 ou \u2666", odds: 1.9, kind: "card" },
+    { id: "noir", label: "Carte noire", detail: "\u2660 ou \u2663", odds: 1.9, kind: "card" },
+    { id: "coeur", label: "C\u0153ur", detail: "la carte est un \u2665", odds: 3.8, kind: "card" },
+    { id: "figure", label: "Figure", detail: "J, Q ou K", odds: 4.0, kind: "card" },
+    { id: "as", label: "As", detail: "l'as, n'importe la couleur", odds: 11.0, kind: "card" },
+    { id: "somme7", label: "Somme de 7", detail: "deux d\u00e9s totalisent 7", odds: 5.5, kind: "dice" },
+    { id: "double", label: "Double", detail: "les deux d\u00e9s sont identiques", odds: 5.5, kind: "dice" },
+    { id: "six", label: "Au moins un 6", detail: "sur les deux d\u00e9s", odds: 3.1, kind: "dice" },
+  ];
   R["/api/flipper/launch"] = ({ power, amount }) => {
     if (!(Number.isInteger(amount) && amount > 0 && amount <= wallet.balance)) throw new Error("Mise invalide ou solde insuffisant.");
     if (!(power in FLIPPER_POWERS)) throw new Error("Puissance inconnue : douce, moyenne ou puissante.");
@@ -4837,6 +5234,33 @@ const Engine = (() => {
     const payout = base + bonus + jackpotGain;
     credit(payout);
     return { ok: true, balance: wallet.balance, power, lane, bumpers, hits: bumpers.length, base, bonus, jackpot, jackpot_gain: jackpotGain, payout, won: payout > 0 };
+  };
+
+  R["/api/paris/play"] = ({ choice, amount }) => {
+    const prop = PARIS_PROPS.find((p) => p.id === choice);
+    if (!prop) throw new Error("Pari inconnu : choisis une proposition du carnet.");
+    if (!(Number.isInteger(amount) && amount > 0 && amount <= wallet.balance)) throw new Error("Mise invalide ou solde insuffisant.");
+    debit(amount);
+    if (prop.kind === "card") {
+      const [rank, suit] = newDeck().shift();
+      let won;
+      if (choice === "rouge") won = suit === "\u2665" || suit === "\u2666";
+      else if (choice === "noir") won = suit === "\u2660" || suit === "\u2663";
+      else if (choice === "coeur") won = suit === "\u2665";
+      else if (choice === "figure") won = ["J", "Q", "K"].includes(rank);
+      else won = rank === "A";
+      const payout = won ? Math.round(amount * prop.odds) : 0;
+      credit(payout);
+      return { ok: true, balance: wallet.balance, prop: choice, label: prop.label, odds: prop.odds, kind: "card", card: [rank, suit], dice: null, won, payout, detail: `Carte tir\u00e9e : ${rank}${suit}` };
+    }
+    const a = 1 + Math.floor(Math.random() * 6), b = 1 + Math.floor(Math.random() * 6);
+    let won;
+    if (choice === "somme7") won = a + b === 7;
+    else if (choice === "double") won = a === b;
+    else won = a === 6 || b === 6;
+    const payout = won ? Math.round(amount * prop.odds) : 0;
+    credit(payout);
+    return { ok: true, balance: wallet.balance, prop: choice, label: prop.label, odds: prop.odds, kind: "dice", card: null, dice: [a, b], won, payout, detail: `D\u00e9s : ${a} + ${b} = ${a + b}` };
   };
 
   R["/api/poker/deal"] = ({ bet }) => {
@@ -4986,6 +5410,14 @@ function finishRound(net, game) {
   game = game || activeGame();
   Stats.record(net, game);
   Trophies.checkStats();
+  /* Coloration du message du jeu actif : vert si gain, rouge si perte */
+  const activeMsg = document.querySelector(".game.active .message");
+  if (activeMsg) {
+    activeMsg.classList.remove("good", "bad");
+    if (net > 0) activeMsg.classList.add("good");
+    else if (net < 0) activeMsg.classList.add("bad");
+    setTimeout(() => activeMsg.classList.remove("good", "bad"), 3200);
+  }
   if (net >= 500) {
     Sfx.bigWin();
     confetti(80);
@@ -5014,6 +5446,7 @@ const Trophies = (() => {
     { id: "rich", emoji: "🏦", name: "Fort comme un banquier", desc: "Posséder 5000 jetons" },
     { id: "scratch_jackpot", emoji: "🎟️", name: "Gratte-ciel", desc: "Trois 💎 au grattage (×50)" },
     { id: "flipper_jackpot", emoji: "🕹️", name: "Roi du flipper", desc: "Jackpot au flipper (9+ bumpers)" },
+    { id: "paris_as", emoji: "🧾", name: "\u0152il du bookmaker", desc: "Gagner un pari sur l'As (\u00d711)" },
   ];
 
   let unlocked;
@@ -5033,7 +5466,8 @@ const Trophies = (() => {
     unlocked.add(id);
     save();
     toast(`${def.emoji} Trophée débloqué : ${def.name} !`);
-    Sfx.bigWin();
+    Sfx.tada();
+    Sfx.coin();
     confetti(40);
     Jemo.say("trophy", { name: def.name });
     render();
@@ -5089,6 +5523,7 @@ function maybePrize() {
       const data = await api("/api/prize");
       toast(`🎁 Prix surprise : +${data.amount} jetons !`);
       confetti(60);
+      Sfx.coin();
       Sfx.bigWin();
       Jemo.say("prize", { amount: data.amount });
     } catch {
@@ -5167,6 +5602,7 @@ const state = {
   defi7: { bet: 0 },
   parimp: { bet: 0 },
   flipper: { bet: 0, power: "moyenne" },
+  paris: { bet: 0, choice: null },
 };
 
 function authHeaders() {
@@ -5231,7 +5667,7 @@ const BET_DISPLAY = {
   devine: "dv", des: "dd", golf: "gf", plinko: "pl", yams: "ym",
   loto: "lo", flip: "fl", chifoumi: "cf", memory: "mm", chevaux: "ch",
   crash: "cr", grattage: "gr", roue: "rw", craps: "cp", mines: "mn",
-  pflash: "pf", defi7: "d7", parimp: "pi", flipper: "fp",
+  pflash: "pf", defi7: "d7", parimp: "pi", flipper: "fp", paris: "pa",
 };
 
 function setBet(game, amount) {
@@ -5245,7 +5681,7 @@ const GAME_BY_PREFIX = {
   dv: "devine", dd: "des", gf: "golf", pl: "plinko", ym: "yams",
   lo: "loto", fl: "flip", cf: "chifoumi", mm: "memory", ch: "chevaux",
   cr: "crash", gr: "grattage", rw: "roue", cp: "craps", mn: "mines",
-  pf: "pflash", d7: "defi7", pi: "parimp", fp: "flipper",
+  pf: "pflash", d7: "defi7", pi: "parimp", fp: "flipper", pa: "paris",
 };
 
 function setupChips() {
@@ -5366,12 +5802,27 @@ function renderBaccarat(data) {
   $("#bc-player-total").textContent = data.playerTotal;
   $("#bc-banker-total").textContent = data.bankerTotal;
   const names = { player: "Joueur", banker: "Banque", tie: "Égalité" };
-  const won = data.betType === data.winner;
-  msg("#bc-message", `${names[data.winner]} gagne — ${won ? `tu gagnes ${data.payout} jetons 🎉` : "perdu…"}`);
-  if (data.winner === "tie") Jemo.say("baccarat_tie");
-  else if (data.winner === "player") Jemo.say("baccarat_player");
-  else Jemo.say("baccarat_banker");
-  finishRound(data.payout - state.baccarat.bet);
+  const betType = data.betType || "player";
+  const won = betType === data.winner;
+  const net = data.payout - state.baccarat.bet;
+  if (won) {
+    msg("#bc-message", T(`${names[data.winner]} gagne — bien parié : +${net} 🎩 🎉`));
+  } else if (data.payout > 0) {
+    msg("#bc-message", T(`${names[data.winner]} gagne — mise remboursée.`));
+  } else {
+    msg("#bc-message", T(`${names[data.winner]} gagne — perdu cette fois…`));
+  }
+  if (won) {
+    Jemo.say("baccarat_win");
+    confetti(net >= state.baccarat.bet * 3 ? 60 : 30);
+  } else if (data.winner === "tie") {
+    Jemo.say("baccarat_tie");
+  } else if (data.winner === "player") {
+    Jemo.say("baccarat_player");
+  } else {
+    Jemo.say("baccarat_lose");
+  }
+  finishRound(net);
 }
 
 async function bcPlay(betType) {
@@ -6378,6 +6829,7 @@ const GAMES_LIST = [
   { id: "defi7", emoji: "7\u20E3", name: "D\u00e9fi 7", color: "#c05621" },
   { id: "parimp", emoji: "\u{1F522}", name: "Pair ou impair", color: "#3182ce" },
   { id: "flipper", emoji: "\u{1F579}\uFE0F", name: "Flipper", color: "#9b2c2c" },
+  { id: "paris", emoji: "\u{1F9FE}", name: "Carnet de paris", color: "#b7791f" },
   { id: "banque", emoji: "\u{1F3E6}", name: "Banque", color: "#276749" },
   { id: "boutique", emoji: "\u{1F6CD}\uFE0F", name: "Boutique", color: "#553c9a" },
 ];
@@ -6541,6 +6993,7 @@ async function crLaunch() {
     boom.classList.remove("hidden");
     boom.style.bottom = rocket.style.bottom;
     boom.classList.add("explosion");
+    Sfx.boom();
     Sfx.lose();
     Jemo.say("crash_boom");
     msg("#cr-message", T("💥 Explosion ! La fusée a lâché avant ton objectif…"));
@@ -6671,6 +7124,7 @@ async function rwSpin() {
   const target = current + 360 * 4 + ((targetMod - current + 360) % 360);
   wheel.dataset.angle = String(target);
   wheel.style.transform = `rotate(${target}deg)`;
+  for (let i = 0; i < 14; i++) setTimeout(() => Sfx.tick(), i * 200);
   await sleep(3100);
   const res = $("#rw-result");
   res.textContent = data.mult > 0 ? `×${String(data.mult).replace(".", ",")}` : "×0";
@@ -6787,6 +7241,7 @@ async function mnDig(cellIndex) {
   });
   if (data.hit) {
     cell.classList.add("boom");
+    Sfx.boom();
     Sfx.lose();
     Jemo.say("mines_boom");
     msg("#mn-message", T("💥 Mine ! Toute la mise part en fumée…"));
@@ -7037,6 +7492,57 @@ function togglePokerHold(i) {
   renderPokerHand(true);
 }
 
+/* ===== Carnet de paris \ud83e\uddfe ===== */
+
+let paBusy = false;
+
+function paSelect(choice) {
+  state.paris.choice = choice;
+  document.querySelectorAll(".paris-prop").forEach((p) => p.classList.toggle("selected", p.dataset.choice === choice));
+  Sfx.chip();
+}
+
+async function paPlay() {
+  if (paBusy) return;
+  if (!state.paris.bet) return msg("#pa-message", T("Choisis d'abord une mise."));
+  if (!state.paris.choice) return msg("#pa-message", T("Coche une proposition sur le carnet."));
+  paBusy = true;
+  const reveal = $("#pa-reveal");
+  reveal.classList.add("hidden");
+  reveal.classList.remove("won", "lost");
+  reveal.innerHTML = '<div class="pa-reveal-row"><span class="die rolling">\ud83c\udfb2</span></div>';
+  reveal.classList.remove("hidden");
+  msg("#pa-message", T("Le croupier r\u00e9sout le pari\u2026"));
+  Sfx.spin();
+  let data;
+  try {
+    data = await api("/api/paris/play", { choice: state.paris.choice, amount: state.paris.bet });
+  } catch (e) {
+    paBusy = false;
+    reveal.classList.add("hidden");
+    return msg("#pa-message", e.message);
+  }
+  await sleep(700);
+  refreshBalance().catch(() => {});
+  let html = "";
+  if (data.card) html = cardHTML(data.card, "pa-card");
+  else if (data.dice) html = data.dice.map((v) => `<span class="die">${DICE_FACES[v - 1]}</span>`).join("");
+  reveal.innerHTML = `<div class="pa-reveal-row">${html}</div><div class="pa-detail">${T(data.detail)}</div>`;
+  reveal.classList.toggle("won", data.won);
+  reveal.classList.toggle("lost", !data.won);
+  if (data.won) {
+    msg("#pa-message", T(`Pari gagn\u00e9 : ${data.label} \u00d7${data.odds} ! +${data.payout} \ud83c\udfa9 \ud83c\udf89`));
+    Jemo.say("paris_win", { amount: data.payout });
+    if (state.paris.choice === "as") Trophies.unlock("paris_as");
+    if (data.payout >= state.paris.bet * 4) confetti(70);
+  } else {
+    msg("#pa-message", T(`Perdu\u2026 ${data.label} ne sort pas. Le carnet se referme.`));
+    Jemo.say("paris_lose");
+  }
+  finishRound(data.payout - state.paris.bet, "paris");
+  paBusy = false;
+}
+
 document.addEventListener("keydown", (e) => {
   if (e.repeat || e.target.tagName === "INPUT") return;
   const game = activeGame();
@@ -7063,6 +7569,7 @@ document.addEventListener("keydown", (e) => {
     else if (game === "craps" && !cpBusy) cpPlay("pass");
     else if (game === "mines" && !mnBusy) mnDig(4);
     else if (game === "flipper" && !fpBusy) fpLaunch();
+    else if (game === "paris" && !paBusy) paPlay();
     return;
   }
 
@@ -7183,6 +7690,13 @@ $("#rw-spin").addEventListener("click", rwSpin);
 $("#cp-pass").addEventListener("click", () => cpPlay("pass"));
 $("#cp-dont").addEventListener("click", () => cpPlay("dont_pass"));
 $("#fp-launch").addEventListener("click", fpLaunch);
+
+$("#pa-grid").addEventListener("click", (e) => {
+  const prop = e.target.closest(".paris-prop");
+  if (prop) paSelect(prop.dataset.choice);
+});
+$("#pa-play").addEventListener("click", () => paPlay());
+
 
 </script>
 </body>
