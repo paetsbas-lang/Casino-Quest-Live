@@ -26,8 +26,10 @@ const Stats = (() => {
     }
   }
 
-  function record(net) {
+  function record(net, game) {
     stats.rounds += 1;
+    stats.games = stats.games || {};
+    if (game) stats.games[game] = 1;
     if (net > stats.biggest) stats.biggest = net;
     if (net > 0) {
       stats.streak += 1;
@@ -38,17 +40,149 @@ const Stats = (() => {
     save();
   }
 
-  return { record, render };
+  return { record, render, data: () => stats };
 })();
 
-function finishRound(net) {
-  Stats.record(net);
+function finishRound(net, game) {
+  game = game || activeGame();
+  Stats.record(net, game);
+  Trophies.checkStats();
   if (net >= 500) {
     Sfx.bigWin();
     confetti(80);
   } else if (net > 0) Sfx.win();
   else if (net < 0) Sfx.lose();
+  maybePrize();
 }
+
+/* ---------- Trophées ---------- */
+
+const Trophies = (() => {
+  const KEY = "cql-trophies";
+  const DEFS = [
+    { id: "first", emoji: "🎂", name: "Première partie", desc: "Jouer un premier coup" },
+    { id: "streak5", emoji: "🔥", name: "En feu", desc: "5 victoires de suite" },
+    { id: "big1000", emoji: "💰", name: "Gros gain", desc: "Gagner 1000 jetons d'un coup" },
+    { id: "veteran", emoji: "🎖️", name: "Habitué", desc: "Jouer 100 coups" },
+    { id: "explorer", emoji: "🗺️", name: "Tour du casino", desc: "Essayer 8 jeux différents" },
+    { id: "jackpot", emoji: "🎰", name: "Jackpot", desc: "Gagner un jackpot à la machine à sous" },
+    { id: "natural", emoji: "🃏", name: "Blackjack naturel", desc: "Un 21 dès la donne" },
+    { id: "royal", emoji: "👑", name: "Main royale", desc: "Une quinte flush royale au poker" },
+    { id: "first_try", emoji: "🎯", name: "Du premier coup", desc: "Trouver le nombre de Jemo au 1er essai" },
+    { id: "memory_pro", emoji: "🧠", name: "Mémoire d'acier", desc: "Terminer un Memory entièrement" },
+    { id: "jockey", emoji: "🏇", name: "Trotteur d'or", desc: "Gagner une course de chevaux" },
+    { id: "loyal", emoji: "🎁", name: "Fidèle au casino", desc: "3 jours de bonus d'affilée" },
+    { id: "rich", emoji: "🏦", name: "Fort comme un banquier", desc: "Posséder 5000 jetons" },
+    { id: "scratch_jackpot", emoji: "🎟️", name: "Gratte-ciel", desc: "Trois 💎 au grattage (×50)" },
+    { id: "flipper_jackpot", emoji: "🕹️", name: "Roi du flipper", desc: "Jackpot au flipper (9+ bumpers)" },
+  ];
+
+  let unlocked;
+  try {
+    unlocked = new Set(JSON.parse(localStorage.getItem(KEY) || "[]"));
+  } catch {
+    unlocked = new Set();
+  }
+
+  function save() {
+    localStorage.setItem(KEY, JSON.stringify([...unlocked]));
+  }
+
+  function unlock(id) {
+    if (unlocked.has(id) || !DEFS.some((d) => d.id === id)) return false;
+    const def = DEFS.find((d) => d.id === id);
+    unlocked.add(id);
+    save();
+    toast(`${def.emoji} Trophée débloqué : ${def.name} !`);
+    Sfx.bigWin();
+    confetti(40);
+    Jemo.say("trophy", { name: def.name });
+    render();
+    return true;
+  }
+
+  function checkStats() {
+    const s = Stats.data();
+    if (s.rounds >= 1) unlock("first");
+    if (s.best >= 5) unlock("streak5");
+    if (s.biggest >= 1000) unlock("big1000");
+    if (s.rounds >= 100) unlock("veteran");
+    if (Object.keys(s.games || {}).length >= 8) unlock("explorer");
+  }
+
+  function render() {
+    const panel = document.getElementById("trophies-panel");
+    if (!panel) return;
+    panel.innerHTML = DEFS.map((d) => {
+      const got = unlocked.has(d.id);
+      return `<span class="trophy ${got ? "won" : "locked"}" title="${d.desc}">${d.emoji} ${d.name}</span>`;
+    }).join("");
+  }
+
+  return { unlock, checkStats, render, has: (id) => unlocked.has(id) };
+})();
+
+/* ---------- Petite boîte d'annonce (trophées, prix surprise) ---------- */
+
+function toast(text) {
+  const el = document.createElement("div");
+  el.className = "toast";
+  el.textContent = text;
+  document.body.appendChild(el);
+  setTimeout(() => el.classList.add("show"), 30);
+  setTimeout(() => {
+    el.classList.remove("show");
+    setTimeout(() => el.remove(), 400);
+  }, 4200);
+}
+
+/* ---------- Prix surprise : à certains moments, la maison gâte le joueur ---------- */
+
+function maybePrize() {
+  if (Stats.data().rounds < 4) return;
+  const last = Number(localStorage.getItem("cql-last-prize") || 0);
+  if (Date.now() - last < 5 * 60 * 1000) return;
+  const lucky = document.body.classList.contains("has-lucky");
+  if (Math.random() > (lucky ? 1 / 6 : 1 / 12)) return;
+  localStorage.setItem("cql-last-prize", String(Date.now()));
+  setTimeout(async () => {
+    try {
+      const data = await api("/api/prize");
+      toast(`🎁 Prix surprise : +${data.amount} jetons !`);
+      confetti(60);
+      Sfx.bigWin();
+      Jemo.say("prize", { amount: data.amount });
+    } catch {
+      /* jamais bruyant */
+    }
+  }, 1600);
+}
+
+/* ---------- Correcteur de bugs caché : journal silencieux, sans son ni écran ---------- */
+
+const BugLog = (() => {
+  const KEY = "cql-buglog";
+  let resynced = false;
+  function record(msg) {
+    try {
+      const log = JSON.parse(localStorage.getItem(KEY) || "[]");
+      log.push({ t: new Date().toISOString(), msg: String(msg).slice(0, 300) });
+      while (log.length > 20) log.shift();
+      localStorage.setItem(KEY, JSON.stringify(log));
+      if (log.length >= 3 && !resynced) {
+        resynced = true;
+        refreshBalance().catch(() => {});
+      }
+    } catch {
+      /* silencieux, toujours */
+    }
+  }
+  window.addEventListener("error", (e) => record(e.message));
+  window.addEventListener("unhandledrejection", (e) => record(e.reason));
+  return { record };
+})();
+
+const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
 /* Confettis en emojis purs (aucune image ni librairie) */
 function confetti(count = 60) {
@@ -75,6 +209,25 @@ const state = {
   roulette: { bet: 0, betType: null, value: null, variant: "eu", spinning: false },
   slots: { bet: 0, spinning: false },
   hilo: { bet: 0, phase: "idle" },
+  devine: { bet: 0, phase: "idle", history: [] },
+  des: { bet: 0, spinning: false },
+  golf: { bet: 0 },
+  plinko: { bet: 0 },
+  yams: { bet: 0 },
+  loto: { bet: 0 },
+  flip: { bet: 0, spinning: false },
+  chifoumi: { bet: 0 },
+  memory: { bet: 0, revealed: [], seen: {}, pending: [] },
+  chevaux: { bet: 0, horse: null, spinning: false },
+  crash: { bet: 0, target: "x2", spinning: false },
+  grattage: { bet: 0, spinning: false },
+  roue: { bet: 0 },
+  craps: { bet: 0 },
+  mines: { bet: 0 },
+  pflash: { bet: 0 },
+  defi7: { bet: 0 },
+  parimp: { bet: 0 },
+  flipper: { bet: 0, power: "moyenne" },
 };
 
 function authHeaders() {
@@ -115,6 +268,7 @@ async function api(path, body) {
     $("#balance").textContent = balance;
     if (data.diamonds !== undefined) renderVault(data);
     if (previousBalance > 0 && balance === 0) Jemo.say("broke");
+    if (balance >= 5000) Trophies.unlock("rich");
   }
   if (!data.ok) {
     throw new Error(data.error || "Erreur inattendue");
@@ -133,7 +287,13 @@ function msg(id, text) {
 }
 
 /* Préfixes des affichages de mise : ne jamais les deviner, ils diffèrent (blackjack → bj, etc.) */
-const BET_DISPLAY = { blackjack: "bj", baccarat: "bc", poker: "pk", roulette: "rl", slots: "sl", hilo: "hi" };
+const BET_DISPLAY = {
+  blackjack: "bj", baccarat: "bc", poker: "pk", roulette: "rl", slots: "sl", hilo: "hi",
+  devine: "dv", des: "dd", golf: "gf", plinko: "pl", yams: "ym",
+  loto: "lo", flip: "fl", chifoumi: "cf", memory: "mm", chevaux: "ch",
+  crash: "cr", grattage: "gr", roue: "rw", craps: "cp", mines: "mn",
+  pflash: "pf", defi7: "d7", parimp: "pi", flipper: "fp",
+};
 
 function setBet(game, amount) {
   state[game].bet = amount;
@@ -141,7 +301,13 @@ function setBet(game, amount) {
   if (display) display.textContent = amount;
 }
 
-const GAME_BY_PREFIX = { bj: "blackjack", bc: "baccarat", pk: "poker", rl: "roulette", sl: "slots", hl: "hilo" };
+const GAME_BY_PREFIX = {
+  bj: "blackjack", bc: "baccarat", pk: "poker", rl: "roulette", sl: "slots", hl: "hilo",
+  dv: "devine", dd: "des", gf: "golf", pl: "plinko", ym: "yams",
+  lo: "loto", fl: "flip", cf: "chifoumi", mm: "memory", ch: "chevaux",
+  cr: "crash", gr: "grattage", rw: "roue", cp: "craps", mn: "mines",
+  pf: "pflash", d7: "defi7", pi: "parimp", fp: "flipper",
+};
 
 function setupChips() {
   document.querySelectorAll(".controls").forEach((controls) => {
@@ -157,7 +323,16 @@ function setupChips() {
   });
 }
 
+function renderProfile(data) {
+  const el = $("#player-name");
+  if (!el) return;
+  window.__profile = { name: data.name || "", avatar: data.avatar || "" };
+  el.textContent = `${data.avatar || ""} ${data.name || ""}`.trim();
+  el.classList.toggle("hidden", !data.name);
+}
+
 function renderVault(data) {
+  renderProfile(data);
   $("#coffre").textContent = `💎${data.diamonds} 🪙${data.pieces}`;
   $("#bn-diamonds").textContent = data.diamonds;
   $("#bn-pieces").textContent = data.pieces;
@@ -174,6 +349,25 @@ async function refreshBalance() {
   $("#balance").textContent = balance;
   renderVault(data);
   renderShop(data);
+  initProfile(data);
+}
+
+const AVATARS = ["🦊", "🐯", "🐼", "🦄", "🐸", "🐙", "🦁", "🐨"];
+
+async function initProfile(data) {
+  renderProfile(data);
+  if (data.name || window.__profileAsked) return;
+  window.__profileAsked = true;
+  const name = prompt("Bienvenue au Casino Quest Live ! Quel est ton pseudo de joueur ? (annule pour passer)");
+  if (name === null) return;
+  try {
+    const avatar = AVATARS[Math.floor(Math.random() * AVATARS.length)];
+    const res = await api("/api/profile", { name, avatar });
+    renderProfile(res);
+    if (name.trim()) Jemo.say("profile_saved", { name: name.trim() });
+  } catch {
+    /* le profil peut attendre */
+  }
 }
 
 /* ---------- Blackjack ---------- */
@@ -194,7 +388,7 @@ function renderBlackjack(data) {
       blackjack: "BLACKJACK ! Payé 3:2 🎉",
     };
     msg("#bj-message", `${results[data.result] || ""} +${data.return} jetons (rejoue quand tu veux)`);
-    if (data.result === "blackjack") Jemo.say("blackjack_win");
+    if (data.result === "blackjack") { Jemo.say("blackjack_win"); Trophies.unlock("natural"); }
     else if (data.result === "win") Jemo.say("blackjack_win_simple");
     else if (data.result === "push") Jemo.say("blackjack_push");
     else Jemo.say("blackjack_lose");
@@ -299,7 +493,7 @@ async function pkDraw() {
     $("#pk-deal").classList.remove("hidden");
     $("#pk-draw").classList.add("hidden");
     msg("#pk-message", data.combination ? `${data.combination} ! +${data.payout} jetons 🎉` : "Aucune combinaison… retente !");
-    if (data.multiplier >= 250) Jemo.say("poker_royal");
+    if (data.multiplier >= 250) { Jemo.say("poker_royal"); Trophies.unlock("royal"); }
     else if (data.multiplier >= 25) Jemo.say("poker_big");
     else if (data.multiplier >= 6) Jemo.say("poker_good");
     else if (data.multiplier >= 1) Jemo.say("poker_small");
@@ -535,6 +729,7 @@ async function slSpin() {
       if (jackpot) {
         confetti(140);
         Jemo.say("slots_jackpot");
+        Trophies.unlock("jackpot");
       } else {
         confetti(35);
         Jemo.say("slots_win");
@@ -653,8 +848,15 @@ function renderShop(data) {
 function applyOwnedItems(items) {
   document.body.classList.toggle("theme-gold", items.includes("theme_or"));
   document.body.classList.toggle("theme-neon", items.includes("theme_neon"));
+  document.body.classList.toggle("theme-minuit", items.includes("theme_minuit"));
+  document.body.classList.toggle("theme-aurore", items.includes("theme_aurore"));
+  document.body.classList.toggle("dice-gold", items.includes("des_dore"));
+  document.body.classList.toggle("has-lucky", items.includes("porte_bonheur"));
   const face = document.querySelector(".jemo-face");
-  if (face) face.textContent = items.includes("couronne_jemo") ? "👑" : "🎩";
+  if (face) {
+    face.classList.toggle("crowned", items.includes("couronne_jemo"));
+    face.classList.toggle("lucky", items.includes("porte_bonheur"));
+  }
 }
 
 async function loadShop() {
@@ -681,6 +883,1206 @@ async function shopBuy(itemId) {
     msg("#sh-message", e.message);
   }
 }
+
+/* ---------- Devine le chiffre ---------- */
+
+async function dvStart() {
+  if (!state.devine.bet) return msg("#dv-message", "Choisis d'abord une mise.");
+  try {
+    const data = await api("/api/devine/start", { bet: state.devine.bet });
+    state.devine.phase = "play";
+    state.devine.history = [];
+    $("#dv-history").innerHTML = "";
+    $("#dv-face").textContent = "🤔";
+    $("#dv-start").classList.add("hidden");
+    $("#dv-guess").classList.remove("hidden");
+    msg("#dv-message", "Jemo a choisi son nombre… à toi de le trouver !");
+    $("#dv-input").value = "";
+    $("#dv-input").focus();
+  } catch (e) {
+    msg("#dv-message", e.message);
+  }
+}
+
+function renderDevineHistory() {
+  $("#dv-history").innerHTML = state.devine.history
+    .map(
+      ([n, h]) =>
+        `<span class="devine-chip">${n} → ${h === "egal" ? "🎉" : h === "plus_haut" ? "⬆️ plus haut" : "⬇️ plus bas"}</span>`,
+    )
+    .join("");
+}
+
+async function dvGuess() {
+  const value = Number($("#dv-input").value);
+  if (!value) return msg("#dv-message", "Tape un nombre entre 1 et 50 !");
+  try {
+    const data = await api("/api/devine/guess", { value });
+    $("#dv-input").value = "";
+    state.devine.history.push([value, data.hint]);
+    renderDevineHistory();
+    if (data.phase === "done") {
+      $("#dv-guess").classList.add("hidden");
+      $("#dv-start").classList.remove("hidden");
+      if (data.won) {
+        $("#dv-face").textContent = "😲";
+        msg("#dv-message", `Trouvé : c'était ${data.target} ! +${data.return} jetons 🎉`);
+        confetti(60);
+        Jemo.say("devine_win");
+        if (state.devine.history.length === 1) Trophies.unlock("first_try");
+      } else {
+        $("#dv-face").textContent = "😏";
+        msg("#dv-message", `Raté ! Le nombre était ${data.target}.`);
+        Jemo.say("devine_lose");
+      }
+      finishRound(data.return - state.devine.bet);
+    } else {
+      $("#dv-face").textContent = data.hint === "plus_haut" ? "⬆️" : "⬇️";
+      msg("#dv-message", data.hint === "plus_haut" ? "C'est PLUS HAUT !" : "C'est PLUS BAS !");
+      Sfx.chip();
+    }
+  } catch (e) {
+    msg("#dv-message", e.message);
+  }
+}
+
+/* ---------- Duel de dés ---------- */
+
+const DICE_FACES = ["⚀", "⚁", "⚂", "⚃", "⚄", "⚅"];
+
+async function ddRoll() {
+  if (!state.des.bet) return msg("#dd-message", "Choisis d'abord une mise.");
+  if (state.des.spinning) return;
+  state.des.spinning = true;
+  const mine = $("#dd-player");
+  const theirs = $("#dd-jemo");
+  mine.innerHTML = '<span class="die rolling">🎲</span><span class="die rolling">🎲</span>';
+  theirs.innerHTML = '<span class="die rolling">🎲</span><span class="die rolling">🎲</span>';
+  try {
+    const data = await api("/api/des/play", { amount: state.des.bet });
+    await sleep(800);
+    mine.innerHTML = data.player.map((v) => `<span class="die">${DICE_FACES[v - 1]}</span>`).join("");
+    theirs.innerHTML = data.jemo.map((v) => `<span class="die">${DICE_FACES[v - 1]}</span>`).join("");
+    $("#dd-player-total").textContent = data.playerTotal;
+    $("#dd-jemo-total").textContent = data.jemoTotal;
+    const lines = {
+      win: `Gagné ! +${data.payout} jetons 🎉`,
+      lose: "Jemo l'emporte… retente ta chance !",
+      push: "Égalité, mise remboursée.",
+    };
+    msg("#dd-message", lines[data.result]);
+    if (data.result === "win") {
+      Jemo.say("des_win");
+      Sfx.win();
+    } else if (data.result === "push") {
+      Jemo.say("des_push");
+    } else {
+      Jemo.say("des_lose");
+      Sfx.lose();
+    }
+    finishRound(data.payout - state.des.bet);
+  } catch (e) {
+    msg("#dd-message", e.message);
+  } finally {
+    state.des.spinning = false;
+  }
+}
+
+/* ---------- Solitaire Casino (Golf) ---------- */
+
+function renderGolf(data) {
+  state.golf = { ...state.golf, ...data };
+  $("#gf-waste").innerHTML = cardHTML(data.waste);
+  $("#gf-stock-count").textContent = data.stock;
+  $("#gf-cleared").textContent = data.cleared;
+  $("#gf-potential").textContent = data.potential;
+  const cols = $("#gf-columns");
+  cols.innerHTML = "";
+  data.columns.forEach((pile, ci) => {
+    const col = document.createElement("div");
+    col.className = "golf-col";
+    col.dataset.col = ci;
+    col.innerHTML = pile.map((c, i) => cardHTML(c, i === pile.length - 1 ? "golf-top" : "golf-buried")).join("");
+    cols.appendChild(col);
+  });
+  $("#gf-cashout").classList.toggle("hidden", !(data.cleared > 0 && data.phase === "play"));
+  $("#gf-start").classList.toggle("hidden", data.phase === "play");
+}
+
+async function gfStart() {
+  if (!state.golf.bet) return msg("#gf-message", "Choisis d'abord une mise.");
+  try {
+    const data = await api("/api/golf/start", { bet: state.golf.bet });
+    Sfx.card();
+    renderGolf(data);
+    msg("#gf-message", "Touche la carte du haut d'une colonne (±1 sur la carte visible) !");
+  } catch (e) {
+    msg("#gf-message", e.message);
+  }
+}
+
+async function gfAction(payload) {
+  try {
+    const data = await api("/api/golf/play", payload);
+    if (data.phase === "done") {
+      msg("#gf-message", `Encaissé : +${data.return} jetons 🎉`);
+      finishRound(data.return - state.golf.bet);
+    } else if (payload.action === "stock") {
+      msg("#gf-message", "Nouvelle carte visible ! Cherche une suite.");
+    } else {
+      msg("#gf-message", "Carte jouée ! Continue la suite ou encaisse.");
+    }
+    Sfx.card();
+    renderGolf({ ...state.golf, ...data });
+  } catch (e) {
+    msg("#gf-message", e.message);
+  }
+}
+
+/* ---------- Plinko ---------- */
+
+function buildPlinko() {
+  const board = $("#pl-board");
+  if (!board || board.children.length) return;
+  const rows = document.createElement("div");
+  rows.className = "plinko-rows";
+  for (let r = 0; r < 8; r++) {
+    const row = document.createElement("div");
+    row.className = "plinko-row";
+    for (let p = 0; p < r + 3; p++) {
+      const peg = document.createElement("span");
+      peg.className = "peg";
+      row.appendChild(peg);
+    }
+    rows.appendChild(row);
+  }
+  const buckets = document.createElement("div");
+  buckets.className = "plinko-buckets";
+  [15, 4, 1, 0.5, 0.2, 0.5, 1, 4, 15].forEach((m, i) => {
+    const b = document.createElement("span");
+    b.className = "bucket" + (i === 0 || i === 8 ? " edge" : i === 4 ? " center" : "");
+    b.textContent = `×${String(m).replace(".", ",")}`;
+    buckets.appendChild(b);
+  });
+  board.appendChild(rows);
+  board.appendChild(buckets);
+}
+
+async function animatePlinko(path) {
+  const board = $("#pl-board");
+  const rows = board.querySelector(".plinko-rows");
+  const ball = document.createElement("span");
+  ball.className = "plinko-ball";
+  board.appendChild(ball);
+  let x = 0.5;
+  for (let i = 0; i < path.length; i++) {
+    x += path[i] ? 1 / (i + 4) : -1 / (i + 4);
+    x = Math.max(0.05, Math.min(0.95, x));
+    ball.style.left = `calc(${x * 100}% - 9px)`;
+    ball.style.top = `${((i + 1) / (path.length + 1)) * 76}%`;
+    await sleep(150);
+  }
+  const bucketIndex = path.reduce((a, b) => a + b, 0);
+  const bucket = board.querySelectorAll(".bucket")[bucketIndex];
+  bucket.classList.add("hit");
+  ball.style.left = `calc(${((bucketIndex + 0.5) / 9) * 100}% - 9px)`;
+  ball.style.top = "80%";
+  await sleep(400);
+  ball.remove();
+  setTimeout(() => bucket.classList.remove("hit"), 1600);
+}
+
+async function plDrop() {
+  if (!state.plinko.bet) return msg("#pl-message", "Choisis d'abord une mise.");
+  if (state.plinko.spinning) return;
+  state.plinko.spinning = true;
+  try {
+    const data = await api("/api/plinko/drop", { amount: state.plinko.bet });
+    Sfx.spin();
+    await animatePlinko(data.path);
+    const edge = data.bucket === 0 || data.bucket === 8;
+    msg("#pl-message", data.payout > state.plinko.bet ? `Atterri en ×${String(data.mult).replace(".", ",")} ! +${data.payout} jetons 🎉` : `×${String(data.mult).replace(".", ",")}… ${data.payout > 0 ? `+${data.payout} jetons` : "perdu !"}`);
+    if (edge) {
+      confetti(90);
+      Jemo.say("plinko_edge");
+    } else if (data.payout > state.plinko.bet) Jemo.say("plinko_win");
+    else Jemo.say("plinko_lose");
+    finishRound(data.payout - state.plinko.bet);
+  } catch (e) {
+    msg("#pl-message", e.message);
+  } finally {
+    state.plinko.spinning = false;
+  }
+}
+
+/* ---------- Yam's Express ---------- */
+
+async function ymRoll() {
+  if (!state.yams.bet) return msg("#ym-message", "Choisis d'abord une mise.");
+  if (state.yams.spinning) return;
+  state.yams.spinning = true;
+  const area = $("#ym-dice");
+  area.classList.add("rolling");
+  try {
+    const data = await api("/api/yams/roll", { amount: state.yams.bet });
+    const timer = setInterval(() => {
+      area.innerHTML = [0, 1, 2, 3, 4].map(() => `<span class="die">${DICE_FACES[Math.floor(Math.random() * 6)]}</span>`).join("");
+    }, 90);
+    await sleep(800);
+    clearInterval(timer);
+    area.classList.remove("rolling");
+    area.innerHTML = data.dice.map((v) => `<span class="die">${DICE_FACES[v - 1]}</span>`).join("");
+    msg("#ym-message", data.combination ? `${data.combination} ! ×${data.mult} — +${data.payout} jetons 🎉` : "Aucune combinaison… relance !");
+    if (data.mult >= 10) {
+      confetti(90);
+      Jemo.say("yams_big");
+    } else if (data.won) Jemo.say("yams_win");
+    else Jemo.say("yams_lose");
+    finishRound(data.payout - state.yams.bet);
+  } catch (e) {
+    area.classList.remove("rolling");
+    msg("#ym-message", e.message);
+  } finally {
+    state.yams.spinning = false;
+  }
+}
+
+/* ---------- Loto Express ---------- */
+
+function buildLoto() {
+  const grid = $("#lo-grid");
+  if (!grid || grid.children.length) return;
+  for (let n = 1; n <= 30; n++) {
+    const b = document.createElement("button");
+    b.className = "loto-num";
+    b.textContent = n;
+    b.dataset.n = n;
+    grid.appendChild(b);
+  }
+  grid.addEventListener("click", (e) => {
+    const b = e.target.closest(".loto-num");
+    if (!b) return;
+    const picked = grid.querySelectorAll(".picked:not(.drawn)");
+    if (!b.classList.contains("picked") && picked.length >= 5) return;
+    b.classList.toggle("picked");
+    Sfx.chip();
+    const count = grid.querySelectorAll(".picked").length;
+    $("#lo-play").disabled = count !== 5;
+    msg("#lo-message", count === 5 ? "Cinq numéros, parfait ! Lance le tirage." : `${count}/5 numéros choisis.`);
+  });
+}
+
+async function loPlay() {
+  const picks = [...document.querySelectorAll("#lo-grid .picked")].map((b) => Number(b.dataset.n));
+  if (picks.length !== 5) return msg("#lo-message", "Il faut exactement 5 numéros.");
+  try {
+    const data = await api("/api/loto/play", { picks, amount: state.loto.bet });
+    document.querySelectorAll("#lo-grid .loto-num").forEach((b) => {
+      const n = Number(b.dataset.n);
+      b.classList.remove("picked");
+      if (data.drawn.includes(n)) b.classList.add("drawn");
+      if (picks.includes(n) && data.drawn.includes(n)) b.classList.add("hit");
+    });
+    $("#lo-drawn").textContent = `Tirage : ${data.drawn.join(" · ")} — ${data.hits} bon(s) !`;
+    if (data.won) {
+      msg("#lo-message", `${data.hits} bons numéros ! +${data.payout} jetons 🎉`);
+      Jemo.say("loto_win");
+      if (data.hits >= 4) {
+        confetti(120);
+        Jemo.say("big_win", { amount: data.payout });
+      }
+    } else {
+      msg("#lo-message", `Seulement ${data.hits} bon(s)… retente ta chance !`);
+      Jemo.say("loto_lose");
+    }
+    finishRound(data.payout - state.loto.bet);
+  } catch (e) {
+    msg("#lo-message", e.message);
+  }
+}
+
+/* ---------- Pile ou Face ---------- */
+
+async function flipPlay(choice) {
+  if (!state.flip.bet) return msg("#fl-message", "Choisis d'abord une mise.");
+  if (state.flip.spinning) return;
+  state.flip.spinning = true;
+  const coin = $("#fl-coin");
+  coin.classList.add("flipping");
+  try {
+    const data = await api("/api/flip/play", { choice, amount: state.flip.bet });
+    await sleep(900);
+    coin.classList.remove("flipping");
+    coin.textContent = data.side === "pile" ? "PILE" : "FACE";
+    if (data.won) {
+      msg("#fl-message", `Gagné ! +${data.payout} jetons 🎉`);
+      Jemo.say("flip_win");
+      Sfx.win();
+    } else {
+      msg("#fl-message", `C'était ${data.side}… retente ta chance !`);
+      Jemo.say("flip_lose");
+      Sfx.lose();
+    }
+    finishRound(data.payout - state.flip.bet);
+  } catch (e) {
+    coin.classList.remove("flipping");
+    msg("#fl-message", e.message);
+  } finally {
+    state.flip.spinning = false;
+  }
+}
+
+/* ---------- Chifoumi contre Jemo ---------- */
+
+const RPS_EMOJI = { pierre: "✊", feuille: "✋", ciseaux: "✌️" };
+
+async function cfPlay(move) {
+  if (!state.chifoumi.bet) return msg("#cf-message", "Choisis d'abord une mise.");
+  try {
+    const data = await api("/api/chifoumi/play", { move, amount: state.chifoumi.bet });
+    $("#cf-player").textContent = RPS_EMOJI[data.player];
+    $("#cf-jemo").textContent = RPS_EMOJI[data.jemo];
+    const lines = { win: `Tu gagnes ! +${data.payout} jetons 🎉`, lose: "Jemo gagne ce coup…", push: "Égalité, mise remboursée." };
+    msg("#cf-message", lines[data.result]);
+    if (data.result === "win") {
+      Jemo.say("chifoumi_win");
+      Sfx.win();
+    } else if (data.result === "push") Jemo.say("chifoumi_push");
+    else {
+      Jemo.say("chifoumi_lose");
+      Sfx.lose();
+    }
+    finishRound(data.payout - state.chifoumi.bet);
+  } catch (e) {
+    msg("#cf-message", e.message);
+  }
+}
+
+/* ---------- Memory ---------- */
+
+function renderMemory() {
+  const grid = $("#mm-grid");
+  const mem = state.memory;
+  grid.innerHTML = "";
+  for (let i = 0; i < 12; i++) {
+    const up = (mem.revealed && mem.revealed[i]) || mem.pending.includes(i);
+    const div = document.createElement("button");
+    div.className = "mem-card" + (up ? " up" : "");
+    div.dataset.index = i;
+    div.innerHTML = up && mem.seen[i] ? cardHTML(mem.seen[i]) : '<span class="mem-back">❔</span>';
+    grid.appendChild(div);
+  }
+  $("#mm-pairs").textContent = mem.pairs || 0;
+  $("#mm-potential").textContent = Math.floor((mem.bet || 0) * ((mem.pairs || 0) / 3));
+}
+
+async function mmStart() {
+  if (!state.memory.bet) return msg("#mm-message", "Choisis d'abord une mise.");
+  try {
+    const data = await api("/api/memory/start", { bet: state.memory.bet });
+    Sfx.card();
+    state.memory = { bet: state.memory.bet, revealed: data.revealed, seen: {}, pending: [], pairs: 0, phase: "play" };
+    renderMemory();
+    msg("#mm-message", "Retourne deux cartes : même rang = paire !");
+  } catch (e) {
+    msg("#mm-message", e.message);
+  }
+}
+
+async function mmPick(index) {
+  if (!state.memory.phase || state.memory.phase !== "play") return;
+  if (state.memory.pending.length >= 2) return;
+  if (state.memory.revealed[index]) return;
+  try {
+    const data = await api("/api/memory/pick", { index });
+    Sfx.card();
+    state.memory.seen[data.first] = data.card;
+    if (data.second !== undefined) state.memory.seen[data.second] = data.card;
+    state.memory.revealed = data.revealed;
+    state.memory.pairs = data.pairs !== undefined ? data.pairs : state.memory.pairs;
+    if (data.phase === "done") {
+      state.memory.phase = "done";
+      state.memory.pending = [data.first, data.second];
+      renderMemory();
+      msg("#mm-message", `Toutes les paires ! +${data.return} jetons 🏆`);
+      confetti(100);
+      Jemo.say("memory_win");
+      Trophies.unlock("memory_pro");
+      finishRound(data.return - state.memory.bet);
+      $("#mm-start").classList.remove("hidden");
+      $("#mm-cashout").classList.add("hidden");
+      setTimeout(() => {
+        state.memory.pending = [];
+        renderMemory();
+      }, 1200);
+      return;
+    }
+    if (data.matched) {
+      state.memory.pending = [];
+      renderMemory();
+      msg("#mm-message", `Paire trouvée ! ${state.memory.pairs}/6 — continue ou encaisse.`);
+      $("#mm-cashout").classList.remove("hidden");
+    } else if (data.second !== undefined) {
+      state.memory.pending = [data.first, data.second];
+      renderMemory();
+      msg("#mm-message", "Pas de paie… les cartes se retournent.");
+      setTimeout(() => {
+        state.memory.pending = [];
+        renderMemory();
+      }, 900);
+    } else {
+      state.memory.pending = [data.first];
+      renderMemory();
+    }
+  } catch (e) {
+    msg("#mm-message", e.message);
+  }
+}
+
+async function mmCashout() {
+  try {
+    const data = await api("/api/memory/cashout");
+    state.memory.phase = "done";
+    $("#mm-start").classList.remove("hidden");
+    $("#mm-cashout").classList.add("hidden");
+    msg("#mm-message", `Encaissé : +${data.return} jetons 💰`);
+    Jemo.say("memory_cashout");
+    finishRound(data.return - state.memory.bet);
+  } catch (e) {
+    msg("#mm-message", e.message);
+  }
+}
+
+/* ---------- Course de chevaux ---------- */
+
+const HORSE_EMOJIS = ["🐎", "🏇", "🦄", "🐴", "🐗", "🐢"];
+
+function buildTrack() {
+  const track = $("#ch-track");
+  if (!track || track.children.length) return;
+  for (let i = 0; i < 6; i++) {
+    const lane = document.createElement("div");
+    lane.className = "race-lane";
+    lane.dataset.horse = i + 1;
+    lane.innerHTML = `<span class="race-num">${i + 1}</span><span class="race-horse">${HORSE_EMOJIS[i]}</span><span class="race-finish">🏁</span>`;
+    track.appendChild(lane);
+  }
+}
+
+function selectHorse(num) {
+  state.chevaux.horse = num;
+  document.querySelectorAll(".race-lane").forEach((l) => l.classList.toggle("mine", Number(l.dataset.horse) === num));
+  $("#ch-race").disabled = false;
+  msg("#ch-message", `Cheval n°${num} sélectionné ! Mise et course !`);
+  Sfx.chip();
+}
+
+async function chRace() {
+  if (state.chevaux.spinning) return;
+  if (!state.chevaux.bet) return msg("#ch-message", "Choisis d'abord une mise.");
+  if (!state.chevaux.horse) return msg("#ch-message", "Touche une ligne pour choisir ton cheval !");
+  state.chevaux.spinning = true;
+  try {
+    const data = await api("/api/horses/race", { horse: state.chevaux.horse, amount: state.chevaux.bet });
+    const lanes = document.querySelectorAll(".race-lane");
+    lanes.forEach((l) => l.classList.remove("winner"));
+    for (const snap of data.snapshots) {
+      snap.forEach((pos, i) => {
+        lanes[i].querySelector(".race-horse").style.left = `calc(${(Math.min(pos, 12) / 12) * 84}%)`;
+      });
+      await sleep(160);
+    }
+    lanes[data.winner - 1].classList.add("winner");
+    if (data.won) {
+      msg("#ch-message", `Le n°${data.winner} gagne : c'est ton cheval ! +${data.payout} jetons 🏆`);
+      confetti(80);
+      Jemo.say("horses_win");
+      Trophies.unlock("jockey");
+    } else {
+      msg("#ch-message", `Le n°${data.winner} gagne la course… retente !`);
+      Jemo.say("horses_lose");
+    }
+    finishRound(data.payout - state.chevaux.bet);
+  } catch (e) {
+    msg("#ch-message", e.message);
+  } finally {
+    state.chevaux.spinning = false;
+  }
+}
+
+/* ---------- Menu des jeux, plein écran, trophées ---------- */
+
+const GAMES_LIST = [
+  { id: "blackjack", emoji: "\u2660\ufe0f", name: "Blackjack", color: "#1f6f54" },
+  { id: "baccarat", emoji: "\u{1F0A6}", name: "Baccarat", color: "#2b5ea7" },
+  { id: "poker", emoji: "\u2660\ufe0f", name: "Poker vid\u00e9o", color: "#5a2a82" },
+  { id: "roulette", emoji: "\u{1F3A1}", name: "Roulette", color: "#8f1d2c" },
+  { id: "duel", emoji: "\u2694\ufe0f", name: "Duel contre Jemo", color: "#b7791f" },
+  { id: "slots", emoji: "\u{1F3B0}", name: "Machine \u00e0 sous", color: "#c05621" },
+  { id: "hilo", emoji: "\u2B06\uFE0F", name: "Hi-Lo", color: "#2c7a7b" },
+  { id: "devine", emoji: "\u{1F522}", name: "Devine le chiffre", color: "#3757c4" },
+  { id: "des", emoji: "\u2684", name: "Duel de d\u00e9s", color: "#9c2b2b" },
+  { id: "golf", emoji: "\u26F3", name: "Solitaire Golf", color: "#2f855a" },
+  { id: "plinko", emoji: "\u{1F53B}", name: "Plinko", color: "#6b46c1" },
+  { id: "yams", emoji: "\u{1F3B2}", name: "Yam's Express", color: "#b83280" },
+  { id: "loto", emoji: "\u{1F3B1}", name: "Loto Express", color: "#d69e2e" },
+  { id: "flip", emoji: "\u{1FA99}", name: "Pile ou Face", color: "#718096" },
+  { id: "chifoumi", emoji: "\u2702\uFE0F", name: "Chifoumi", color: "#319795" },
+  { id: "memory", emoji: "\u{1F9E0}", name: "Memory", color: "#dd6b20" },
+  { id: "chevaux", emoji: "\u{1F3C7}", name: "Course de chevaux", color: "#975a16" },
+  { id: "crash", emoji: "\u{1F680}", name: "Crash", color: "#e53e3e" },
+  { id: "grattage", emoji: "\u{1F39F}\uFE0F", name: "Grattage", color: "#d53f8c" },
+  { id: "roue", emoji: "\u{1F3A1}", name: "Roue de la fortune", color: "#805ad5" },
+  { id: "craps", emoji: "\u{1F3AF}", name: "Craps", color: "#2c5282" },
+  { id: "mines", emoji: "\u{1F4A3}", name: "Mines", color: "#4a5568" },
+  { id: "pflash", emoji: "\u{1F0CF}", name: "Poker flash", color: "#22543d" },
+  { id: "defi7", emoji: "7\u20E3", name: "D\u00e9fi 7", color: "#c05621" },
+  { id: "parimp", emoji: "\u{1F522}", name: "Pair ou impair", color: "#3182ce" },
+  { id: "flipper", emoji: "\u{1F579}\uFE0F", name: "Flipper", color: "#9b2c2c" },
+  { id: "banque", emoji: "\u{1F3E6}", name: "Banque", color: "#276749" },
+  { id: "boutique", emoji: "\u{1F6CD}\uFE0F", name: "Boutique", color: "#553c9a" },
+];
+
+function buildGamesMenu() {
+  const grid = $("#games-grid");
+  if (!grid || grid.children.length) return;
+  grid.innerHTML = GAMES_LIST.map(
+    (g) => `<button class="games-menu-item" data-game="${g.id}" style="--c:${g.color || "#1f6f54"}"><span class="gm-emoji">${g.emoji}</span><span>${g.name}</span></button>`,
+  ).join("");
+  grid.addEventListener("click", (e) => {
+    const item = e.target.closest(".games-menu-item");
+    if (!item) return;
+    const tab = document.querySelector(`.tab[data-game="${item.dataset.game}"]`);
+    if (tab) tab.click();
+    toggleGamesMenu(false);
+    Sfx.chip();
+  });
+}
+
+function toggleGamesMenu(force) {
+  const menu = $("#games-menu");
+  if (!menu) return;
+  menu.classList.toggle("hidden", force !== undefined ? !force : undefined);
+  if (force === false) menu.classList.add("hidden");
+}
+
+function toggleFullscreen() {
+  if (document.fullscreenElement) {
+    document.exitFullscreen().catch(() => {});
+  } else if (document.documentElement.requestFullscreen) {
+    document.documentElement.requestFullscreen().catch(() => {});
+  }
+}
+
+document.querySelectorAll(".tab").forEach((tab) => {
+  tab.addEventListener("click", () => {
+    if (tab.dataset.game === "golf" && !state.golf.columns) msg("#gf-message", "Choisis ta mise et distribue pour jouer !");
+    if (tab.dataset.game === "memory" && !state.memory.revealed.length) msg("#mm-message", "Choisis ta mise et distribue pour jouer !");
+  });
+});
+
+$("#btn-menu").addEventListener("click", () => {
+  buildGamesMenu();
+  toggleGamesMenu();
+});
+$("#games-menu-close").addEventListener("click", () => toggleGamesMenu(false));
+$("#games-menu").addEventListener("click", (e) => {
+  if (e.target.id === "games-menu") toggleGamesMenu(false);
+});
+$("#btn-fullscreen").addEventListener("click", toggleFullscreen);
+$("#btn-trophies").addEventListener("click", () => {
+  Trophies.render();
+  $("#trophies-panel").classList.toggle("hidden");
+});
+
+$("#dv-start").addEventListener("click", dvStart);
+$("#dv-guess").addEventListener("click", dvGuess);
+$("#dv-input").addEventListener("keydown", (e) => {
+  if (e.key === "Enter") {
+    e.preventDefault();
+    if (!$("#dv-guess").classList.contains("hidden")) dvGuess();
+    else dvStart();
+  }
+});
+
+$("#dd-roll").addEventListener("click", ddRoll);
+$("#gf-start").addEventListener("click", gfStart);
+$("#gf-cashout").addEventListener("click", () => gfAction({ action: "cashout" }));
+$("#gf-stock").addEventListener("click", () => gfAction({ action: "stock" }));
+$("#gf-columns").addEventListener("click", (e) => {
+  const col = e.target.closest(".golf-col");
+  if (!col || !state.golf.columns) return;
+  gfAction({ col: Number(col.dataset.col) });
+});
+$("#pl-drop").addEventListener("click", plDrop);
+$("#ym-roll").addEventListener("click", ymRoll);
+$("#lo-play").addEventListener("click", loPlay);
+$("#fl-pile").addEventListener("click", () => flipPlay("pile"));
+$("#fl-face").addEventListener("click", () => flipPlay("face"));
+document.querySelectorAll(".rps-btn").forEach((b) => b.addEventListener("click", () => cfPlay(b.dataset.move)));
+$("#mm-start").addEventListener("click", mmStart);
+$("#mm-cashout").addEventListener("click", mmCashout);
+$("#mm-grid").addEventListener("click", (e) => {
+  const card = e.target.closest(".mem-card");
+  if (card) mmPick(Number(card.dataset.index));
+});
+$("#ch-race").addEventListener("click", chRace);
+$("#ch-track").addEventListener("click", (e) => {
+  const lane = e.target.closest(".race-lane");
+  if (lane) selectHorse(Number(lane.dataset.horse));
+});
+
+$("#player-name").addEventListener("click", async () => {
+  const profile = window.__profile || {};
+  if (!profile.name) return;
+  const current = AVATARS.indexOf(profile.avatar);
+  const avatar = AVATARS[(current + 1) % AVATARS.length];
+  try {
+    const res = await api("/api/profile", { name: profile.name, avatar });
+    renderProfile(res);
+    Sfx.chip();
+  } catch {
+    /* silencieux */
+  }
+});
+
+buildPlinko();
+buildLoto();
+buildTrack();
+Trophies.render();
+
+
+/* ---------- Mini-jeux casino-v2 + Flipper (graphismes & animations) ---------- */
+
+/* ===== Crash — la fusée 🚀 ===== */
+
+async function crLaunch() {
+  if (state.crash.spinning) return;
+  if (!state.crash.bet) return msg("#cr-message", T("Choisis d'abord une mise."));
+  state.crash.spinning = true;
+  const bet = state.crash.bet;
+  const rocket = $("#cr-rocket");
+  const boom = $("#cr-boom");
+  const multEl = $("#cr-mult");
+  rocket.classList.remove("hidden");
+  boom.classList.add("hidden");
+  rocket.style.bottom = "6%";
+  multEl.textContent = "×1.00";
+  multEl.classList.remove("crash-won", "crash-lost");
+  msg("#cr-message", T("Décollage… le multiplicateur grimpe !"));
+  Sfx.spin();
+  let data;
+  try {
+    data = await api("/api/crash/play", { amount: bet, target: state.crash.target || "x2" });
+  } catch (e) {
+    state.crash.spinning = false;
+    return msg("#cr-message", e.message);
+  }
+  const goal = Math.min(data.crash_at, data.target);
+  const riseMs = 1400;
+  const steps = Math.max(8, Math.round(riseMs / 35));
+  for (let i = 1; i <= steps; i++) {
+    const m = 1 + (goal - 1) * (i / steps);
+    multEl.textContent = `×${m.toFixed(2)}`;
+    rocket.style.bottom = `${6 + Math.min(84, ((m - 1) / (data.target - 1)) * 80)}%`;
+    await sleep(35);
+  }
+  if (data.survived) {
+    multEl.textContent = `×${data.target.toFixed(2)}`;
+    multEl.classList.add("crash-won");
+    msg("#cr-message", T(`La fusée a tenu ! Objectif ×${data.target} atteint : +${data.payout} 🎩`));
+    confetti(50);
+    Sfx.bigWin();
+    Jemo.say("crash_win", { target: data.target });
+    finishRound(data.payout - bet, "crash");
+  } else {
+    multEl.textContent = `×${data.crash_at.toFixed(2)}`;
+    multEl.classList.add("crash-lost");
+    rocket.classList.add("hidden");
+    boom.classList.remove("hidden");
+    boom.style.bottom = rocket.style.bottom;
+    boom.classList.add("explosion");
+    Sfx.lose();
+    Jemo.say("crash_boom");
+    msg("#cr-message", T("💥 Explosion ! La fusée a lâché avant ton objectif…"));
+    finishRound(-bet, "crash");
+    setTimeout(() => boom.classList.add("hidden"), 2200);
+  }
+  state.crash.spinning = false;
+}
+
+document.querySelectorAll(".crash-target").forEach((btn) => {
+  btn.addEventListener("click", () => {
+    document.querySelectorAll(".crash-target").forEach((b) => b.classList.remove("selected"));
+    btn.classList.add("selected");
+    state.crash.target = btn.dataset.target;
+    Sfx.chip();
+  });
+});
+
+/* ===== Grattage — 3 cases à gratter 🎟️ ===== */
+
+let grPending = null;
+
+async function grBuy() {
+  if (state.grattage.spinning) return;
+  if (!state.grattage.bet) return msg("#gr-message", T("Choisis d'abord une mise."));
+  state.grattage.spinning = true;
+  grPending = null;
+  for (let i = 0; i < 3; i++) {
+    $(`#gr-val-${i}`).textContent = "❓";
+    $(`#gr-val-${i}`).parentElement.classList.remove("revealed", "winning");
+  }
+  msg("#gr-message", T("Ticket acheté ! Gratte les 3 cases en les touchant…"));
+  Sfx.chip();
+  try {
+    const data = await api("/api/scratch/play", { amount: state.grattage.bet });
+    grPending = data;
+    data.symbols.forEach((sym, i) => {
+      $(`#gr-val-${i}`).dataset.symbol = sym;
+    });
+  } catch (e) {
+    state.grattage.spinning = false;
+    return msg("#gr-message", e.message);
+  }
+  state.grattage.spinning = false;
+}
+
+function grReveal(index) {
+  const value = $(`#gr-val-${index}`);
+  const cardEl = value.parentElement;
+  if (!grPending || value.textContent !== "❓") return;
+  cardEl.classList.add("revealed");
+  value.textContent = value.dataset.symbol || "❓";
+  Sfx.card();
+  const revealed = document.querySelectorAll("#game-grattage .scratch-card.revealed").length;
+  if (revealed < 3) return;
+  const d = grPending;
+  grPending = null;
+  if (d.won) {
+    document.querySelectorAll("#game-grattage .scratch-card").forEach((c) => c.classList.add("winning"));
+    confetti(40);
+    Sfx.win();
+    if (d.mult >= 50) {
+      Jemo.say("scratch_jackpot");
+      Trophies.unlock("scratch_jackpot");
+    } else {
+      Jemo.say("scratch_win");
+    }
+    msg("#gr-message", T(`Gagné ! 3×${d.symbols[0]} = mise ×${d.mult} : +${d.payout} 🎩`));
+  } else {
+    Jemo.say("scratch_lose");
+    Sfx.lose();
+    msg("#gr-message", T("Pas de combinaison… Retente ta chance avec un nouveau ticket !"));
+  }
+  finishRound(d.payout - state.grattage.bet, "grattage");
+}
+
+$("#game-grattage").addEventListener("click", (e) => {
+  const card = e.target.closest(".scratch-card");
+  if (card) {
+    const idx = Array.from(document.querySelectorAll("#game-grattage .scratch-card")).indexOf(card);
+    grReveal(idx);
+  }
+});
+
+/* ===== Roue de la fortune 🎡 ===== */
+
+const FORTUNE_COLORS = { 0: "#8f1d2c", 0.5: "#276749", 1: "#1f6f54", 2: "#b7791f", 3: "#7c3aed", 8: "#b7791f" };
+
+function buildFortuneWheel() {
+  const wheel = $("#rw-wheel");
+  if (!wheel || wheel.dataset.built) return;
+  wheel.dataset.built = "1";
+  const segs = [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0.5, 0.5, 1, 2, 3, 8];
+  const seg = 100 / segs.length;
+  const parts = segs.map((m, i) => `${FORTUNE_COLORS[m] || "#444"} ${i * seg}% ${(i + 1) * seg}%`);
+  wheel.style.background = `conic-gradient(${parts.join(", ")})`;
+  wheel.innerHTML = segs
+    .map((m, i) => {
+      const angle = i * seg + seg / 2;
+      const rad = (angle * Math.PI) / 180;
+      const x = 50 + 36 * Math.sin(rad);
+      const y = 50 - 36 * Math.cos(rad);
+      return `<span class="fortune-label" style="left:${x}%;top:${y}%">${m > 0 ? "×" + String(m).replace(".", ",") : "✖"}</span>`;
+    })
+    .join("");
+}
+
+let rwSpinning = false;
+
+async function rwSpin() {
+  if (rwSpinning) return;
+  if (!state.roue.bet) return msg("#rw-message", T("Choisis d'abord une mise."));
+  rwSpinning = true;
+  const wheel = $("#rw-wheel");
+  $("#rw-result").classList.add("hidden");
+  msg("#rw-message", T("La roue tourne… suspense !"));
+  Sfx.spin();
+  let data;
+  try {
+    data = await api("/api/roue/play", { amount: state.roue.bet });
+  } catch (e) {
+    rwSpinning = false;
+    return msg("#rw-message", e.message);
+  }
+  const seg = 360 / 16;
+  const current = (Number(wheel.dataset.angle) || 0) % 360;
+  const targetMod = (360 - (data.index * seg + seg / 2)) % 360;
+  const target = current + 360 * 4 + ((targetMod - current + 360) % 360);
+  wheel.dataset.angle = String(target);
+  wheel.style.transform = `rotate(${target}deg)`;
+  await sleep(3100);
+  const res = $("#rw-result");
+  res.textContent = data.mult > 0 ? `×${String(data.mult).replace(".", ",")}` : "×0";
+  res.classList.remove("hidden", "big", "none");
+  res.classList.add(data.mult >= 8 ? "big" : data.mult > 0 ? "" : "none");
+  if (data.won) {
+    msg("#rw-message", T(`La roue s'arrête sur ×${String(data.mult).replace(".", ",")} : +${data.payout} 🎩 !`));
+    confetti(data.mult >= 8 ? 90 : 40);
+    Sfx.bigWin();
+    Jemo.say(data.mult >= 8 ? "roue_big" : "roue_win");
+  } else {
+    msg("#rw-message", T("×0… le segment rouge du suspense. Retente !"));
+    Sfx.lose();
+    Jemo.say("roue_lose");
+  }
+  finishRound(data.payout - state.roue.bet, "roue");
+  rwSpinning = false;
+}
+
+/* ===== Craps 🎯 ===== */
+
+let cpBusy = false;
+
+async function cpPlay(side) {
+  if (cpBusy) return;
+  if (!state.craps.bet) return msg("#cp-message", T("Choisis d'abord une mise."));
+  cpBusy = true;
+  const dice = $("#cp-dice");
+  dice.innerHTML = '<span class="die rolling">🎲</span><span class="die rolling">🎲</span>';
+  msg("#cp-message", T("Les dés roulent…"));
+  Sfx.spin();
+  let data;
+  try {
+    data = await api("/api/craps/play", { amount: state.craps.bet, side });
+  } catch (e) {
+    cpBusy = false;
+    return msg("#cp-message", e.message);
+  }
+  $("#cp-rolls").innerHTML = "";
+  for (const total of data.rolls) {
+    await sleep(450);
+    const a = Math.min(6, Math.max(1, Math.round(total / 2)));
+    const b = Math.max(1, total - a);
+    dice.innerHTML = `<span class="die">${DICE_FACES[a - 1]}</span><span class="die">${DICE_FACES[b - 1]}</span>`;
+    const chipEl = document.createElement("span");
+    chipEl.className = "craps-roll";
+    chipEl.textContent = total;
+    $("#cp-rolls").appendChild(chipEl);
+    Sfx.card();
+  }
+  $("#cp-point").textContent = data.point ? T(`Point : ${data.point}`) : "";
+  const lines = {
+    win: T(`Gagné ! +${data.payout} 🎩`),
+    push: T("Douze en Ne passe pas : mise remboursée."),
+    lose: T("Perdu… sept out !"),
+  };
+  msg("#cp-message", lines[data.result] || "");
+  if (data.result === "win") {
+    confetti(40);
+    Sfx.win();
+    Jemo.say("craps_win");
+  } else if (data.result === "push") {
+    Jemo.say("craps_push");
+  } else {
+    Sfx.lose();
+    Jemo.say("craps_lose");
+  }
+  finishRound(data.payout - state.craps.bet, "craps");
+  cpBusy = false;
+}
+
+/* ===== Mines 💣 ===== */
+
+function buildMines() {
+  const grid = $("#mn-grid");
+  if (!grid || grid.children.length) return;
+  grid.innerHTML = Array.from({ length: 9 }, (_, i) => `<button class="mine-cell" data-cell="${i}">?</button>`).join("");
+  grid.addEventListener("click", (e) => {
+    const cell = e.target.closest(".mine-cell");
+    if (cell) mnDig(Number(cell.dataset.cell));
+  });
+}
+
+let mnBusy = false;
+
+async function mnDig(cellIndex) {
+  if (mnBusy) return;
+  if (!state.mines.bet) return msg("#mn-message", T("Choisis d'abord une mise."));
+  mnBusy = true;
+  const grid = $("#mn-grid");
+  grid.querySelectorAll(".mine-cell").forEach((c) => {
+    c.classList.remove("safe", "boom", "mine");
+    c.disabled = true;
+  });
+  msg("#mn-message", T("Creusage en cours…"));
+  let data;
+  try {
+    data = await api("/api/mines/play", { amount: state.mines.bet, pick: cellIndex });
+  } catch (e) {
+    grid.querySelectorAll(".mine-cell").forEach((c) => (c.disabled = false));
+    mnBusy = false;
+    return msg("#mn-message", e.message);
+  }
+  const cell = grid.querySelector(`[data-cell="${cellIndex}"]`);
+  await sleep(600);
+  grid.querySelectorAll(".mine-cell").forEach((c, i) => {
+    if (data.bombs.includes(i)) {
+      c.textContent = "💣";
+      c.classList.add("mine");
+    } else {
+      c.textContent = "💎";
+      c.classList.add("safe");
+    }
+  });
+  if (data.hit) {
+    cell.classList.add("boom");
+    Sfx.lose();
+    Jemo.say("mines_boom");
+    msg("#mn-message", T("💥 Mine ! Toute la mise part en fumée…"));
+  } else {
+    cell.classList.add("safe");
+    Sfx.win();
+    Jemo.say("mines_safe");
+    msg("#mn-message", T(`💎 Case sûre ! ×1,4 : +${data.payout} 🎩`));
+  }
+  finishRound(data.payout - state.mines.bet, "mines");
+  setTimeout(() => {
+    grid.querySelectorAll(".mine-cell").forEach((c) => {
+      c.textContent = "?";
+      c.classList.remove("safe", "boom", "mine");
+      c.disabled = false;
+    });
+  }, 2600);
+  mnBusy = false;
+}
+
+/* ===== Poker flash 🃏 ===== */
+
+let pfBusy = false;
+
+async function pfPlay(choice) {
+  if (pfBusy) return;
+  if (!state.pflash.bet) return msg("#pf-message", T("Choisis d'abord une mise."));
+  pfBusy = true;
+  const hand = $("#pf-hand");
+  hand.innerHTML = [0, 1, 2, 3, 4].map(() => '<div class="card back">?</div>').join("");
+  $("#pf-label").textContent = "";
+  msg("#pf-message", T("Distribution des 5 cartes…"));
+  Sfx.spin();
+  let data;
+  try {
+    data = await api("/api/pflash/play", { amount: state.pflash.bet, choice });
+  } catch (e) {
+    pfBusy = false;
+    return msg("#pf-message", e.message);
+  }
+  for (let i = 0; i < 5; i++) {
+    await sleep(280);
+    hand.children[i].outerHTML = cardHTML(data.hand[i]);
+    Sfx.card();
+  }
+  await sleep(400);
+  $("#pf-label").textContent = data.label;
+  $("#pf-label").classList.toggle("won", data.won);
+  if (data.won) {
+    msg("#pf-message", T(`${data.label} ! Pari gagnant : +${data.payout} 🎩`));
+    confetti(40);
+    Sfx.bigWin();
+    Jemo.say("pflash_win");
+  } else {
+    msg("#pf-message", T(`${data.label}… pas ta combinaison. Retente !`));
+    Sfx.lose();
+    Jemo.say("pflash_lose");
+  }
+  finishRound(data.payout - state.pflash.bet, "pflash");
+  pfBusy = false;
+}
+
+document.querySelectorAll(".pf-btn").forEach((b) => b.addEventListener("click", () => pfPlay(b.dataset.choice)));
+
+/* ===== Défi 7 7️⃣ ===== */
+
+let d7Busy = false;
+
+async function d7Play(choice) {
+  if (d7Busy) return;
+  if (!state.defi7.bet) return msg("#d7-message", T("Choisis d'abord une mise."));
+  d7Busy = true;
+  const area = $("#d7-dice");
+  area.innerHTML = '<span class="die rolling">🎲</span><span class="die rolling">🎲</span>';
+  $("#d7-total").textContent = "";
+  msg("#d7-message", T("Les dés roulent…"));
+  Sfx.spin();
+  let data;
+  try {
+    data = await api("/api/defi7/play", { amount: state.defi7.bet, choice });
+  } catch (e) {
+    d7Busy = false;
+    return msg("#d7-message", e.message);
+  }
+  await sleep(800);
+  area.innerHTML = data.dice.map((v) => `<span class="die">${DICE_FACES[v - 1]}</span>`).join("");
+  $("#d7-total").textContent = `= ${data.total}`;
+  $("#d7-total").classList.toggle("won", data.won);
+  if (data.won) {
+    msg("#d7-message", T(`Total ${data.total} : pari gagné ×${data.mult} ! +${data.payout} 🎩`));
+    confetti(data.mult >= 5 ? 60 : 35);
+    Sfx.bigWin();
+    Jemo.say("defi7_win");
+  } else {
+    msg("#d7-message", T(`Total ${data.total}… hors de ta zone. Retente !`));
+    Sfx.lose();
+    Jemo.say("defi7_lose");
+  }
+  finishRound(data.payout - state.defi7.bet, "defi7");
+  d7Busy = false;
+}
+
+document.querySelectorAll(".d7-btn").forEach((b) => b.addEventListener("click", () => d7Play(b.dataset.choice)));
+
+/* ===== Pair ou impair 🔢 ===== */
+
+let piBusy = false;
+
+async function piPlay(choice) {
+  if (piBusy) return;
+  if (!state.parimp.bet) return msg("#pi-message", T("Choisis d'abord une mise."));
+  piBusy = true;
+  const numEl = $("#pi-num");
+  $("#pi-verdict").textContent = "";
+  numEl.classList.remove("parimp-win", "parimp-lose");
+  msg("#pi-message", T("Le tirage tourne…"));
+  Sfx.spin();
+  let data;
+  try {
+    data = await api("/api/parimp/play", { amount: state.parimp.bet, choice });
+  } catch (e) {
+    piBusy = false;
+    return msg("#pi-message", e.message);
+  }
+  for (let i = 0; i < 10; i++) {
+    numEl.textContent = String(1 + Math.floor(Math.random() * 20));
+    await sleep(90);
+  }
+  numEl.textContent = String(data.number);
+  numEl.classList.add(data.won ? "parimp-win" : "parimp-lose");
+  $("#pi-verdict").textContent = data.number % 2 === 0 ? T("Pair") : T("Impair");
+  if (data.won) {
+    msg("#pi-message", T(`${data.number} est ${data.number % 2 === 0 ? "pair" : "impair"} : gagné ! +${data.payout} 🎩`));
+    Sfx.win();
+    Jemo.say("parimp_win");
+  } else {
+    msg("#pi-message", T(`${data.number} est ${data.number % 2 === 0 ? "pair" : "impair"}… perdu !`));
+    Sfx.lose();
+    Jemo.say("parimp_lose");
+  }
+  finishRound(data.payout - state.parimp.bet, "parimp");
+  piBusy = false;
+}
+
+$("#pi-pair").addEventListener("click", () => piPlay("pair"));
+$("#pi-impair").addEventListener("click", () => piPlay("impair"));
+
+/* ===== Flipper 🕹️ ===== */
+
+const FLIPPER_BUMPER_SPOTS = [
+  [22, 16], [50, 10], [78, 16], [14, 34], [40, 30], [62, 30], [88, 36],
+  [26, 50], [52, 46], [76, 52], [38, 64], [66, 64],
+];
+
+function buildFlipperTable() {
+  const table = $("#fp-table");
+  if (!table || table.dataset.built) return;
+  table.dataset.built = "1";
+  table.insertAdjacentHTML(
+    "afterbegin",
+    FLIPPER_BUMPER_SPOTS.map((pos, i) => `<div class="flipper-bumper" data-bumper="${i}" style="left:${pos[0]}%;top:${pos[1]}%"><span>${10 + i * 5}</span></div>`).join("") +
+      '<div id="fp-ball" class="flipper-ball"></div><div class="flipper-flipper left"></div><div class="flipper-flipper right"></div>',
+  );
+}
+
+async function animateFlipper(data) {
+  const table = $("#fp-table");
+  const ball = $("#fp-ball");
+  table.querySelectorAll(".flipper-bumper").forEach((b) => b.classList.remove("hit"));
+  table.querySelectorAll(".flipper-lane").forEach((l) => l.classList.remove("landed"));
+  ball.classList.remove("hidden");
+  ball.style.left = "50%";
+  ball.style.top = "-4%";
+  const bumps = data.bumpers || [];
+  for (const bi of bumps) {
+    const spot = FLIPPER_BUMPER_SPOTS[bi];
+    await sleep(160);
+    ball.style.left = `${spot[0]}%`;
+    ball.style.top = `${spot[1]}%`;
+    const bumper = table.querySelector(`[data-bumper="${bi}"]`);
+    bumper.classList.add("hit");
+    Sfx.chip();
+  }
+  await sleep(260);
+  const lane = table.querySelector(`.flipper-lane[data-lane="${data.lane}"]`);
+  ball.style.top = "88%";
+  ball.style.left = `${10 + data.lane * 20}%`;
+  lane.classList.add("landed");
+}
+
+let fpBusy = false;
+
+async function fpLaunch() {
+  if (fpBusy) return;
+  if (!state.flipper.bet) return msg("#fp-message", T("Choisis d'abord une mise."));
+  fpBusy = true;
+  msg("#fp-message", T("Le ressort se comprime…"));
+  Sfx.spin();
+  let data;
+  try {
+    data = await api("/api/flipper/launch", { amount: state.flipper.bet, power: state.flipper.power || "moyenne" });
+  } catch (e) {
+    fpBusy = false;
+    return msg("#fp-message", e.message);
+  }
+  await animateFlipper(data);
+  await sleep(500);
+  $("#fp-ball").classList.add("hidden");
+  if (data.jackpot) {
+    msg("#fp-message", T(`JACKPOT FLIPPER ! ${data.hits} bumpers défonnés : +${data.payout} 🎩 !`));
+    confetti(90);
+    Sfx.bigWin();
+    Jemo.say("flipper_jackpot");
+    Trophies.unlock("flipper_jackpot");
+  } else if (data.won) {
+    msg("#fp-message", T(`${data.hits} bumpers touchés, couloir ×${[0, 1, 2, 1, 0][data.lane]} : +${data.payout} 🎩`));
+    Sfx.win();
+    Jemo.say("flipper_win");
+  } else {
+    msg("#fp-message", T(`La boule est retombée dans un couloir vide (${data.hits} bumpers quand même)…`));
+    Sfx.lose();
+    Jemo.say("flipper_lose");
+  }
+  finishRound(data.payout - state.flipper.bet, "flipper");
+  fpBusy = false;
+}
+
+document.querySelectorAll(".fp-power").forEach((b) => {
+  b.addEventListener("click", () => {
+    document.querySelectorAll(".fp-power").forEach((x) => x.classList.remove("selected"));
+    b.classList.add("selected");
+    state.flipper.power = b.dataset.power;
+    Sfx.chip();
+  });
+});
 
 /* ---------- Clavier (version ordinateur) ---------- */
 
@@ -711,6 +2113,17 @@ document.addEventListener("keydown", (e) => {
     } else if (game === "roulette" && !$("#rl-spin").disabled) rlSpin();
     else if (game === "duel") duelPlay();
     else if (game === "slots") slSpin();
+    else if (game === "devine" && !$("#dv-guess").classList.contains("hidden")) dvGuess();
+    else if (game === "des" && !state.des.spinning) ddRoll();
+    else if (game === "yams") ymRoll();
+    else if (game === "plinko") plDrop();
+    else if (game === "loto" && !$("#lo-play").disabled) loPlay();
+    else if (game === "crash" && !state.crash.spinning) crLaunch();
+    else if (game === "grattage" && !state.grattage.spinning) grBuy();
+    else if (game === "roue" && !rwSpinning) rwSpin();
+    else if (game === "craps" && !cpBusy) cpPlay("pass");
+    else if (game === "mines" && !mnBusy) mnDig(4);
+    else if (game === "flipper" && !fpBusy) fpLaunch();
     return;
   }
 
@@ -787,9 +2200,10 @@ $("#btn-bonus").addEventListener("click", async () => {
   try {
     const data = await api("/api/bonus");
     if (data.claimed) {
-      Jemo.say("bonus", { amount: data.amount });
+      Jemo.say("bonus", { amount: data.amount, streak: data.streak });
       Sfx.bigWin();
       confetti(50);
+      if (data.streak >= 3) Trophies.unlock("loyal");
     } else {
       Jemo.say("bonus_already");
     }
@@ -817,3 +2231,16 @@ $("#btn-recharge").addEventListener("click", async () => {
 Stats.render();
 refreshBalance();
 loadShop();
+
+/* ---------- Init des builds graphiques des nouveaux jeux (en fin de fichier) ---------- */
+
+buildFortuneWheel();
+buildMines();
+buildFlipperTable();
+
+$("#cr-launch").addEventListener("click", crLaunch);
+$("#gr-buy").addEventListener("click", grBuy);
+$("#rw-spin").addEventListener("click", rwSpin);
+$("#cp-pass").addEventListener("click", () => cpPlay("pass"));
+$("#cp-dont").addEventListener("click", () => cpPlay("dont_pass"));
+$("#fp-launch").addEventListener("click", fpLaunch);

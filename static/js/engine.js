@@ -301,10 +301,14 @@ const Engine = (() => {
 
   /* ---------- Boutique ---------- */
   const SHOP = {
-    badge_vip: { name: "Badge VIP", emoji: "🎖️", description: "Un badge doré affiché à côté de ton coffre.", price: 500, currency: "jetons" },
+    badge_vip: { name: "Badge VIP", emoji: "🏅️", description: "Un badge doré affiché à côté de ton coffre.", price: 500, currency: "jetons" },
     couronne_jemo: { name: "Couronne pour Jemo", emoji: "👑", description: "Jemo arbore une couronne royale.", price: 5, currency: "pieces" },
     theme_or: { name: "Thème Or massif", emoji: "✨", description: "Interface aux reflets dorés.", price: 8, currency: "pieces" },
     theme_neon: { name: "Thème Néon", emoji: "💜", description: "Ambiance casino de nuit, lumières néon.", price: 1, currency: "diamants" },
+    porte_bonheur: { name: "Jemo Porte-Bonheur", emoji: "😎", description: "Jemo chausse ses lunettes noires et double tes chances de prix surprise !", price: 2, currency: "diamants" },
+    theme_minuit: { name: "Thème Minuit", emoji: "🌌", description: "Table de jeu sous les étoiles, bleu nuit profond.", price: 3, currency: "pieces" },
+    theme_aurore: { name: "Thème Aurore", emoji: "🌅", description: "Le casino au petit matin, reflets cuivrés.", price: 6, currency: "pieces" },
+    des_dore: { name: "Dés dorés", emoji: "🎲", description: "Des dés luisants d'or pour le Yam's et le duel de dés.", price: 4, currency: "pieces" },
   };
   const CEMOJI = { jetons: "🎩", pieces: "🪙", diamants: "💎" };
 
@@ -448,15 +452,478 @@ const Engine = (() => {
     return { ok: true, balance: wallet.balance, ...hiloPublic(s) };
   };
 
-  /* ---------- Bonus quotidien ---------- */
+  /* ---------- Bonus quotidien (série de visites : jusqu'à doublé) ---------- */
+  const BONUS_BASE = 200;
   R["/api/bonus"] = () => {
     const today = new Date().toISOString().slice(0, 10);
-    if (wallet.last_bonus === today) return { ok: true, claimed: false, amount: 0, ...snapshot() };
+    if (wallet.last_bonus === today) return { ok: true, claimed: false, amount: 0, streak: wallet.bonus_streak, ...snapshot() };
+    const yesterday = new Date(Date.now() - 86400000).toISOString().slice(0, 10);
+    wallet.bonus_streak = wallet.last_bonus === yesterday ? (wallet.bonus_streak || 0) + 1 : 1;
+    const gain = Math.min(BONUS_BASE * 2, BONUS_BASE + 50 * (wallet.bonus_streak - 1));
     wallet.last_bonus = today;
-    wallet.balance += 200;
+    wallet.balance += gain;
     saveWallet();
-    return { ok: true, claimed: true, amount: 200, ...snapshot() };
+    return { ok: true, claimed: true, amount: gain, streak: wallet.bonus_streak, ...snapshot() };
   };
+
+  /* ---------- Profil du joueur ---------- */
+  R["/api/profile"] = ({ name, avatar }) => {
+    wallet.name = String(name || "").trim().slice(0, 30);
+    wallet.avatar = String(avatar || "").trim().slice(0, 4);
+    saveWallet();
+    return { ok: true, ...snapshot() };
+  };
+
+  /* ---------- Prix surprise ---------- */
+  R["/api/prize"] = () => {
+    const lucky = wallet.items.includes("porte_bonheur");
+    const amount = lucky ? 80 + Math.floor(Math.random() * 521) : 40 + Math.floor(Math.random() * 361);
+    wallet.balance += amount;
+    saveWallet();
+    return { ok: true, amount, ...snapshot() };
+  };
+
+  /* ---------- Devine le chiffre ---------- */
+  const DEVINE_MAX = 50;
+  const DEVINE_TRIES = 7;
+  R["/api/devine/start"] = ({ bet }) => {
+    if (!(Number.isInteger(bet) && bet > 0 && bet <= wallet.balance)) throw new Error("Mise invalide ou solde insuffisant.");
+    debit(bet);
+    games.devine = { bet, target: 1 + Math.floor(Math.random() * DEVINE_MAX), tries_left: DEVINE_TRIES, history: [], phase: "play", return: 0 };
+    return { ok: true, balance: wallet.balance, bet, tries_left: DEVINE_TRIES, history: [], phase: "play", return: 0, target: null };
+  };
+  R["/api/devine/guess"] = ({ value }) => {
+    const s = games.devine;
+    if (!s) throw new Error("Lance d'abord une partie.");
+    if (s.phase !== "play") throw new Error("La partie est déjà terminée.");
+    if (!(Number.isInteger(value) && value >= 1 && value <= DEVINE_MAX)) throw new Error(`Choisis un nombre entre 1 et ${DEVINE_MAX}.`);
+    s.tries_left -= 1;
+    if (value === s.target) {
+      s.phase = "done";
+      s.return = Math.floor(s.bet * (2 + 0.5 * s.tries_left));
+      s.history.push([value, "egal"]);
+      delete games.devine;
+      return { ok: true, balance: wallet.balance, hint: "egal", phase: "done", won: true, return: s.return, target: s.target, tries_left: s.tries_left, history: s.history };
+    }
+    const hint = value < s.target ? "plus_haut" : "plus_bas";
+    s.history.push([value, hint]);
+    if (s.tries_left <= 0) {
+      s.phase = "done";
+      s.return = 0;
+      delete games.devine;
+      return { ok: true, balance: wallet.balance, hint, phase: "done", won: false, return: 0, target: s.target, tries_left: 0, history: s.history };
+    }
+    return { ok: true, balance: wallet.balance, hint, phase: "play", won: false, return: 0, tries_left: s.tries_left, history: s.history };
+  };
+
+  /* ---------- Duel de dés ---------- */
+  R["/api/des/play"] = ({ amount }) => {
+    if (!(Number.isInteger(amount) && amount > 0 && amount <= wallet.balance)) throw new Error("Mise invalide ou solde insuffisant.");
+    debit(amount);
+    const roll = () => [1 + Math.floor(Math.random() * 6), 1 + Math.floor(Math.random() * 6)];
+    const player = roll();
+    const jemo = roll();
+    const pt = player[0] + player[1];
+    const jt = jemo[0] + jemo[1];
+    let result, payout;
+    if (pt === jt) {
+      result = "push"; payout = amount;
+    } else if (pt > jt) {
+      result = "win"; payout = player[0] === player[1] ? amount * 3 : amount * 2;
+    } else {
+      result = "lose"; payout = 0;
+    }
+    credit(payout);
+    return { ok: true, balance: wallet.balance, player, jemo, playerTotal: pt, jemoTotal: jt, result, payout };
+  };
+
+  /* ---------- Solitaire Casino (Golf) ---------- */
+  const golfAdjacent = (a, b) => {
+    const ia = RANKS.indexOf(a);
+    const ib = RANKS.indexOf(b);
+    const diff = Math.abs(ia - ib);
+    return diff === 1 || diff === RANKS.length - 1;
+  };
+  function golfPublic(s) {
+    const mult = s.cleared === 25 ? 5 : 4 * s.cleared / 25;
+    return { bet: s.bet, columns: s.columns, waste: s.waste, stock: s.stock.length, cleared: s.cleared, phase: s.phase, return: s.return, potential: Math.floor(s.bet * mult) };
+  }
+  R["/api/golf/start"] = ({ bet }) => {
+    if (!(Number.isInteger(bet) && bet > 0 && bet <= wallet.balance)) throw new Error("Mise invalide ou solde insuffisant.");
+    debit(bet);
+    const deck = newDeck();
+    const columns = [0, 1, 2, 3, 4].map((i) => deck.slice(i * 5, i * 5 + 5));
+    games.golf = { bet, columns, waste: deck[25], stock: deck.slice(26), cleared: 0, phase: "play", return: null };
+    return { ok: true, balance: wallet.balance, ...golfPublic(games.golf) };
+  };
+  R["/api/golf/play"] = ({ action, col }) => {
+    const s = games.golf;
+    if (!s) throw new Error("Lance d'abord une partie.");
+    if (s.phase !== "play") throw new Error("La manche est terminée.");
+    if (action === "cashout") {
+      s.phase = "done";
+      s.return = s.cleared === 25 ? s.bet * 5 : Math.floor(s.bet * 4 * s.cleared / 25);
+      credit(s.return);
+      delete games.golf;
+      return { ok: true, balance: wallet.balance, ...golfPublic(s), finished: true, return: s.return };
+    }
+    if (action === "stock") {
+      if (!s.stock.length) throw new Error("Le talon est vide.");
+      s.waste = s.stock.shift();
+      return { ok: true, balance: wallet.balance, ...golfPublic(s), waste: s.waste };
+    }
+    const c = Number(col);
+    if (!(Number.isInteger(c) && c >= 0 && c <= 4)) throw new Error("Colonne invalide.");
+    const pile = s.columns[c];
+    if (!pile.length) throw new Error("Cette colonne est vide.");
+    const card = pile[pile.length - 1];
+    if (!golfAdjacent(card[0], s.waste[0])) throw new Error("Cette carte n'est ni juste au-dessus ni juste en dessous de la carte visible.");
+    pile.pop();
+    s.waste = card;
+    s.cleared += 1;
+    const finished = s.columns.every((p) => !p.length);
+    if (finished) {
+      s.phase = "done";
+      s.return = s.bet * 5;
+      credit(s.return);
+      delete games.golf;
+      return { ok: true, balance: wallet.balance, ...golfPublic(s), finished: true, card, return: s.return };
+    }
+    return { ok: true, balance: wallet.balance, ...golfPublic(s), card, finished: false };
+  };
+
+  /* ---------- Plinko ---------- */
+  const PLINKO_MULTS = [15, 4, 1, 0.5, 0.2, 0.5, 1, 4, 15];
+  R["/api/plinko/drop"] = ({ amount }) => {
+    if (!(Number.isInteger(amount) && amount > 0 && amount <= wallet.balance)) throw new Error("Mise invalide ou solde insuffisant.");
+    debit(amount);
+    const path = [0, 0, 0, 0, 0, 0, 0, 0].map(() => Math.floor(Math.random() * 2));
+    const bucket = path.reduce((a, b) => a + b, 0);
+    const payout = Math.floor(amount * PLINKO_MULTS[bucket]);
+    credit(payout);
+    return { ok: true, balance: wallet.balance, path, bucket, mult: PLINKO_MULTS[bucket], payout };
+  };
+
+  /* ---------- Yam's Express ---------- */
+  function yamsEvaluate(dice) {
+    const counts = {};
+    dice.forEach((v) => (counts[v] = (counts[v] || 0) + 1));
+    const desc = Object.values(counts).sort((a, b) => b - a);
+    const uniq = [...new Set(dice)].sort((a, b) => a - b);
+    if (desc[0] === 5) return ["Yams", 30];
+    if (desc[0] === 4) return ["Carré", 10];
+    if (desc[0] === 3 && desc[1] === 2) return ["Full", 5];
+    if (JSON.stringify(uniq) === JSON.stringify([1, 2, 3, 4, 5]) || JSON.stringify(uniq) === JSON.stringify([2, 3, 4, 5, 6])) return ["Grande suite", 4];
+    if (desc[0] === 3) return ["Brelan", 2];
+    if (desc[0] === 2 && desc[1] === 2) return ["Double paire", 1];
+    return [null, 0];
+  }
+  R["/api/yams/roll"] = ({ amount }) => {
+    if (!(Number.isInteger(amount) && amount > 0 && amount <= wallet.balance)) throw new Error("Mise invalide ou solde insuffisant.");
+    debit(amount);
+    const dice = [0, 0, 0, 0, 0].map(() => 1 + Math.floor(Math.random() * 6));
+    const [combination, mult] = yamsEvaluate(dice);
+    const payout = amount * mult;
+    credit(payout);
+    return { ok: true, balance: wallet.balance, dice, combination, mult, payout, won: payout > 0 };
+  };
+
+  /* ---------- Loto Express ---------- */
+  const LOTO_MULTS = [0, 0, 3, 12, 100, 500];
+  R["/api/loto/play"] = ({ picks, amount }) => {
+    if (!(Number.isInteger(amount) && amount > 0 && amount <= wallet.balance)) throw new Error("Mise invalide ou solde insuffisant.");
+    if (!Array.isArray(picks) || picks.length !== 5) throw new Error("Choisis exactement 5 numéros.");
+    const clean = [...new Set(picks.map(Number))];
+    if (clean.length !== 5 || !clean.every((p) => Number.isInteger(p) && p >= 1 && p <= 30)) throw new Error("Numéros distincts entre 1 et 30 attendus.");
+    debit(amount);
+    const pool = Array.from({ length: 30 }, (_, i) => i + 1);
+    for (let i = pool.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [pool[i], pool[j]] = [pool[j], pool[i]];
+    }
+    const drawn = pool.slice(0, 5).sort((a, b) => a - b);
+    const hits = drawn.filter((n) => clean.includes(n)).length;
+    const payout = amount * LOTO_MULTS[hits];
+    credit(payout);
+    return { ok: true, balance: wallet.balance, picks: [...clean].sort((a, b) => a - b), drawn, hits, mult: LOTO_MULTS[hits], payout, won: payout > 0 };
+  };
+
+  /* ---------- Pile ou Face ---------- */
+  R["/api/flip/play"] = ({ choice, amount }) => {
+    if (!(Number.isInteger(amount) && amount > 0 && amount <= wallet.balance)) throw new Error("Mise invalide ou solde insuffisant.");
+    if (!["pile", "face"].includes(choice)) throw new Error("Choisis pile ou face.");
+    debit(amount);
+    const side = Math.random() < 0.5 ? "pile" : "face";
+    const won = side === choice;
+    const payout = won ? amount * 2 : 0;
+    credit(payout);
+    return { ok: true, balance: wallet.balance, side, won, payout };
+  };
+
+  /* ---------- Chifoumi ---------- */
+  const RPS_MOVES = ["pierre", "feuille", "ciseaux"];
+  const RPS_BEATS = { pierre: "ciseaux", feuille: "pierre", ciseaux: "feuille" };
+  R["/api/chifoumi/play"] = ({ move, amount }) => {
+    if (!(Number.isInteger(amount) && amount > 0 && amount <= wallet.balance)) throw new Error("Mise invalide ou solde insuffisant.");
+    if (!RPS_MOVES.includes(move)) throw new Error("Coup inconnu : pierre, feuille ou ciseaux.");
+    debit(amount);
+    const jemo = RPS_MOVES[Math.floor(Math.random() * 3)];
+    let result, payout;
+    if (move === jemo) { result = "push"; payout = amount; }
+    else if (RPS_BEATS[move] === jemo) { result = "win"; payout = amount * 2; }
+    else { result = "lose"; payout = 0; }
+    credit(payout);
+    return { ok: true, balance: wallet.balance, player: move, jemo, result, payout };
+  };
+
+  /* ---------- Memory ---------- */
+  function memoryPublic(s) {
+    return { bet: s.bet, revealed: s.revealed, pairs: s.pairs, moves: s.moves, phase: s.phase, return: s.return, potential: Math.floor(s.bet * s.pairs / 3) };
+  }
+  R["/api/memory/start"] = ({ bet }) => {
+    if (!(Number.isInteger(bet) && bet > 0 && bet <= wallet.balance)) throw new Error("Mise invalide ou solde insuffisant.");
+    debit(bet);
+    const ranks = ["A", "K", "Q", "J", "10", "9"];
+    const cards = [];
+    ranks.forEach((r, i) => {
+      cards.push([r, SUITS[i % 4]]);
+      cards.push([r, SUITS[(i + 1) % 4]]);
+    });
+    shuffle(cards);
+    games.memory = { bet, cards, revealed: Array(12).fill(false), first: null, pairs: 0, moves: 0, phase: "play", return: null };
+    return { ok: true, balance: wallet.balance, ...memoryPublic(games.memory) };
+  };
+  R["/api/memory/pick"] = ({ index }) => {
+    const s = games.memory;
+    if (!s) throw new Error("Lance d'abord une partie.");
+    if (s.phase !== "play") throw new Error("La manche est terminée.");
+    const i = Number(index);
+    if (!(Number.isInteger(i) && i >= 0 && i <= 11)) throw new Error("Carte invalide.");
+    if (s.revealed[i] || s.first === i) throw new Error("Cette carte est déjà retournée.");
+    const card = s.cards[i];
+    if (s.first === null) {
+      s.first = i;
+      return { ok: true, balance: wallet.balance, ...memoryPublic(s), first: i, card, matched: false, phase: "play" };
+    }
+    const first = s.first;
+    const firstCard = s.cards[first];
+    s.first = null;
+    s.moves += 1;
+    if (firstCard[0] === card[0]) {
+      s.revealed[first] = true;
+      s.revealed[i] = true;
+      s.pairs += 1;
+      if (s.pairs === 6) {
+        s.phase = "done";
+        s.return = s.bet * 2;
+        credit(s.return);
+        delete games.memory;
+        return { ok: true, balance: wallet.balance, ...memoryPublic(s), first, card, second: i, matched: true, phase: "done", return: s.return };
+      }
+      return { ok: true, balance: wallet.balance, ...memoryPublic(s), first, card, second: i, matched: true, phase: "play", pairs: s.pairs };
+    }
+    return { ok: true, balance: wallet.balance, ...memoryPublic(s), first, card, second: i, matched: false, phase: "play", pairs: s.pairs };
+  };
+  R["/api/memory/cashout"] = () => {
+    const s = games.memory;
+    if (!s) throw new Error("Lance d'abord une partie.");
+    if (s.phase !== "play") throw new Error("La manche est terminée.");
+    s.phase = "done";
+    s.return = Math.floor(s.bet * s.pairs / 3);
+    credit(s.return);
+    delete games.memory;
+    return { ok: true, balance: wallet.balance, ...memoryPublic(s) };
+  };
+
+  /* ---------- Course de chevaux ---------- */
+  R["/api/horses/race"] = ({ horse, amount }) => {
+    if (!(Number.isInteger(amount) && amount > 0 && amount <= wallet.balance)) throw new Error("Mise invalide ou solde insuffisant.");
+    if (!(Number.isInteger(horse) && horse >= 1 && horse <= 6)) throw new Error("Choisis un cheval entre 1 et 6.");
+    debit(amount);
+    const positions = [0, 0, 0, 0, 0, 0];
+    const snapshots = [[...positions]];
+    let winner = null;
+    for (let round = 0; round < 200 && winner === null; round++) {
+      for (let i = 0; i < 6; i++) if (positions[i] < 12) positions[i] += 1 + Math.floor(Math.random() * 3);
+      snapshots.push([...positions]);
+      if (Math.max(...positions) >= 12) winner = positions.indexOf(Math.max(...positions)) + 1;
+    }
+    const won = winner === horse;
+    const payout = won ? Math.floor(amount * 5.5) : 0;
+    credit(payout);
+    return { ok: true, balance: wallet.balance, horse, winner, snapshots, won, payout };
+  };
+
+  /* ---------- Mini-jeux casino-v2 + Flipper ---------- */
+  const CRASH_TARGETS = { x15: 1.5, x2: 2, x3: 3, x5: 5 };
+  R["/api/crash/play"] = ({ target, amount }) => {
+    if (!(Number.isInteger(amount) && amount > 0 && amount <= wallet.balance)) throw new Error("Mise invalide ou solde insuffisant.");
+    if (!(target in CRASH_TARGETS)) throw new Error("Objectif inconnu : x15, x2, x3 ou x5.");
+    debit(amount);
+    const goal = CRASH_TARGETS[target];
+    let crashAt;
+    if (Math.random() < 0.4) crashAt = Math.round((1 + Math.random() * 0.3) * 100) / 100;
+    else crashAt = Math.round((1 + Math.random() * 4) * 100) / 100;
+    const survived = crashAt >= goal;
+    const payout = survived ? Math.floor(amount * goal) : 0;
+    credit(payout);
+    return { ok: true, balance: wallet.balance, target: goal, crash_at: crashAt, survived, payout };
+  };
+
+  const SCRATCH_REELS = [["🍒", 30, 3], ["🍋", 10, 5], ["🔔", 5, 12], ["💎", 1, 50]];
+  const SCRATCH_POOL = SCRATCH_REELS.flatMap(([sym, weight]) => Array(weight).fill(sym));
+  R["/api/scratch/play"] = ({ amount }) => {
+    if (!(Number.isInteger(amount) && amount > 0 && amount <= wallet.balance)) throw new Error("Mise invalide ou solde insuffisant.");
+    debit(amount);
+    const symbols = [0, 0, 0].map(() => SCRATCH_POOL[Math.floor(Math.random() * SCRATCH_POOL.length)]);
+    let mult = 0;
+    if (symbols[0] === symbols[1] && symbols[1] === symbols[2]) mult = SCRATCH_REELS.find(([sym]) => sym === symbols[0])[2];
+    const payout = amount * mult;
+    credit(payout);
+    return { ok: true, balance: wallet.balance, symbols, mult, payout, won: payout > 0 };
+  };
+
+  const FORTUNE_SEGMENTS = [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0.5, 0.5, 1, 2, 3, 8];
+  R["/api/roue/play"] = ({ amount }) => {
+    if (!(Number.isInteger(amount) && amount > 0 && amount <= wallet.balance)) throw new Error("Mise invalide ou solde insuffisant.");
+    debit(amount);
+    const index = Math.floor(Math.random() * FORTUNE_SEGMENTS.length);
+    const mult = FORTUNE_SEGMENTS[index];
+    const payout = Math.floor(amount * mult);
+    credit(payout);
+    return { ok: true, balance: wallet.balance, index, mult, payout, won: payout > 0 };
+  };
+
+  R["/api/craps/play"] = ({ side, amount }) => {
+    if (!(Number.isInteger(amount) && amount > 0 && amount <= wallet.balance)) throw new Error("Mise invalide ou solde insuffisant.");
+    if (!["pass", "dont_pass"].includes(side)) throw new Error("Côté inconnu : passe ou ne passe pas.");
+    debit(amount);
+    const rolls = [];
+    let point = null, payout = 0;
+    for (let i = 0; i < 100; i++) {
+      const r = 1 + Math.floor(Math.random() * 6) + Math.floor(Math.random() * 6);
+      rolls.push(r);
+      if (point === null) {
+        if (side === "pass") {
+          if (r === 7 || r === 11) { payout = amount * 2; break; }
+          if (r === 2 || r === 3 || r === 12) break;
+          point = r;
+        } else {
+          if (r === 2 || r === 3) { payout = amount * 2; break; }
+          if (r === 12) { payout = amount; break; }
+          if (r === 7 || r === 11) break;
+          point = r;
+        }
+      } else {
+        if (r === 7) { payout = side === "dont_pass" ? amount * 2 : 0; break; }
+        if (r === point) { payout = side === "pass" ? amount * 2 : 0; break; }
+      }
+    }
+    if (payout === 0 && point !== null && rolls.length >= 100) payout = amount;
+    credit(payout);
+    const result = payout > amount ? "win" : payout === 0 ? "lose" : "push";
+    return { ok: true, balance: wallet.balance, rolls, point, payout, result };
+  };
+
+  const MINES_GRID = 9, MINES_COUNT = 3, MINES_MULT = 1.4;
+  R["/api/mines/play"] = ({ pick, amount }) => {
+    if (!(Number.isInteger(amount) && amount > 0 && amount <= wallet.balance)) throw new Error("Mise invalide ou solde insuffisant.");
+    if (!(Number.isInteger(pick) && pick >= 0 && pick < MINES_GRID)) throw new Error("Choisis une case entre 1 et 9.");
+    debit(amount);
+    const cells = Array.from({ length: MINES_GRID }, (_, i) => i);
+    for (let i = cells.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [cells[i], cells[j]] = [cells[j], cells[i]];
+    }
+    const bombs = cells.slice(0, MINES_COUNT).sort((a, b) => a - b);
+    const hit = bombs.includes(pick);
+    const payout = hit ? 0 : Math.floor(amount * MINES_MULT);
+    credit(payout);
+    return { ok: true, balance: wallet.balance, pick, bombs, hit, payout };
+  };
+
+  R["/api/pflash/play"] = ({ choice, amount }) => {
+    if (!(Number.isInteger(amount) && amount > 0 && amount <= wallet.balance)) throw new Error("Mise invalide ou solde insuffisant.");
+    const PFLASH = { paire: [1, 2], double_paire: [2, 3], brelan: [3, 5], quinte: [4, 20], couleur: [5, 25] };
+    if (!(choice in PFLASH)) throw new Error("Pari inconnu : paire, double_paire, brelan, quinte ou couleur.");
+    debit(amount);
+    const deck = newDeck();
+    for (let i = deck.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [deck[i], deck[j]] = [deck[j], deck[i]];
+    }
+    const hand = deck.splice(0, 5);
+    const counts = {}, suits = new Set(), values = [];
+    for (const [rank, suit] of hand) {
+      counts[rank] = (counts[rank] || 0) + 1;
+      suits.add(suit);
+      values.push(RANKS.indexOf(rank));
+    }
+    values.sort((a, b) => a - b);
+    const shape = Object.values(counts).sort((a, b) => b - a);
+    const flush = suits.size === 1;
+    const straight = new Set(values).size === 5 && values[4] - values[0] === 4;
+    let level = 0;
+    if (shape[0] === 2) level = 1;
+    if (shape.length > 1 && shape[0] === 2 && shape[1] === 2) level = 2;
+    if (shape[0] === 3) level = 3;
+    if (straight) level = 4;
+    if (flush) level = 5;
+    const [need, mult] = PFLASH[choice];
+    const won = level >= need;
+    const payout = won ? amount * mult : 0;
+    credit(payout);
+    const labels = ["Carte haute", "Paire", "Double paire", "Brelan", "Quinte", "Couleur"];
+    return { ok: true, balance: wallet.balance, hand, label: labels[level], level, won, payout };
+  };
+
+  R["/api/defi7/play"] = ({ choice, amount }) => {
+    if (!(Number.isInteger(amount) && amount > 0 && amount <= wallet.balance)) throw new Error("Mise invalide ou solde insuffisant.");
+    if (!["more", "less", "exact"].includes(choice)) throw new Error("Pari inconnu : plus, moins ou exactement 7.");
+    debit(amount);
+    const a = 1 + Math.floor(Math.random() * 6), b = 1 + Math.floor(Math.random() * 6);
+    const total = a + b;
+    let won, mult;
+    if (choice === "more") { won = total >= 8; mult = 2; }
+    else if (choice === "less") { won = total <= 6; mult = 2; }
+    else { won = total === 7; mult = 5; }
+    const payout = won ? amount * mult : 0;
+    credit(payout);
+    return { ok: true, balance: wallet.balance, dice: [a, b], total, won, mult, payout };
+  };
+
+  R["/api/parimp/play"] = ({ choice, amount }) => {
+    if (!(Number.isInteger(amount) && amount > 0 && amount <= wallet.balance)) throw new Error("Mise invalide ou solde insuffisant.");
+    if (!["pair", "impair"].includes(choice)) throw new Error("Choisis pair ou impair.");
+    debit(amount);
+    const number = 1 + Math.floor(Math.random() * 20);
+    const won = (number % 2 === 0) === (choice === "pair");
+    const payout = won ? amount * 2 : 0;
+    credit(payout);
+    return { ok: true, balance: wallet.balance, number, won, payout };
+  };
+
+  const FLIPPER_LANES = [0, 1, 2, 1, 0];
+  const FLIPPER_POWERS = { douce: [0.35, 0.3, 0.2, 0.1, 0.05], moyenne: [0.15, 0.25, 0.3, 0.2, 0.1], puissante: [0.05, 0.1, 0.2, 0.3, 0.35] };
+  R["/api/flipper/launch"] = ({ power, amount }) => {
+    if (!(Number.isInteger(amount) && amount > 0 && amount <= wallet.balance)) throw new Error("Mise invalide ou solde insuffisant.");
+    if (!(power in FLIPPER_POWERS)) throw new Error("Puissance inconnue : douce, moyenne ou puissante.");
+    debit(amount);
+    const weights = FLIPPER_POWERS[power];
+    const r = Math.random();
+    let lane = weights.length - 1, acc = 0;
+    for (let i = 0; i < weights.length; i++) { acc += weights[i]; if (r < acc) { lane = i; break; } }
+    const bumpers = [];
+    for (let i = 0; i < 12; i++) if (Math.random() < 0.4) bumpers.push(i);
+    const base = Math.floor(amount * FLIPPER_LANES[lane]);
+    const bonus = Math.floor(amount * 0.03) * bumpers.length;
+    const jackpot = bumpers.length >= 9;
+    const jackpotGain = jackpot ? Math.floor(amount * 5) : 0;
+    const payout = base + bonus + jackpotGain;
+    credit(payout);
+    return { ok: true, balance: wallet.balance, power, lane, bumpers, hits: bumpers.length, base, bonus, jackpot, jackpot_gain: jackpotGain, payout, won: payout > 0 };
+  };
+
   R["/api/poker/deal"] = ({ bet }) => {
     if (!(Number.isInteger(bet) && bet > 0 && bet <= wallet.balance)) throw new Error("Mise invalide ou solde insuffisant.");
     debit(bet);
@@ -532,7 +999,9 @@ const Engine = (() => {
     json: async () => data,
   });
 
-  const realFetch = window.fetch.bind(window);
+  const realFetch = typeof window.fetch === "function"
+    ? window.fetch.bind(window)
+    : async () => { throw new Error("Réseau indisponible"); };
   window.fetch = async function (url, opts = {}) {
     const path = String(url).replace(window.location.origin, "").split("?")[0];
     const handler = R[path];

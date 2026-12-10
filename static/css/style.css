@@ -673,3 +673,722 @@ body.theme-neon #topbar { box-shadow: 0 0 18px rgba(185, 103, 255, 0.6); }
   .jemo-face { width: 76px; height: 76px; font-size: 2.3rem; }
   .jemo-bubble { font-size: 1.05rem; padding: 14px 18px; }
 }
+
+/* ==================== MISE À JOUR MAJEURE : styles des nouveautés ==================== */
+
+/* ---------- Barre du haut : pseudo du joueur ---------- */
+
+.player-name {
+  color: var(--gold);
+  font-weight: bold;
+  cursor: pointer;
+  max-width: 110px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* ---------- Onglets : défilement horizontal (27 onglets) ---------- */
+
+#tabs {
+  overflow-x: auto;
+  scrollbar-width: thin;
+  -webkit-overflow-scrolling: touch;
+}
+#tabs::-webkit-scrollbar { height: 6px; }
+#tabs::-webkit-scrollbar-thumb { background: var(--gold); border-radius: 3px; }
+.tab { flex: 0 0 auto; white-space: nowrap; }
+
+/* ---------- Toast (annonces trophées / prix) ---------- */
+
+.toast {
+  position: fixed;
+  left: 50%;
+  bottom: 110px;
+  transform: translateX(-50%) translateY(20px);
+  background: linear-gradient(135deg, #b7791f, #f6d365);
+  color: #2d1b00;
+  font-weight: bold;
+  padding: 12px 22px;
+  border-radius: 30px;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.55);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.3s ease, transform 0.3s ease;
+  z-index: 90;
+  max-width: 86vw;
+  text-align: center;
+}
+.toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+/* ---------- Panneau des trophées ---------- */
+
+#trophies-panel {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+}
+.trophy {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px;
+  border-radius: 20px;
+  font-size: 0.85rem;
+  border: 1px solid var(--gold);
+}
+.trophy.won {
+  background: linear-gradient(135deg, #3a2a05, #6b4d0d);
+  color: var(--gold);
+  box-shadow: 0 0 10px rgba(246, 211, 101, 0.35);
+}
+.trophy.locked { opacity: 0.38; filter: grayscale(0.8); border-style: dashed; }
+
+/* ---------- Menu des jeux : tuiles colorées (inspiration casino-v2) ---------- */
+
+.games-menu {
+  position: fixed;
+  inset: 0;
+  background: rgba(4, 12, 9, 0.82);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 80;
+  padding: 16px;
+}
+.games-menu-card {
+  background: var(--panel);
+  border: 2px solid var(--gold);
+  border-radius: 16px;
+  max-width: 720px;
+  width: 100%;
+  max-height: 84vh;
+  overflow-y: auto;
+  padding: 16px;
+  box-shadow: 0 12px 40px rgba(0, 0, 0, 0.6);
+}
+.games-menu-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 1.15rem;
+  font-weight: bold;
+  color: var(--gold);
+  margin-bottom: 12px;
+}
+.games-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+  gap: 10px;
+}
+.games-menu-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  padding: 14px 8px;
+  border-radius: 12px;
+  border: 2px solid transparent;
+  background: linear-gradient(150deg, var(--c, #1f6f54), rgba(0, 0, 0, 0.55));
+  color: #fff;
+  font-size: 0.9rem;
+  cursor: pointer;
+  transition: transform 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;
+  text-align: center;
+}
+.games-menu-item:hover { transform: translateY(-3px) scale(1.03); border-color: var(--gold); box-shadow: 0 6px 18px rgba(0, 0, 0, 0.5); }
+.games-menu-item:active { transform: scale(0.97); }
+.gm-emoji { font-size: 1.9rem; filter: drop-shadow(0 3px 4px rgba(0, 0, 0, 0.5)); }
+
+/* ---------- Avatar Jemo en SVG ---------- */
+
+.jemo-svg { width: 100%; height: 100%; display: block; }
+.jemo-head { fill: #f5c04e; stroke: #b7791f; stroke-width: 2; }
+.jemo-eyes circle { fill: #2d1b00; }
+.jemo-mouth { fill: none; stroke: #2d1b00; stroke-width: 2.5; stroke-linecap: round; transition: d 0.2s; }
+.jemo-shades { fill: #1a1a1a; display: none; }
+.jemo-shades line { stroke: #1a1a1a; stroke-width: 2; }
+.jemo-face.lucky .jemo-shades { display: block; }
+.jemo-face.lucky .jemo-eyes { display: none; }
+.jemo-crown { fill: var(--gold, #f6d365); stroke: #7c5a10; stroke-width: 1.5; display: none; }
+.jemo-face.crowned .jemo-crown { display: block; animation: crown-glow 2.4s ease-in-out infinite; }
+@keyframes crown-glow {
+  0%, 100% { filter: drop-shadow(0 0 2px rgba(246, 211, 101, 0.6)); }
+  50% { filter: drop-shadow(0 0 7px rgba(246, 211, 101, 0.95)); }
+}
+.jemo-bowtie { fill: #c0392b; stroke: #7a1f14; stroke-width: 1; }
+.jemo-svg { animation: jemo-idle 3.4s ease-in-out infinite; transform-origin: 50% 90%; }
+@keyframes jemo-idle {
+  0%, 100% { transform: rotate(0deg); }
+  30% { transform: rotate(-2.4deg); }
+  70% { transform: rotate(2.4deg); }
+}
+.speaking .jemo-mouth { animation: jemo-talk 0.28s ease-in-out infinite alternate; }
+@keyframes jemo-talk {
+  from { d: path("M24 43 Q32 50 40 43"); }
+  to { d: path("M24 43 Q32 44 40 43"); }
+}
+.speaking .jemo-svg { animation: jemo-bounce 0.42s ease-in-out infinite; }
+@keyframes jemo-bounce {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-4px); }
+}
+
+/* ---------- Thèmes supplémentaires ---------- */
+
+body.theme-minuit {
+  --bg: #060d1f;
+  --panel: #0d1830;
+  --panel-dark: #091223;
+  --gold: #7fb2ff;
+  --btn: #16305e;
+}
+body.theme-minuit #topbar { box-shadow: 0 0 20px rgba(80, 140, 255, 0.35); }
+body.theme-aurore {
+  --bg: #241607;
+  --panel: #3d2a10;
+  --panel-dark: #2a1c0a;
+  --gold: #ffb45e;
+  --btn: #7a4a12;
+}
+body.dice-gold .die {
+  background: linear-gradient(145deg, #f6d365, #b7791f);
+  color: #2d1b00;
+  border-color: #7c5a10;
+  text-shadow: none;
+  box-shadow: 0 3px 10px rgba(183, 121, 31, 0.5);
+}
+
+/* ==================== Les 10 jeux précédents ==================== */
+
+/* ---------- Devine le chiffre ---------- */
+
+.devine-arena {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  justify-content: center;
+  flex-wrap: wrap;
+}
+.devine-jemo {
+  font-size: 3rem;
+  width: 86px;
+  height: 86px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: radial-gradient(circle at 30% 25%, #3b4b63, #141c2b);
+  border-radius: 50%;
+  border: 2px solid var(--gold);
+  animation: jemo-idle 3.4s ease-in-out infinite;
+}
+.devine-history { display: flex; flex-wrap: wrap; gap: 6px; max-width: 260px; }
+.devine-chip {
+  padding: 5px 10px;
+  border-radius: 14px;
+  font-size: 0.85rem;
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.25);
+}
+.devine-chip.up { border-color: #63b3ed; color: #bee3f8; }
+.devine-chip.down { border-color: #f6ad55; color: #feebc8; }
+.devine-chip.hit { border-color: var(--gold); color: var(--gold); font-weight: bold; }
+.num-input {
+  width: 90px;
+  padding: 10px;
+  font-size: 1.1rem;
+  border-radius: 10px;
+  border: 2px solid var(--gold);
+  background: var(--panel-dark);
+  color: #fff;
+  text-align: center;
+}
+
+/* ---------- Dés (duel, Yam's, défi 7, craps) ---------- */
+
+.dice-arena { display: flex; flex-direction: column; gap: 12px; align-items: center; }
+.dice-hand { display: flex; flex-direction: column; align-items: center; gap: 6px; }
+.dice-row { display: flex; gap: 10px; min-height: 52px; align-items: center; }
+.dice-row.big { min-height: 72px; }
+.dice-row.big .die { font-size: 2.6rem; }
+.die {
+  font-size: 2rem;
+  width: 58px;
+  height: 58px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: #f7f5ef;
+  color: #222;
+  border-radius: 12px;
+  border: 2px solid #9aa0a6;
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.45);
+}
+.die.rolling { animation: die-roll 0.18s linear infinite; opacity: 0.85; }
+@keyframes die-roll {
+  0% { transform: rotate(-14deg) translateY(-2px); }
+  50% { transform: rotate(14deg) translateY(2px); }
+  100% { transform: rotate(-14deg) translateY(-2px); }
+}
+
+/* ---------- Solitaire Golf ---------- */
+
+.golf-columns { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; }
+.golf-col { display: flex; flex-direction: column; gap: 4px; align-items: center; }
+.golf-col .card { cursor: pointer; }
+.golf-col .card:not(.playable) { opacity: 0.55; }
+.golf-top { display: flex; align-items: center; gap: 10px; justify-content: center; }
+.golf-buried { opacity: 0.35; }
+.golf-waste-row { display: flex; align-items: center; gap: 10px; justify-content: center; flex-wrap: wrap; margin-bottom: 10px; }
+
+/* ---------- Plinko ---------- */
+
+.plinko-board {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  padding: 10px;
+  background: radial-gradient(circle at 50% 0%, #1b2f4b, #0d1524);
+  border-radius: 12px;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+}
+.plinko-row { display: flex; gap: 22px; }
+.peg { width: 8px; height: 8px; border-radius: 50%; background: #f6d365; box-shadow: 0 0 6px rgba(246, 211, 101, 0.7); }
+.plinko-buckets { display: flex; gap: 4px; }
+.bucket {
+  padding: 8px 6px;
+  font-size: 0.8rem;
+  font-weight: bold;
+  border-radius: 6px;
+  background: var(--panel-dark);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  color: #fff;
+}
+.bucket.edge { background: #7a1f2b; border-color: #f6ad55; }
+.bucket.hit { outline: 3px solid var(--gold); transform: scale(1.08); }
+.plinko-ball {
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #fff, #f6ad55 60%, #b7791f);
+  box-shadow: 0 0 10px rgba(246, 173, 85, 0.9);
+  position: absolute;
+  transition: left 0.24s ease, top 0.24s ease;
+  z-index: 2;
+}
+
+/* ---------- Loto ---------- */
+
+.loto-grid { display: grid; grid-template-columns: repeat(6, 1fr); gap: 7px; margin: 10px 0; }
+.loto-num {
+  aspect-ratio: 1;
+  border-radius: 50%;
+  border: 2px solid rgba(255, 255, 255, 0.3);
+  background: var(--panel-dark);
+  color: #fff;
+  font-weight: bold;
+  cursor: pointer;
+  font-size: 0.95rem;
+}
+.loto-num.picked { background: var(--gold); color: #2d1b00; border-color: #fff; }
+.loto-num.drawn { outline: 3px solid #63b3ed; }
+.loto-num.hit { background: #2f855a; outline: 3px solid var(--gold); transform: scale(1.08); }
+
+/* ---------- Pile ou face ---------- */
+
+.coin {
+  font-size: 3.4rem;
+  width: 110px;
+  height: 110px;
+  margin: 12px auto;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  background: radial-gradient(circle at 32% 28%, #ffe9a8, #d69e2e 55%, #8a5a0a);
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.55), inset 0 0 0 6px rgba(255, 255, 255, 0.18);
+}
+.coin.flipping { animation: coin-flip 0.9s ease-in-out; }
+@keyframes coin-flip {
+  0% { transform: rotateX(0) translateY(0); }
+  40% { transform: rotateX(540deg) translateY(-46px); }
+  70% { transform: rotateX(900deg) translateY(-14px); }
+  100% { transform: rotateX(1080deg) translateY(0); }
+}
+
+/* ---------- Chifoumi ---------- */
+
+.rps-arena { display: flex; align-items: center; justify-content: center; gap: 22px; }
+.rps-hand {
+  font-size: 3.4rem;
+  width: 96px;
+  height: 96px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--panel-dark);
+  border: 2px solid var(--gold);
+  border-radius: 18px;
+}
+.rps-hand.shake { animation: rps-shake 0.3s ease-in-out infinite; }
+@keyframes rps-shake {
+  0%, 100% { transform: rotate(-10deg); }
+  50% { transform: rotate(10deg); }
+}
+
+/* ---------- Memory ---------- */
+
+.memory-status { text-align: center; color: var(--gold); margin-bottom: 8px; }
+.memory-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; max-width: 340px; margin: 0 auto; }
+.mem-card {
+  aspect-ratio: 3 / 4;
+  border-radius: 10px;
+  border: 2px solid rgba(255, 255, 255, 0.25);
+  background: linear-gradient(145deg, #1a3a5c, #0e2038);
+  color: #fff;
+  font-size: 1.6rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: transform 0.15s ease;
+}
+.mem-card:active { transform: scale(0.95); }
+.mem-card.up { background: #f7f5ef; color: #222; border-color: #fff; }
+.mem-card.matched { outline: 3px solid var(--gold); opacity: 0.9; }
+.mem-back { font-size: 1.2rem; opacity: 0.7; }
+
+/* ---------- Course de chevaux ---------- */
+
+.race-track {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  background: repeating-linear-gradient(90deg, #1d4d2b 0 42px, #1a4527 42px 84px);
+  border: 2px solid var(--gold);
+  border-radius: 12px;
+  padding: 10px;
+}
+.race-lane {
+  position: relative;
+  display: flex;
+  align-items: center;
+  height: 46px;
+  border-bottom: 1px dashed rgba(255, 255, 255, 0.2);
+  cursor: pointer;
+  border-radius: 8px;
+}
+.race-lane.selected { background: rgba(246, 211, 101, 0.18); outline: 2px solid var(--gold); }
+.race-lane .num {
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  background: #fff;
+  color: #222;
+  font-weight: bold;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-right: 8px;
+}
+.race-horse { font-size: 1.9rem; transition: margin-left 0.5s ease; }
+.race-lane .finish { margin-left: auto; padding-right: 6px; color: var(--gold); font-weight: bold; }
+.race-lane.winner { background: rgba(246, 211, 101, 0.3); }
+.race-horse.celebrate { animation: horse-win 0.5s ease-in-out 3; }
+@keyframes horse-win {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-10px) rotate(-6deg); }
+}
+
+/* ==================== Les 9 mini-jeux + flipper ==================== */
+
+/* ---------- Crash 🚀 ---------- */
+
+.crash-arena {
+  position: relative;
+  height: 220px;
+  border-radius: 14px;
+  overflow: hidden;
+  background: linear-gradient(180deg, #0b1026 0%, #1b2450 55%, #3b2a5e 100%);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+}
+.crash-stars { position: absolute; inset: 0; color: rgba(255, 255, 255, 0.5); letter-spacing: 12px; text-align: center; padding-top: 8px; font-size: 0.9rem; }
+.crash-rocket {
+  position: absolute;
+  left: 50%;
+  bottom: 6%;
+  transform: translateX(-50%);
+  font-size: 2.6rem;
+  transition: bottom 0.18s linear;
+  filter: drop-shadow(0 0 10px rgba(255, 170, 60, 0.8));
+}
+.crash-boom { position: absolute; left: 50%; transform: translateX(-50%); font-size: 3.4rem; }
+.crash-boom.explosion { animation: boom-pop 0.5s ease-out; }
+@keyframes boom-pop {
+  0% { transform: translateX(-50%) scale(0.3); opacity: 0; }
+  40% { transform: translateX(-50%) scale(1.4); opacity: 1; }
+  100% { transform: translateX(-50%) scale(1.1); opacity: 0.9; }
+}
+.crash-mult {
+  position: absolute;
+  top: 10px;
+  right: 12px;
+  font-size: 1.7rem;
+  font-weight: bold;
+  color: #fff;
+  text-shadow: 0 2px 8px rgba(0, 0, 0, 0.8);
+}
+.crash-mult.crash-won { color: #68d391; }
+.crash-mult.crash-lost { color: #fc8181; }
+.crash-target.selected { outline: 3px solid var(--gold); }
+
+/* ---------- Grattage 🎟️ ---------- */
+
+.scratch-strip { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; }
+.scratch-card {
+  position: relative;
+  width: 104px;
+  height: 120px;
+  border-radius: 12px;
+  background: linear-gradient(160deg, #ffe9a8, #d69e2e);
+  border: 3px solid #7c5a10;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  cursor: pointer;
+}
+.scratch-value { font-size: 2.8rem; }
+.scratch-cover {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.6rem;
+  background: repeating-linear-gradient(45deg, #9aa0a6 0 10px, #7d848c 10px 20px);
+  color: rgba(255, 255, 255, 0.85);
+  transition: transform 0.35s ease, opacity 0.35s ease;
+}
+.scratch-card.revealed .scratch-cover { transform: translateY(110%); opacity: 0; pointer-events: none; }
+.scratch-card.winning { animation: scratch-glow 0.8s ease-in-out 3; border-color: var(--gold); }
+@keyframes scratch-glow {
+  0%, 100% { box-shadow: 0 0 0 rgba(246, 211, 101, 0); }
+  50% { box-shadow: 0 0 26px rgba(246, 211, 101, 0.95); }
+}
+
+/* ---------- Roue de la fortune 🎡 ---------- */
+
+.fortune-wrap { position: relative; width: 240px; height: 240px; margin: 10px auto; }
+.fortune-wheel {
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  border: 6px solid var(--gold);
+  box-shadow: 0 8px 26px rgba(0, 0, 0, 0.6), inset 0 0 0 8px rgba(0, 0, 0, 0.25);
+  position: relative;
+  transition: transform 3s cubic-bezier(0.16, 0.9, 0.28, 1);
+}
+.fortune-label {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  font-size: 0.72rem;
+  font-weight: bold;
+  color: #fff;
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.9);
+  pointer-events: none;
+}
+.fortune-pointer {
+  position: absolute;
+  top: -16px;
+  left: 50%;
+  transform: translateX(-50%);
+  font-size: 1.6rem;
+  color: var(--gold);
+  text-shadow: 0 2px 6px rgba(0, 0, 0, 0.8);
+  z-index: 2;
+}
+.fortune-result {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 2.2rem;
+  font-weight: bold;
+  color: #fff;
+  text-shadow: 0 2px 10px rgba(0, 0, 0, 0.9);
+  pointer-events: none;
+}
+.fortune-result.big { color: var(--gold); animation: fortune-pop 0.6s ease; }
+.fortune-result.none { color: #fc8181; }
+@keyframes fortune-pop {
+  0% { transform: scale(0.4); }
+  60% { transform: scale(1.25); }
+  100% { transform: scale(1); }
+}
+
+/* ---------- Craps 🎯 ---------- */
+
+.craps-arena { display: flex; flex-direction: column; align-items: center; gap: 10px; }
+.craps-point { color: var(--gold); font-weight: bold; min-height: 1.4em; }
+.craps-rolls { display: flex; gap: 6px; flex-wrap: wrap; justify-content: center; }
+.craps-roll {
+  background: var(--panel-dark);
+  border: 1px solid var(--gold);
+  color: var(--gold);
+  border-radius: 50%;
+  min-width: 30px;
+  height: 30px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: bold;
+  animation: roll-in 0.25s ease;
+}
+@keyframes roll-in {
+  from { transform: scale(0.3) rotate(-40deg); opacity: 0; }
+  to { transform: scale(1) rotate(0); opacity: 1; }
+}
+
+/* ---------- Mines 💣 ---------- */
+
+.mines-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+  max-width: 280px;
+  margin: 12px auto;
+}
+.mine-cell {
+  aspect-ratio: 1;
+  font-size: 2rem;
+  border-radius: 12px;
+  border: 2px solid rgba(255, 255, 255, 0.25);
+  background: linear-gradient(160deg, #2d3748, #1a202c);
+  color: #fff;
+  cursor: pointer;
+  transition: transform 0.12s ease;
+}
+.mine-cell:not(:disabled):hover { transform: scale(1.05); border-color: var(--gold); }
+.mine-cell.safe { background: linear-gradient(160deg, #276749, #1c4532); border-color: #68d391; }
+.mine-cell.mine { background: linear-gradient(160deg, #742a2a, #4c1d1d); border-color: #fc8181; }
+.mine-cell.boom { animation: mine-shake 0.5s ease; }
+@keyframes mine-shake {
+  0%, 100% { transform: translateX(0); }
+  20%, 60% { transform: translateX(-7px); }
+  40%, 80% { transform: translateX(7px); }
+}
+
+/* ---------- Poker flash 🃏 ---------- */
+
+.pflash-hand { justify-content: center; min-height: 96px; }
+.pf-label { text-align: center; color: var(--gold); font-weight: bold; min-height: 1.5em; font-size: 1.05rem; }
+.pf-label.won { text-shadow: 0 0 12px rgba(246, 211, 101, 0.8); }
+
+/* ---------- Défi 7 7️⃣ ---------- */
+
+.d7-total { font-size: 1.5rem; font-weight: bold; color: #fff; min-height: 1.5em; }
+.d7-total.won { color: #68d391; }
+
+/* ---------- Pair ou impair 🔢 ---------- */
+
+.parimp-arena { display: flex; flex-direction: column; align-items: center; gap: 8px; }
+.parimp-num {
+  width: 110px;
+  height: 110px;
+  border-radius: 22px;
+  font-size: 3.2rem;
+  font-weight: bold;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: linear-gradient(160deg, #2b6cb0, #1a365d);
+  border: 3px solid var(--gold);
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.5);
+  color: #fff;
+}
+.parimp-num.parimp-win { background: linear-gradient(160deg, #276749, #1c4532); }
+.parimp-num.parimp-lose { background: linear-gradient(160deg, #742a2a, #4c1d1d); }
+.parimp-verdict { font-weight: bold; color: var(--gold); min-height: 1.4em; }
+
+/* ---------- Flipper 🕹️ ---------- */
+
+.flipper-table {
+  position: relative;
+  height: 300px;
+  border-radius: 16px;
+  overflow: hidden;
+  background:
+    radial-gradient(circle at 50% 0%, rgba(246, 211, 101, 0.12), transparent 60%),
+    linear-gradient(180deg, #20124d 0%, #140a33 100%);
+  border: 3px solid var(--gold);
+  box-shadow: inset 0 0 40px rgba(0, 0, 0, 0.6);
+}
+.flipper-bumper {
+  position: absolute;
+  width: 44px;
+  height: 44px;
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #ff8a80, #c53030 65%, #742a2a);
+  border: 3px solid #ffb3ab;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.72rem;
+  font-weight: bold;
+  color: #fff;
+  box-shadow: 0 0 12px rgba(197, 48, 48, 0.7);
+  transition: transform 0.12s ease, box-shadow 0.12s ease;
+}
+.flipper-bumper.hit { transform: translate(-50%, -50%) scale(1.22); box-shadow: 0 0 22px rgba(255, 236, 179, 0.95); }
+.flipper-ball {
+  position: absolute;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  transform: translate(-50%, -50%);
+  background: radial-gradient(circle at 35% 30%, #fff, #cbd5e0 55%, #718096);
+  box-shadow: 0 0 12px rgba(255, 255, 255, 0.9);
+  transition: left 0.15s ease, top 0.15s ease;
+  z-index: 3;
+}
+.flipper-lanes { position: absolute; bottom: 0; left: 0; right: 0; display: flex; height: 44px; }
+.flipper-lane {
+  flex: 1;
+  border-left: 2px solid rgba(255, 255, 255, 0.22);
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  padding-bottom: 5px;
+  color: #fff;
+  font-weight: bold;
+  font-size: 0.9rem;
+  background: rgba(255, 255, 255, 0.03);
+}
+.flipper-lane:first-child { border-left: none; }
+.flipper-lane.landed { background: rgba(246, 211, 101, 0.35); color: var(--gold); }
+.flipper-flipper {
+  position: absolute;
+  bottom: 46px;
+  width: 74px;
+  height: 14px;
+  border-radius: 8px;
+  background: linear-gradient(90deg, #f6d365, #b7791f);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.6);
+}
+.flipper-flipper.left { left: 8%; transform: rotate(24deg); }
+.flipper-flipper.right { right: 8%; transform: rotate(-24deg); }
+
+/* ---------- Ajustements tablette pour les nouveaux jeux ---------- */
+
+@media (min-width: 700px) {
+  .crash-arena { height: 280px; }
+  .flipper-table { height: 380px; }
+  .fortune-wrap { width: 300px; height: 300px; }
+  .mine-cell { font-size: 2.4rem; }
+  .games-grid { grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); }
+}

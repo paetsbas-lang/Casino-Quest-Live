@@ -7,10 +7,12 @@ La boutique vend des objets (cosmétiques) payables en jetons, pièces ou diaman
 import json
 import os
 import threading
-from datetime import date
+from datetime import date, timedelta
 
 JETONS_PER_PIECE = 10
 JETONS_PER_DIAMOND = 100
+BONUS_BASE = 200
+BONUS_STREAK_NEEDED = 3  # jours consécutifs de visite pour doubler le bonus
 
 
 class Wallet:
@@ -24,6 +26,9 @@ class Wallet:
         self.diamonds = data.get("diamonds", 0)
         self.items = data.get("items", [])
         self.last_bonus = data.get("last_bonus", "")
+        self.bonus_streak = data.get("bonus_streak", 0)
+        self.name = data.get("name", "")
+        self.avatar = data.get("avatar", "")
 
     def _load(self):
         try:
@@ -35,6 +40,9 @@ class Wallet:
                 "diamonds": max(0, int(data.get("diamonds", 0))),
                 "items": [str(i) for i in data.get("items", [])],
                 "last_bonus": str(data.get("last_bonus", "")),
+                "bonus_streak": max(0, int(data.get("bonus_streak", 0))),
+                "name": str(data.get("name", ""))[:30],
+                "avatar": str(data.get("avatar", ""))[:4],
             }
         except (FileNotFoundError, ValueError, TypeError):
             return {
@@ -54,6 +62,9 @@ class Wallet:
                     "diamonds": self.diamonds,
                     "items": self.items,
                     "last_bonus": self.last_bonus,
+                    "bonus_streak": self.bonus_streak,
+                    "name": self.name,
+                    "avatar": self.avatar,
                 },
                 f,
             )
@@ -65,6 +76,9 @@ class Wallet:
             "diamonds": self.diamonds,
             "items": list(self.items),
             "last_bonus": self.last_bonus,
+            "bonus_streak": self.bonus_streak,
+            "name": self.name,
+            "avatar": self.avatar,
         }
 
     def can_afford(self, amount):
@@ -98,22 +112,38 @@ class Wallet:
             self.diamonds = 0
             self.items = []
             self.last_bonus = ""
+            self.bonus_streak = 0
+            # Le profil (pseudo + avatar) survit à la remise à zéro.
             self.save()
 
-    def claim_daily_bonus(self, amount=200):
+    def claim_daily_bonus(self, amount=BONUS_BASE):
         """Bonus quotidien : une fois par jour civile.
 
-        Retourne (reçu, montant) : (True, montant) si le bonus est versé,
-        (False, 0) s'il a déjà été réclamé aujourd'hui.
+        Série de visites : si le bonus est réclamé plusieurs jours de suite,
+        il grossit de 50 jetons par jour consécutif, jusqu'à être DOUBLÉ
+        au 3e jour d'affilée (et reste doublé ensuite).
+
+        Retourne (reçu, montant, série) ; (False, 0, série) s'il a déjà
+        été réclamé aujourd'hui.
         """
         with self.lock:
             today = date.today().isoformat()
             if self.last_bonus == today:
-                return False, 0
+                return False, 0, self.bonus_streak
+            yesterday = (date.today() - timedelta(days=1)).isoformat()
+            self.bonus_streak = self.bonus_streak + 1 if self.last_bonus == yesterday else 1
+            gain = min(amount * 2, amount + 50 * (self.bonus_streak - 1))
             self.last_bonus = today
-            self.balance += amount
+            self.balance += gain
             self.save()
-            return True, amount
+            return True, gain, self.bonus_streak
+
+    def set_profile(self, name, avatar=""):
+        """Définit le pseudo et l'avatar (emoji) du joueur."""
+        with self.lock:
+            self.name = str(name or "").strip()[:30]
+            self.avatar = str(avatar or "").strip()[:4]
+            self.save()
 
     def _fund(self, currency):
         return {"jetons": self.balance, "pieces": self.pieces, "diamants": self.diamonds}[currency]

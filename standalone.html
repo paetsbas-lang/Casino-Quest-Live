@@ -685,16 +685,740 @@ body.theme-neon #topbar { box-shadow: 0 0 18px rgba(185, 103, 255, 0.6); }
   .jemo-bubble { font-size: 1.05rem; padding: 14px 18px; }
 }
 
+/* ==================== MISE À JOUR MAJEURE : styles des nouveautés ==================== */
+
+/* ---------- Barre du haut : pseudo du joueur ---------- */
+
+.player-name {
+  color: var(--gold);
+  font-weight: bold;
+  cursor: pointer;
+  max-width: 110px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* ---------- Onglets : défilement horizontal (27 onglets) ---------- */
+
+#tabs {
+  overflow-x: auto;
+  scrollbar-width: thin;
+  -webkit-overflow-scrolling: touch;
+}
+#tabs::-webkit-scrollbar { height: 6px; }
+#tabs::-webkit-scrollbar-thumb { background: var(--gold); border-radius: 3px; }
+.tab { flex: 0 0 auto; white-space: nowrap; }
+
+/* ---------- Toast (annonces trophées / prix) ---------- */
+
+.toast {
+  position: fixed;
+  left: 50%;
+  bottom: 110px;
+  transform: translateX(-50%) translateY(20px);
+  background: linear-gradient(135deg, #b7791f, #f6d365);
+  color: #2d1b00;
+  font-weight: bold;
+  padding: 12px 22px;
+  border-radius: 30px;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.55);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.3s ease, transform 0.3s ease;
+  z-index: 90;
+  max-width: 86vw;
+  text-align: center;
+}
+.toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+/* ---------- Panneau des trophées ---------- */
+
+#trophies-panel {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+}
+.trophy {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px;
+  border-radius: 20px;
+  font-size: 0.85rem;
+  border: 1px solid var(--gold);
+}
+.trophy.won {
+  background: linear-gradient(135deg, #3a2a05, #6b4d0d);
+  color: var(--gold);
+  box-shadow: 0 0 10px rgba(246, 211, 101, 0.35);
+}
+.trophy.locked { opacity: 0.38; filter: grayscale(0.8); border-style: dashed; }
+
+/* ---------- Menu des jeux : tuiles colorées (inspiration casino-v2) ---------- */
+
+.games-menu {
+  position: fixed;
+  inset: 0;
+  background: rgba(4, 12, 9, 0.82);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 80;
+  padding: 16px;
+}
+.games-menu-card {
+  background: var(--panel);
+  border: 2px solid var(--gold);
+  border-radius: 16px;
+  max-width: 720px;
+  width: 100%;
+  max-height: 84vh;
+  overflow-y: auto;
+  padding: 16px;
+  box-shadow: 0 12px 40px rgba(0, 0, 0, 0.6);
+}
+.games-menu-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 1.15rem;
+  font-weight: bold;
+  color: var(--gold);
+  margin-bottom: 12px;
+}
+.games-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+  gap: 10px;
+}
+.games-menu-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  padding: 14px 8px;
+  border-radius: 12px;
+  border: 2px solid transparent;
+  background: linear-gradient(150deg, var(--c, #1f6f54), rgba(0, 0, 0, 0.55));
+  color: #fff;
+  font-size: 0.9rem;
+  cursor: pointer;
+  transition: transform 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;
+  text-align: center;
+}
+.games-menu-item:hover { transform: translateY(-3px) scale(1.03); border-color: var(--gold); box-shadow: 0 6px 18px rgba(0, 0, 0, 0.5); }
+.games-menu-item:active { transform: scale(0.97); }
+.gm-emoji { font-size: 1.9rem; filter: drop-shadow(0 3px 4px rgba(0, 0, 0, 0.5)); }
+
+/* ---------- Avatar Jemo en SVG ---------- */
+
+.jemo-svg { width: 100%; height: 100%; display: block; }
+.jemo-head { fill: #f5c04e; stroke: #b7791f; stroke-width: 2; }
+.jemo-eyes circle { fill: #2d1b00; }
+.jemo-mouth { fill: none; stroke: #2d1b00; stroke-width: 2.5; stroke-linecap: round; transition: d 0.2s; }
+.jemo-shades { fill: #1a1a1a; display: none; }
+.jemo-shades line { stroke: #1a1a1a; stroke-width: 2; }
+.jemo-face.lucky .jemo-shades { display: block; }
+.jemo-face.lucky .jemo-eyes { display: none; }
+.jemo-crown { fill: var(--gold, #f6d365); stroke: #7c5a10; stroke-width: 1.5; display: none; }
+.jemo-face.crowned .jemo-crown { display: block; animation: crown-glow 2.4s ease-in-out infinite; }
+@keyframes crown-glow {
+  0%, 100% { filter: drop-shadow(0 0 2px rgba(246, 211, 101, 0.6)); }
+  50% { filter: drop-shadow(0 0 7px rgba(246, 211, 101, 0.95)); }
+}
+.jemo-bowtie { fill: #c0392b; stroke: #7a1f14; stroke-width: 1; }
+.jemo-svg { animation: jemo-idle 3.4s ease-in-out infinite; transform-origin: 50% 90%; }
+@keyframes jemo-idle {
+  0%, 100% { transform: rotate(0deg); }
+  30% { transform: rotate(-2.4deg); }
+  70% { transform: rotate(2.4deg); }
+}
+.speaking .jemo-mouth { animation: jemo-talk 0.28s ease-in-out infinite alternate; }
+@keyframes jemo-talk {
+  from { d: path("M24 43 Q32 50 40 43"); }
+  to { d: path("M24 43 Q32 44 40 43"); }
+}
+.speaking .jemo-svg { animation: jemo-bounce 0.42s ease-in-out infinite; }
+@keyframes jemo-bounce {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-4px); }
+}
+
+/* ---------- Thèmes supplémentaires ---------- */
+
+body.theme-minuit {
+  --bg: #060d1f;
+  --panel: #0d1830;
+  --panel-dark: #091223;
+  --gold: #7fb2ff;
+  --btn: #16305e;
+}
+body.theme-minuit #topbar { box-shadow: 0 0 20px rgba(80, 140, 255, 0.35); }
+body.theme-aurore {
+  --bg: #241607;
+  --panel: #3d2a10;
+  --panel-dark: #2a1c0a;
+  --gold: #ffb45e;
+  --btn: #7a4a12;
+}
+body.dice-gold .die {
+  background: linear-gradient(145deg, #f6d365, #b7791f);
+  color: #2d1b00;
+  border-color: #7c5a10;
+  text-shadow: none;
+  box-shadow: 0 3px 10px rgba(183, 121, 31, 0.5);
+}
+
+/* ==================== Les 10 jeux précédents ==================== */
+
+/* ---------- Devine le chiffre ---------- */
+
+.devine-arena {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  justify-content: center;
+  flex-wrap: wrap;
+}
+.devine-jemo {
+  font-size: 3rem;
+  width: 86px;
+  height: 86px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: radial-gradient(circle at 30% 25%, #3b4b63, #141c2b);
+  border-radius: 50%;
+  border: 2px solid var(--gold);
+  animation: jemo-idle 3.4s ease-in-out infinite;
+}
+.devine-history { display: flex; flex-wrap: wrap; gap: 6px; max-width: 260px; }
+.devine-chip {
+  padding: 5px 10px;
+  border-radius: 14px;
+  font-size: 0.85rem;
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.25);
+}
+.devine-chip.up { border-color: #63b3ed; color: #bee3f8; }
+.devine-chip.down { border-color: #f6ad55; color: #feebc8; }
+.devine-chip.hit { border-color: var(--gold); color: var(--gold); font-weight: bold; }
+.num-input {
+  width: 90px;
+  padding: 10px;
+  font-size: 1.1rem;
+  border-radius: 10px;
+  border: 2px solid var(--gold);
+  background: var(--panel-dark);
+  color: #fff;
+  text-align: center;
+}
+
+/* ---------- Dés (duel, Yam's, défi 7, craps) ---------- */
+
+.dice-arena { display: flex; flex-direction: column; gap: 12px; align-items: center; }
+.dice-hand { display: flex; flex-direction: column; align-items: center; gap: 6px; }
+.dice-row { display: flex; gap: 10px; min-height: 52px; align-items: center; }
+.dice-row.big { min-height: 72px; }
+.dice-row.big .die { font-size: 2.6rem; }
+.die {
+  font-size: 2rem;
+  width: 58px;
+  height: 58px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: #f7f5ef;
+  color: #222;
+  border-radius: 12px;
+  border: 2px solid #9aa0a6;
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.45);
+}
+.die.rolling { animation: die-roll 0.18s linear infinite; opacity: 0.85; }
+@keyframes die-roll {
+  0% { transform: rotate(-14deg) translateY(-2px); }
+  50% { transform: rotate(14deg) translateY(2px); }
+  100% { transform: rotate(-14deg) translateY(-2px); }
+}
+
+/* ---------- Solitaire Golf ---------- */
+
+.golf-columns { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; }
+.golf-col { display: flex; flex-direction: column; gap: 4px; align-items: center; }
+.golf-col .card { cursor: pointer; }
+.golf-col .card:not(.playable) { opacity: 0.55; }
+.golf-top { display: flex; align-items: center; gap: 10px; justify-content: center; }
+.golf-buried { opacity: 0.35; }
+.golf-waste-row { display: flex; align-items: center; gap: 10px; justify-content: center; flex-wrap: wrap; margin-bottom: 10px; }
+
+/* ---------- Plinko ---------- */
+
+.plinko-board {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  padding: 10px;
+  background: radial-gradient(circle at 50% 0%, #1b2f4b, #0d1524);
+  border-radius: 12px;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+}
+.plinko-row { display: flex; gap: 22px; }
+.peg { width: 8px; height: 8px; border-radius: 50%; background: #f6d365; box-shadow: 0 0 6px rgba(246, 211, 101, 0.7); }
+.plinko-buckets { display: flex; gap: 4px; }
+.bucket {
+  padding: 8px 6px;
+  font-size: 0.8rem;
+  font-weight: bold;
+  border-radius: 6px;
+  background: var(--panel-dark);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  color: #fff;
+}
+.bucket.edge { background: #7a1f2b; border-color: #f6ad55; }
+.bucket.hit { outline: 3px solid var(--gold); transform: scale(1.08); }
+.plinko-ball {
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #fff, #f6ad55 60%, #b7791f);
+  box-shadow: 0 0 10px rgba(246, 173, 85, 0.9);
+  position: absolute;
+  transition: left 0.24s ease, top 0.24s ease;
+  z-index: 2;
+}
+
+/* ---------- Loto ---------- */
+
+.loto-grid { display: grid; grid-template-columns: repeat(6, 1fr); gap: 7px; margin: 10px 0; }
+.loto-num {
+  aspect-ratio: 1;
+  border-radius: 50%;
+  border: 2px solid rgba(255, 255, 255, 0.3);
+  background: var(--panel-dark);
+  color: #fff;
+  font-weight: bold;
+  cursor: pointer;
+  font-size: 0.95rem;
+}
+.loto-num.picked { background: var(--gold); color: #2d1b00; border-color: #fff; }
+.loto-num.drawn { outline: 3px solid #63b3ed; }
+.loto-num.hit { background: #2f855a; outline: 3px solid var(--gold); transform: scale(1.08); }
+
+/* ---------- Pile ou face ---------- */
+
+.coin {
+  font-size: 3.4rem;
+  width: 110px;
+  height: 110px;
+  margin: 12px auto;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  background: radial-gradient(circle at 32% 28%, #ffe9a8, #d69e2e 55%, #8a5a0a);
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.55), inset 0 0 0 6px rgba(255, 255, 255, 0.18);
+}
+.coin.flipping { animation: coin-flip 0.9s ease-in-out; }
+@keyframes coin-flip {
+  0% { transform: rotateX(0) translateY(0); }
+  40% { transform: rotateX(540deg) translateY(-46px); }
+  70% { transform: rotateX(900deg) translateY(-14px); }
+  100% { transform: rotateX(1080deg) translateY(0); }
+}
+
+/* ---------- Chifoumi ---------- */
+
+.rps-arena { display: flex; align-items: center; justify-content: center; gap: 22px; }
+.rps-hand {
+  font-size: 3.4rem;
+  width: 96px;
+  height: 96px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--panel-dark);
+  border: 2px solid var(--gold);
+  border-radius: 18px;
+}
+.rps-hand.shake { animation: rps-shake 0.3s ease-in-out infinite; }
+@keyframes rps-shake {
+  0%, 100% { transform: rotate(-10deg); }
+  50% { transform: rotate(10deg); }
+}
+
+/* ---------- Memory ---------- */
+
+.memory-status { text-align: center; color: var(--gold); margin-bottom: 8px; }
+.memory-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; max-width: 340px; margin: 0 auto; }
+.mem-card {
+  aspect-ratio: 3 / 4;
+  border-radius: 10px;
+  border: 2px solid rgba(255, 255, 255, 0.25);
+  background: linear-gradient(145deg, #1a3a5c, #0e2038);
+  color: #fff;
+  font-size: 1.6rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: transform 0.15s ease;
+}
+.mem-card:active { transform: scale(0.95); }
+.mem-card.up { background: #f7f5ef; color: #222; border-color: #fff; }
+.mem-card.matched { outline: 3px solid var(--gold); opacity: 0.9; }
+.mem-back { font-size: 1.2rem; opacity: 0.7; }
+
+/* ---------- Course de chevaux ---------- */
+
+.race-track {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  background: repeating-linear-gradient(90deg, #1d4d2b 0 42px, #1a4527 42px 84px);
+  border: 2px solid var(--gold);
+  border-radius: 12px;
+  padding: 10px;
+}
+.race-lane {
+  position: relative;
+  display: flex;
+  align-items: center;
+  height: 46px;
+  border-bottom: 1px dashed rgba(255, 255, 255, 0.2);
+  cursor: pointer;
+  border-radius: 8px;
+}
+.race-lane.selected { background: rgba(246, 211, 101, 0.18); outline: 2px solid var(--gold); }
+.race-lane .num {
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  background: #fff;
+  color: #222;
+  font-weight: bold;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-right: 8px;
+}
+.race-horse { font-size: 1.9rem; transition: margin-left 0.5s ease; }
+.race-lane .finish { margin-left: auto; padding-right: 6px; color: var(--gold); font-weight: bold; }
+.race-lane.winner { background: rgba(246, 211, 101, 0.3); }
+.race-horse.celebrate { animation: horse-win 0.5s ease-in-out 3; }
+@keyframes horse-win {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-10px) rotate(-6deg); }
+}
+
+/* ==================== Les 9 mini-jeux + flipper ==================== */
+
+/* ---------- Crash 🚀 ---------- */
+
+.crash-arena {
+  position: relative;
+  height: 220px;
+  border-radius: 14px;
+  overflow: hidden;
+  background: linear-gradient(180deg, #0b1026 0%, #1b2450 55%, #3b2a5e 100%);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+}
+.crash-stars { position: absolute; inset: 0; color: rgba(255, 255, 255, 0.5); letter-spacing: 12px; text-align: center; padding-top: 8px; font-size: 0.9rem; }
+.crash-rocket {
+  position: absolute;
+  left: 50%;
+  bottom: 6%;
+  transform: translateX(-50%);
+  font-size: 2.6rem;
+  transition: bottom 0.18s linear;
+  filter: drop-shadow(0 0 10px rgba(255, 170, 60, 0.8));
+}
+.crash-boom { position: absolute; left: 50%; transform: translateX(-50%); font-size: 3.4rem; }
+.crash-boom.explosion { animation: boom-pop 0.5s ease-out; }
+@keyframes boom-pop {
+  0% { transform: translateX(-50%) scale(0.3); opacity: 0; }
+  40% { transform: translateX(-50%) scale(1.4); opacity: 1; }
+  100% { transform: translateX(-50%) scale(1.1); opacity: 0.9; }
+}
+.crash-mult {
+  position: absolute;
+  top: 10px;
+  right: 12px;
+  font-size: 1.7rem;
+  font-weight: bold;
+  color: #fff;
+  text-shadow: 0 2px 8px rgba(0, 0, 0, 0.8);
+}
+.crash-mult.crash-won { color: #68d391; }
+.crash-mult.crash-lost { color: #fc8181; }
+.crash-target.selected { outline: 3px solid var(--gold); }
+
+/* ---------- Grattage 🎟️ ---------- */
+
+.scratch-strip { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; }
+.scratch-card {
+  position: relative;
+  width: 104px;
+  height: 120px;
+  border-radius: 12px;
+  background: linear-gradient(160deg, #ffe9a8, #d69e2e);
+  border: 3px solid #7c5a10;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  cursor: pointer;
+}
+.scratch-value { font-size: 2.8rem; }
+.scratch-cover {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.6rem;
+  background: repeating-linear-gradient(45deg, #9aa0a6 0 10px, #7d848c 10px 20px);
+  color: rgba(255, 255, 255, 0.85);
+  transition: transform 0.35s ease, opacity 0.35s ease;
+}
+.scratch-card.revealed .scratch-cover { transform: translateY(110%); opacity: 0; pointer-events: none; }
+.scratch-card.winning { animation: scratch-glow 0.8s ease-in-out 3; border-color: var(--gold); }
+@keyframes scratch-glow {
+  0%, 100% { box-shadow: 0 0 0 rgba(246, 211, 101, 0); }
+  50% { box-shadow: 0 0 26px rgba(246, 211, 101, 0.95); }
+}
+
+/* ---------- Roue de la fortune 🎡 ---------- */
+
+.fortune-wrap { position: relative; width: 240px; height: 240px; margin: 10px auto; }
+.fortune-wheel {
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  border: 6px solid var(--gold);
+  box-shadow: 0 8px 26px rgba(0, 0, 0, 0.6), inset 0 0 0 8px rgba(0, 0, 0, 0.25);
+  position: relative;
+  transition: transform 3s cubic-bezier(0.16, 0.9, 0.28, 1);
+}
+.fortune-label {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  font-size: 0.72rem;
+  font-weight: bold;
+  color: #fff;
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.9);
+  pointer-events: none;
+}
+.fortune-pointer {
+  position: absolute;
+  top: -16px;
+  left: 50%;
+  transform: translateX(-50%);
+  font-size: 1.6rem;
+  color: var(--gold);
+  text-shadow: 0 2px 6px rgba(0, 0, 0, 0.8);
+  z-index: 2;
+}
+.fortune-result {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 2.2rem;
+  font-weight: bold;
+  color: #fff;
+  text-shadow: 0 2px 10px rgba(0, 0, 0, 0.9);
+  pointer-events: none;
+}
+.fortune-result.big { color: var(--gold); animation: fortune-pop 0.6s ease; }
+.fortune-result.none { color: #fc8181; }
+@keyframes fortune-pop {
+  0% { transform: scale(0.4); }
+  60% { transform: scale(1.25); }
+  100% { transform: scale(1); }
+}
+
+/* ---------- Craps 🎯 ---------- */
+
+.craps-arena { display: flex; flex-direction: column; align-items: center; gap: 10px; }
+.craps-point { color: var(--gold); font-weight: bold; min-height: 1.4em; }
+.craps-rolls { display: flex; gap: 6px; flex-wrap: wrap; justify-content: center; }
+.craps-roll {
+  background: var(--panel-dark);
+  border: 1px solid var(--gold);
+  color: var(--gold);
+  border-radius: 50%;
+  min-width: 30px;
+  height: 30px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: bold;
+  animation: roll-in 0.25s ease;
+}
+@keyframes roll-in {
+  from { transform: scale(0.3) rotate(-40deg); opacity: 0; }
+  to { transform: scale(1) rotate(0); opacity: 1; }
+}
+
+/* ---------- Mines 💣 ---------- */
+
+.mines-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+  max-width: 280px;
+  margin: 12px auto;
+}
+.mine-cell {
+  aspect-ratio: 1;
+  font-size: 2rem;
+  border-radius: 12px;
+  border: 2px solid rgba(255, 255, 255, 0.25);
+  background: linear-gradient(160deg, #2d3748, #1a202c);
+  color: #fff;
+  cursor: pointer;
+  transition: transform 0.12s ease;
+}
+.mine-cell:not(:disabled):hover { transform: scale(1.05); border-color: var(--gold); }
+.mine-cell.safe { background: linear-gradient(160deg, #276749, #1c4532); border-color: #68d391; }
+.mine-cell.mine { background: linear-gradient(160deg, #742a2a, #4c1d1d); border-color: #fc8181; }
+.mine-cell.boom { animation: mine-shake 0.5s ease; }
+@keyframes mine-shake {
+  0%, 100% { transform: translateX(0); }
+  20%, 60% { transform: translateX(-7px); }
+  40%, 80% { transform: translateX(7px); }
+}
+
+/* ---------- Poker flash 🃏 ---------- */
+
+.pflash-hand { justify-content: center; min-height: 96px; }
+.pf-label { text-align: center; color: var(--gold); font-weight: bold; min-height: 1.5em; font-size: 1.05rem; }
+.pf-label.won { text-shadow: 0 0 12px rgba(246, 211, 101, 0.8); }
+
+/* ---------- Défi 7 7️⃣ ---------- */
+
+.d7-total { font-size: 1.5rem; font-weight: bold; color: #fff; min-height: 1.5em; }
+.d7-total.won { color: #68d391; }
+
+/* ---------- Pair ou impair 🔢 ---------- */
+
+.parimp-arena { display: flex; flex-direction: column; align-items: center; gap: 8px; }
+.parimp-num {
+  width: 110px;
+  height: 110px;
+  border-radius: 22px;
+  font-size: 3.2rem;
+  font-weight: bold;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: linear-gradient(160deg, #2b6cb0, #1a365d);
+  border: 3px solid var(--gold);
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.5);
+  color: #fff;
+}
+.parimp-num.parimp-win { background: linear-gradient(160deg, #276749, #1c4532); }
+.parimp-num.parimp-lose { background: linear-gradient(160deg, #742a2a, #4c1d1d); }
+.parimp-verdict { font-weight: bold; color: var(--gold); min-height: 1.4em; }
+
+/* ---------- Flipper 🕹️ ---------- */
+
+.flipper-table {
+  position: relative;
+  height: 300px;
+  border-radius: 16px;
+  overflow: hidden;
+  background:
+    radial-gradient(circle at 50% 0%, rgba(246, 211, 101, 0.12), transparent 60%),
+    linear-gradient(180deg, #20124d 0%, #140a33 100%);
+  border: 3px solid var(--gold);
+  box-shadow: inset 0 0 40px rgba(0, 0, 0, 0.6);
+}
+.flipper-bumper {
+  position: absolute;
+  width: 44px;
+  height: 44px;
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #ff8a80, #c53030 65%, #742a2a);
+  border: 3px solid #ffb3ab;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.72rem;
+  font-weight: bold;
+  color: #fff;
+  box-shadow: 0 0 12px rgba(197, 48, 48, 0.7);
+  transition: transform 0.12s ease, box-shadow 0.12s ease;
+}
+.flipper-bumper.hit { transform: translate(-50%, -50%) scale(1.22); box-shadow: 0 0 22px rgba(255, 236, 179, 0.95); }
+.flipper-ball {
+  position: absolute;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  transform: translate(-50%, -50%);
+  background: radial-gradient(circle at 35% 30%, #fff, #cbd5e0 55%, #718096);
+  box-shadow: 0 0 12px rgba(255, 255, 255, 0.9);
+  transition: left 0.15s ease, top 0.15s ease;
+  z-index: 3;
+}
+.flipper-lanes { position: absolute; bottom: 0; left: 0; right: 0; display: flex; height: 44px; }
+.flipper-lane {
+  flex: 1;
+  border-left: 2px solid rgba(255, 255, 255, 0.22);
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  padding-bottom: 5px;
+  color: #fff;
+  font-weight: bold;
+  font-size: 0.9rem;
+  background: rgba(255, 255, 255, 0.03);
+}
+.flipper-lane:first-child { border-left: none; }
+.flipper-lane.landed { background: rgba(246, 211, 101, 0.35); color: var(--gold); }
+.flipper-flipper {
+  position: absolute;
+  bottom: 46px;
+  width: 74px;
+  height: 14px;
+  border-radius: 8px;
+  background: linear-gradient(90deg, #f6d365, #b7791f);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.6);
+}
+.flipper-flipper.left { left: 8%; transform: rotate(24deg); }
+.flipper-flipper.right { right: 8%; transform: rotate(-24deg); }
+
+/* ---------- Ajustements tablette pour les nouveaux jeux ---------- */
+
+@media (min-width: 700px) {
+  .crash-arena { height: 280px; }
+  .flipper-table { height: 380px; }
+  .fortune-wrap { width: 300px; height: 300px; }
+  .mine-cell { font-size: 2.4rem; }
+  .games-grid { grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); }
+}
+
 </style>
 </head>
 <body>
   <header id="topbar">
     <h1>🎰 Casino Quest Live</h1>
     <div id="wallet">
+      <span id="player-name" class="player-name hidden"></span>
       <span id="vip-badge" class="hidden">🎖️</span>
       <span id="coffre">💎0 🪙0</span>
       <span id="balance">…</span> 🎩
       <button id="btn-stats" class="btn small" title="Statistiques">📊</button>
+      <button id="btn-trophies" class="btn small" title="Trophées">🏆</button>
+      <button id="btn-menu" class="btn small" title="Menu des jeux">🎲</button>
+      <button id="btn-fullscreen" class="btn small" title="Plein écran">⛶</button>
+      <button id="btn-lang" class="btn small" title="English mode">🌐 EN</button>
       <button id="btn-recharge" class="btn small">+1000</button>
       <button id="btn-bonus" class="btn small bonus-btn" title="Bonus quotidien">🎁</button>
     </div>
@@ -705,6 +1429,18 @@ body.theme-neon #topbar { box-shadow: 0 0 18px rgba(185, 103, 255, 0.6); }
     <span>Plus gros gain : <b id="stat-biggest">0</b></span>
     <span>Série en cours : <b id="stat-streak">0</b></span>
     <span>Meilleure série : <b id="stat-best">0</b></span>
+  </div>
+
+  <div id="trophies-panel" class="stats-panel hidden"></div>
+
+  <div id="games-menu" class="games-menu hidden">
+    <div class="games-menu-card">
+      <div class="games-menu-head">
+        <span>🎲 Tous les jeux du casino</span>
+        <button type="button" id="games-menu-close" class="jemo-close" title="Fermer">✕</button>
+      </div>
+      <div id="games-grid" class="games-grid"></div>
+    </div>
   </div>
 
   <div id="kbd-legend">
@@ -727,6 +1463,25 @@ body.theme-neon #topbar { box-shadow: 0 0 18px rgba(185, 103, 255, 0.6); }
     <button class="tab" data-game="duel">⚔️ Duel</button>
     <button class="tab" data-game="slots">🎰 Machine à sous</button>
     <button class="tab" data-game="hilo">⬆️ Hi-Lo</button>
+    <button class="tab" data-game="devine">🔢 Devine</button>
+    <button class="tab" data-game="des">⚄ Dés</button>
+    <button class="tab" data-game="golf">⛳ Solitaire</button>
+    <button class="tab" data-game="plinko">🔻 Plinko</button>
+    <button class="tab" data-game="yams">🎲 Yam's</button>
+    <button class="tab" data-game="loto">🎱 Loto</button>
+    <button class="tab" data-game="flip">🪙 Pile ou Face</button>
+    <button class="tab" data-game="chifoumi">✂️ Chifoumi</button>
+    <button class="tab" data-game="memory">🧠 Memory</button>
+    <button class="tab" data-game="chevaux">🏇 Chevaux</button>
+    <button class="tab" data-game="crash">🚀 Crash</button>
+    <button class="tab" data-game="grattage">🎟️ Grattage</button>
+    <button class="tab" data-game="roue">🎡 Roue</button>
+    <button class="tab" data-game="craps">🎯 Craps</button>
+    <button class="tab" data-game="mines">💣 Mines</button>
+    <button class="tab" data-game="pflash">🃏 Poker flash</button>
+    <button class="tab" data-game="defi7">7️⃣ Défi 7</button>
+    <button class="tab" data-game="parimp">🔢 Pair ou impair</button>
+    <button class="tab" data-game="flipper">🕹️ Flipper</button>
     <button class="tab" data-game="banque">🏦 Banque</button>
     <button class="tab" data-game="boutique">🛍️ Boutique</button>
   </nav>
@@ -928,6 +1683,231 @@ body.theme-neon #topbar { box-shadow: 0 0 18px rgba(185, 103, 255, 0.6); }
       </div>
     </section>
 
+    <section id="game-crash" class="game">
+      <div class="table">
+        <div id="cr-message" class="message">Choisis ton objectif de multiplicateur, lance la fusée… et prie pour qu'elle ne explose pas avant !</div>
+        <div class="crash-arena">
+          <div class="crash-stars">✦ · ✧ · ✦ · ✧ · ✦</div>
+          <div id="cr-rocket" class="crash-rocket">🚀</div>
+          <div id="cr-boom" class="crash-boom hidden">💥</div>
+          <div id="cr-mult" class="crash-mult">×1.00</div>
+        </div>
+      </div>
+      <div class="controls" id="cr-controls">
+        <div class="bet-row">
+          <span>Mise :</span>
+          <button class="chip" data-chip="10">10</button>
+          <button class="chip" data-chip="25">25</button>
+          <button class="chip" data-chip="50">50</button>
+          <button class="chip" data-chip="100">100</button>
+          <span class="bet-amount" id="cr-bet">0</span>
+        </div>
+        <div class="bet-row">
+          <button class="btn primary crash-target" data-target="x15">×1,5</button>
+          <button class="btn primary crash-target selected" data-target="x2">×2</button>
+          <button class="btn primary crash-target" data-target="x3">×3</button>
+          <button class="btn primary crash-target" data-target="x5">×5</button>
+        </div>
+        <button id="cr-launch" class="btn primary">Décoller !</button>
+      </div>
+    </section>
+
+    <section id="game-grattage" class="game">
+      <div class="table">
+        <div id="gr-message" class="message">Trois symboles identiques font gagner : la 💎 paie ×50 !</div>
+        <div class="scratch-strip">
+          <div class="scratch-card"><div class="scratch-value" id="gr-val-0">❓</div><div class="scratch-cover">✨</div></div>
+          <div class="scratch-card"><div class="scratch-value" id="gr-val-1">❓</div><div class="scratch-cover">✨</div></div>
+          <div class="scratch-card"><div class="scratch-value" id="gr-val-2">❓</div><div class="scratch-cover">✨</div></div>
+        </div>
+      </div>
+      <div class="controls" id="gr-controls">
+        <div class="bet-row">
+          <span>Mise :</span>
+          <button class="chip" data-chip="10">10</button>
+          <button class="chip" data-chip="25">25</button>
+          <button class="chip" data-chip="50">50</button>
+          <button class="chip" data-chip="100">100</button>
+          <span class="bet-amount" id="gr-bet">0</span>
+        </div>
+        <button id="gr-buy" class="btn primary">Acheter un ticket 🎟️</button>
+        <div class="paytable"><span>3×🍒 ×3</span><span>3×🍋 ×5</span><span>3×🔔 ×12</span><span>3×💎 ×50</span></div>
+      </div>
+    </section>
+
+    <section id="game-roue" class="game">
+      <div class="table">
+        <div id="rw-message" class="message">16 segments, des gains jusqu'à ×8 : tourne la roue de la fortune !</div>
+        <div class="fortune-wrap">
+          <div id="rw-wheel" class="fortune-wheel"></div>
+          <div class="fortune-pointer">▼</div>
+          <div id="rw-result" class="fortune-result hidden">×0</div>
+        </div>
+      </div>
+      <div class="controls" id="rw-controls">
+        <div class="bet-row">
+          <span>Mise :</span>
+          <button class="chip" data-chip="10">10</button>
+          <button class="chip" data-chip="25">25</button>
+          <button class="chip" data-chip="50">50</button>
+          <button class="chip" data-chip="100">100</button>
+          <span class="bet-amount" id="rw-bet">0</span>
+        </div>
+        <button id="rw-spin" class="btn primary">Tourner la roue !</button>
+        <div class="paytable slot-paytable"><span>×0</span><span>×0,5</span><span>×1</span><span>×2</span><span>×3</span><span>×8</span></div>
+      </div>
+    </section>
+
+    <section id="game-craps" class="game">
+      <div class="table">
+        <div id="cp-message" class="message">Les vraies règles du craps : 7 ou 11 au premier lancer = gagné en Passe !</div>
+        <div class="craps-arena">
+          <div id="cp-dice" class="dice-row"></div>
+          <div id="cp-point" class="craps-point"></div>
+          <div id="cp-rolls" class="craps-rolls"></div>
+        </div>
+      </div>
+      <div class="controls" id="cp-controls">
+        <div class="bet-row">
+          <span>Mise :</span>
+          <button class="chip" data-chip="10">10</button>
+          <button class="chip" data-chip="25">25</button>
+          <button class="chip" data-chip="50">50</button>
+          <button class="chip" data-chip="100">100</button>
+          <span class="bet-amount" id="cp-bet">0</span>
+        </div>
+        <div class="bet-row">
+          <button id="cp-pass" class="btn primary">Passe ✅</button>
+          <button id="cp-dont" class="btn primary">Ne passe pas 🚫</button>
+        </div>
+        <div class="paytable"><span>Victoire ×2</span><span>12 en Ne passe pas : remboursé</span></div>
+      </div>
+    </section>
+
+    <section id="game-mines" class="game">
+      <div class="table">
+        <div id="mn-message" class="message">9 cases, 3 mines cachées : creuse une case sûre et gagne ×1,4 !</div>
+        <div id="mn-grid" class="mines-grid"></div>
+      </div>
+      <div class="controls" id="mn-controls">
+        <div class="bet-row">
+          <span>Mise :</span>
+          <button class="chip" data-chip="10">10</button>
+          <button class="chip" data-chip="25">25</button>
+          <button class="chip" data-chip="50">50</button>
+          <button class="chip" data-chip="100">100</button>
+          <span class="bet-amount" id="mn-bet">0</span>
+        </div>
+        <div class="paytable"><span>Case sûre ×1,4</span><span>6 cases sûres sur 9</span></div>
+      </div>
+    </section>
+
+    <section id="game-pflash" class="game">
+      <div class="table">
+        <div id="pf-message" class="message">Parie sur la combinaison de tes 5 cartes : la Couleur paie ×25 !</div>
+        <div id="pf-hand" class="cards big pflash-hand"></div>
+        <div id="pf-label" class="pf-label"></div>
+      </div>
+      <div class="controls" id="pf-controls">
+        <div class="bet-row">
+          <span>Mise :</span>
+          <button class="chip" data-chip="10">10</button>
+          <button class="chip" data-chip="25">25</button>
+          <button class="chip" data-chip="50">50</button>
+          <button class="chip" data-chip="100">100</button>
+          <span class="bet-amount" id="pf-bet">0</span>
+        </div>
+        <div class="bet-row">
+          <button class="btn primary pf-btn" data-choice="paire">Paire ×2</button>
+          <button class="btn primary pf-btn" data-choice="double_paire">D. paire ×3</button>
+          <button class="btn primary pf-btn" data-choice="brelan">Brelan ×5</button>
+          <button class="btn primary pf-btn" data-choice="quinte">Quinte ×20</button>
+          <button class="btn primary pf-btn" data-choice="couleur">Couleur ×25</button>
+        </div>
+      </div>
+    </section>
+
+    <section id="game-defi7" class="game">
+      <div class="table">
+        <div id="d7-message" class="message">Deux dés : plus de 7, moins de 7, ou le 7 exact qui paie ×5 !</div>
+        <div class="dice-arena">
+          <div id="d7-dice" class="dice-row big"></div>
+          <div id="d7-total" class="d7-total"></div>
+        </div>
+      </div>
+      <div class="controls" id="d7-controls">
+        <div class="bet-row">
+          <span>Mise :</span>
+          <button class="chip" data-chip="10">10</button>
+          <button class="chip" data-chip="25">25</button>
+          <button class="chip" data-chip="50">50</button>
+          <button class="chip" data-chip="100">100</button>
+          <span class="bet-amount" id="d7-bet">0</span>
+        </div>
+        <div class="bet-row">
+          <button class="btn primary d7-btn" data-choice="more">Plus de 7 ⬆️</button>
+          <button class="btn primary d7-btn" data-choice="less">Moins de 7 ⬇️</button>
+          <button class="btn primary d7-btn" data-choice="exact">Exactement 7 🎯 ×5</button>
+        </div>
+      </div>
+    </section>
+
+    <section id="game-parimp" class="game">
+      <div class="table">
+        <div id="pi-message" class="message">Un nombre de 1 à 20 sera tiré : pair ou impair ? ×2 !</div>
+        <div class="parimp-arena">
+          <div id="pi-num" class="parimp-num">?</div>
+          <div id="pi-verdict" class="parimp-verdict"></div>
+        </div>
+      </div>
+      <div class="controls" id="pi-controls">
+        <div class="bet-row">
+          <span>Mise :</span>
+          <button class="chip" data-chip="10">10</button>
+          <button class="chip" data-chip="25">25</button>
+          <button class="chip" data-chip="50">50</button>
+          <button class="chip" data-chip="100">100</button>
+          <span class="bet-amount" id="pi-bet">0</span>
+        </div>
+        <div class="bet-row">
+          <button id="pi-pair" class="btn primary">Pair 🟢</button>
+          <button id="pi-impair" class="btn primary">Impair 🟣</button>
+        </div>
+      </div>
+    </section>
+
+    <section id="game-flipper" class="game">
+      <div class="table">
+        <div id="fp-message" class="message">Lance la boule avec la puissance choisie : chaque bumper touché ajoute un bonus, tout défonner = JACKPOT !</div>
+        <div id="fp-table" class="flipper-table">
+          <div class="flipper-lanes">
+            <div class="flipper-lane" data-lane="0"><span>0</span></div>
+            <div class="flipper-lane" data-lane="1"><span>×1</span></div>
+            <div class="flipper-lane" data-lane="2"><span>×2</span></div>
+            <div class="flipper-lane" data-lane="3"><span>×1</span></div>
+            <div class="flipper-lane" data-lane="4"><span>0</span></div>
+          </div>
+        </div>
+      </div>
+      <div class="controls" id="fp-controls">
+        <div class="bet-row">
+          <span>Mise :</span>
+          <button class="chip" data-chip="10">10</button>
+          <button class="chip" data-chip="25">25</button>
+          <button class="chip" data-chip="50">50</button>
+          <button class="chip" data-chip="100">100</button>
+          <span class="bet-amount" id="fp-bet">0</span>
+        </div>
+        <div class="bet-row">
+          <button class="btn primary fp-power" data-power="douce">Ressort doux</button>
+          <button class="btn primary fp-power selected" data-power="moyenne">Ressort moyen</button>
+          <button class="btn primary fp-power" data-power="puissante">Ressort fort</button>
+        </div>
+        <button id="fp-launch" class="btn primary">Lancer la boule !</button>
+        <div class="paytable"><span>Centre ×2</span><span>Bumper +3 %</span><span>9+ bumpers = JACKPOT ×5</span></div>
+      </div>
+    </section>
+
     <section id="game-banque" class="game">
       <div class="table">
         <div id="bn-message" class="message">Bienvenue à la banque : 1 🪙 = 10 🎩, 1 💎 = 100 🎩.</div>
@@ -953,6 +1933,229 @@ body.theme-neon #topbar { box-shadow: 0 0 18px rgba(185, 103, 255, 0.6); }
         <div id="sh-items" class="shop-grid"></div>
       </div>
     </section>
+
+    <section id="game-devine" class="game">
+      <div class="table">
+        <div id="dv-message" class="message">Jemo pense à un nombre entre 1 et 50. Trouve-le en 7 essais : plus tu vas vite, plus tu gagnes (×5 au 1er essai) !</div>
+        <div class="devine-arena">
+          <div id="dv-face" class="devine-jemo">🤔</div>
+          <div id="dv-history" class="devine-history"></div>
+        </div>
+      </div>
+      <div class="controls" id="dv-controls">
+        <div class="bet-row">
+          <span>Mise :</span>
+          <button class="chip" data-chip="10">10</button>
+          <button class="chip" data-chip="25">25</button>
+          <button class="chip" data-chip="50">50</button>
+          <button class="chip" data-chip="100">100</button>
+          <span class="bet-amount" id="dv-bet">0</span>
+        </div>
+        <div class="bet-row">
+          <input id="dv-input" class="num-input" type="number" min="1" max="50" placeholder="1-50" inputmode="numeric">
+          <button id="dv-start" class="btn primary">Commencer</button>
+          <button id="dv-guess" class="btn primary hidden">Deviner</button>
+        </div>
+      </div>
+    </section>
+
+    <section id="game-des" class="game">
+      <div class="table">
+        <div id="dd-message" class="message">Deux dés contre deux dés de Jemo : le total le plus fort gagne ×2 (×3 avec un double) !</div>
+        <div class="dice-arena">
+          <div class="dice-hand">
+            <span class="label">Toi <b id="dd-player-total"></b></span>
+            <div id="dd-player" class="dice-row"></div>
+          </div>
+          <div class="dice-hand">
+            <span class="label">Jemo <b id="dd-jemo-total"></b></span>
+            <div id="dd-jemo" class="dice-row"></div>
+          </div>
+        </div>
+      </div>
+      <div class="controls" id="dd-controls">
+        <div class="bet-row">
+          <span>Mise :</span>
+          <button class="chip" data-chip="10">10</button>
+          <button class="chip" data-chip="25">25</button>
+          <button class="chip" data-chip="50">50</button>
+          <button class="chip" data-chip="100">100</button>
+          <span class="bet-amount" id="dd-bet">0</span>
+        </div>
+        <button id="dd-roll" class="btn primary">Lancer les dés !</button>
+        <div class="paytable"><span>Victoire ×2</span><span>Double ×3</span><span>Égalité : remboursé</span></div>
+      </div>
+    </section>
+
+    <section id="game-golf" class="game">
+      <div class="table">
+        <div id="gf-message" class="message">Vide les 5 colonnes : chaque carte jouée doit être juste au-dessus ou en dessous de la carte visible !</div>
+        <div class="golf-waste-row">
+          <div id="gf-waste" class="cards"></div>
+          <button id="gf-stock" class="btn small">Talon <b id="gf-stock-count">26</b></button>
+          <span class="label">Dégagées <b id="gf-cleared">0</b>/25 · En jeu <b id="gf-potential">0</b> 🎩</span>
+        </div>
+        <div id="gf-columns" class="golf-columns"></div>
+      </div>
+      <div class="controls" id="gf-controls">
+        <div class="bet-row">
+          <span>Mise :</span>
+          <button class="chip" data-chip="10">10</button>
+          <button class="chip" data-chip="25">25</button>
+          <button class="chip" data-chip="50">50</button>
+          <button class="chip" data-chip="100">100</button>
+          <span class="bet-amount" id="gf-bet">0</span>
+        </div>
+        <div class="bet-row">
+          <button id="gf-start" class="btn primary">Distribuer</button>
+          <button id="gf-cashout" class="btn hidden">💰 Encaisser</button>
+        </div>
+      </div>
+    </section>
+
+    <section id="game-plinko" class="game">
+      <div class="table">
+        <div id="pl-message" class="message">La bille rebondit dans les clous : les bords paient ×15, le centre presque rien !</div>
+        <div id="pl-board" class="plinko-board"></div>
+      </div>
+      <div class="controls" id="pl-controls">
+        <div class="bet-row">
+          <span>Mise :</span>
+          <button class="chip" data-chip="10">10</button>
+          <button class="chip" data-chip="25">25</button>
+          <button class="chip" data-chip="50">50</button>
+          <button class="chip" data-chip="100">100</button>
+          <span class="bet-amount" id="pl-bet">0</span>
+        </div>
+        <button id="pl-drop" class="btn primary">Lâcher la bille !</button>
+        <div class="paytable slot-paytable"><span>×15</span><span>×4</span><span>×1</span><span>×0,5</span><span>×0,2</span></div>
+      </div>
+    </section>
+
+    <section id="game-yams" class="game">
+      <div class="table">
+        <div id="ym-message" class="message">5 dés, un lancer : vise le Yam's (5 dés identiques, ×30) !</div>
+        <div id="ym-dice" class="dice-row big"></div>
+      </div>
+      <div class="controls" id="ym-controls">
+        <div class="bet-row">
+          <span>Mise :</span>
+          <button class="chip" data-chip="10">10</button>
+          <button class="chip" data-chip="25">25</button>
+          <button class="chip" data-chip="50">50</button>
+          <button class="chip" data-chip="100">100</button>
+          <span class="bet-amount" id="ym-bet">0</span>
+        </div>
+        <button id="ym-roll" class="btn primary">Lancer les 5 dés !</button>
+        <div class="paytable"><span>Yams ×30</span><span>Carré ×10</span><span>Full ×5</span><span>Suite ×4</span><span>Brelan ×2</span><span>Double paire ×1</span></div>
+      </div>
+    </section>
+
+    <section id="game-loto" class="game">
+      <div class="table">
+        <div id="lo-message" class="message">Coche 5 numéros, puis lance le tirage : 5 bons numéros = ×500 !</div>
+        <div id="lo-grid" class="loto-grid"></div>
+        <div id="lo-drawn" class="message"></div>
+      </div>
+      <div class="controls" id="lo-controls">
+        <div class="bet-row">
+          <span>Mise :</span>
+          <button class="chip" data-chip="10">10</button>
+          <button class="chip" data-chip="25">25</button>
+          <button class="chip" data-chip="50">50</button>
+          <button class="chip" data-chip="100">100</button>
+          <span class="bet-amount" id="lo-bet">0</span>
+        </div>
+        <button id="lo-play" class="btn primary" disabled>Tirage !</button>
+      </div>
+    </section>
+
+    <section id="game-flip" class="game">
+      <div class="table">
+        <div id="fl-message" class="message">Pile ou face ? Trouve le bon côté : ×2 !</div>
+        <div id="fl-coin" class="coin">🎩</div>
+      </div>
+      <div class="controls" id="fl-controls">
+        <div class="bet-row">
+          <span>Mise :</span>
+          <button class="chip" data-chip="10">10</button>
+          <button class="chip" data-chip="25">25</button>
+          <button class="chip" data-chip="50">50</button>
+          <button class="chip" data-chip="100">100</button>
+          <span class="bet-amount" id="fl-bet">0</span>
+        </div>
+        <div class="bet-row">
+          <button id="fl-pile" class="btn primary">Pile</button>
+          <button id="fl-face" class="btn primary">Face</button>
+        </div>
+      </div>
+    </section>
+
+    <section id="game-chifoumi" class="game">
+      <div class="table">
+        <div id="cf-message" class="message">Pierre, feuille ou ciseaux contre Jemo : gagné ×2, égalité remboursée !</div>
+        <div class="rps-arena">
+          <div id="cf-player" class="rps-hand">❓</div>
+          <span class="vs">VS</span>
+          <div id="cf-jemo" class="rps-hand">❓</div>
+        </div>
+      </div>
+      <div class="controls" id="cf-controls">
+        <div class="bet-row">
+          <span>Mise :</span>
+          <button class="chip" data-chip="10">10</button>
+          <button class="chip" data-chip="25">25</button>
+          <button class="chip" data-chip="50">50</button>
+          <button class="chip" data-chip="100">100</button>
+          <span class="bet-amount" id="cf-bet">0</span>
+        </div>
+        <div class="bet-row">
+          <button class="btn primary rps-btn" data-move="pierre">✊ Pierre</button>
+          <button class="btn primary rps-btn" data-move="feuille">✋ Feuille</button>
+          <button class="btn primary rps-btn" data-move="ciseaux">✌️ Ciseaux</button>
+        </div>
+      </div>
+    </section>
+
+    <section id="game-memory" class="game">
+      <div class="table">
+        <div id="mm-message" class="message">Retrouve les 6 paires de cartes : ×2 si tu vas au bout !</div>
+        <div class="memory-status">Paires <b id="mm-pairs">0</b>/6 · En jeu <b id="mm-potential">0</b> 🎩</div>
+        <div id="mm-grid" class="memory-grid"></div>
+      </div>
+      <div class="controls" id="mm-controls">
+        <div class="bet-row">
+          <span>Mise :</span>
+          <button class="chip" data-chip="10">10</button>
+          <button class="chip" data-chip="25">25</button>
+          <button class="chip" data-chip="50">50</button>
+          <button class="chip" data-chip="100">100</button>
+          <span class="bet-amount" id="mm-bet">0</span>
+        </div>
+        <div class="bet-row">
+          <button id="mm-start" class="btn primary">Distribuer</button>
+          <button id="mm-cashout" class="btn hidden">💰 Encaisser</button>
+        </div>
+      </div>
+    </section>
+
+    <section id="game-chevaux" class="game">
+      <div class="table">
+        <div id="ch-message" class="message">Choisis ton cheval, mise, et que la course commence !</div>
+        <div id="ch-track" class="race-track"></div>
+      </div>
+      <div class="controls" id="ch-controls">
+        <div class="bet-row">
+          <span>Mise :</span>
+          <button class="chip" data-chip="10">10</button>
+          <button class="chip" data-chip="25">25</button>
+          <button class="chip" data-chip="50">50</button>
+          <button class="chip" data-chip="100">100</button>
+          <span class="bet-amount" id="ch-bet">0</span>
+        </div>
+        <button id="ch-race" class="btn primary" disabled>Course !</button>
+      </div>
+    </section>
   </main>
 
   <div id="jemo" class="jemo">
@@ -971,12 +2174,254 @@ body.theme-neon #topbar { box-shadow: 0 0 18px rgba(185, 103, 255, 0.6); }
       <span id="jemo-text">Bienvenue au Casino Quest Live ! Je suis Jemo, ton croupier attitré. Installe-toi, la table est à toi…</span>
     </div>
     <div class="jemo-avatar" title="Ouvrir la discussion avec Jemo">
-      <span class="jemo-face">🎩</span>
+      <span class="jemo-face">
+        <svg class="jemo-svg" viewBox="0 0 64 64" aria-hidden="true">
+          <g class="jemo-crown"><path d="M20 14 L26 20 L32 12 L38 20 L44 14 L42 22 L22 22 Z" /></g>
+          <circle class="jemo-head" cx="32" cy="36" r="22" />
+          <g class="jemo-eyes"><circle cx="24" cy="32" r="2.6" /><circle cx="40" cy="32" r="2.6" /></g>
+          <path class="jemo-mouth" d="M24 43 Q32 50 40 43" />
+          <g class="jemo-shades">
+            <rect x="18" y="28" width="12" height="7" rx="3" />
+            <rect x="34" y="28" width="12" height="7" rx="3" />
+            <line x1="30" y1="31" x2="34" y2="31" />
+          </g>
+          <path class="jemo-bowtie" d="M20 56 L29 60 L29 68 L20 64 Z M44 56 L35 60 L35 68 L44 64 Z" />
+        </svg>
+      </span>
       <span class="jemo-name">Jemo</span>
     </div>
   </div>
 
-        <script>
+            <script>
+/* Mode bilingue FR/EN — Casino Quest Live.
+   Le dictionnaire traduit les textes de l'interface ; I18n.t(text) sert
+   aussi aux messages dynamiques de app.js. La langue est mémorisée
+   dans localStorage ("cql-lang") et l'ONGLET 🌐 de la barre du haut
+   bascule instantanément. */
+const I18n = (() => {
+  const EN = {
+    /* ---------- Barre du haut & panneaux ---------- */
+    "Statistiques": "Statistics",
+    "Trophées": "Trophies",
+    "Menu des jeux": "Games menu",
+    "Plein écran": "Full screen",
+    "Bonus quotidien": "Daily bonus",
+    "🌐 EN": "🌐 FR",
+    "Coups joués :": "Rounds played:",
+    "Plus gros gain :": "Biggest win:",
+    "Série en cours :": "Current streak:",
+    "Meilleure série :": "Best streak:",
+    "🎲 Tous les jeux du casino": "🎲 All the casino games",
+    "Fermer": "Close",
+    "Action principale": "Main action",
+    "Tirer": "Hit",
+    "Rester": "Stand",
+    "Doubler": "Double",
+    "Garder une carte": "Hold a card",
+    "Nouvelle partie": "New game",
+    "Plus haute": "Higher",
+    "Plus basse": "Lower",
+    "Encaisser": "Cash out",
+
+    /* ---------- Onglets ---------- */
+    "🎲 Casino Quest Live": "🎲 Casino Quest Live",
+    "♣️ Blackjack": "♣️ Blackjack",
+    "♣️ Baccarat": "♣️ Baccarat",
+    "♠️ Poker": "♠️ Video poker",
+    "🎡 Roulette": "🎡 Roulette",
+    "⚔️ Duel": "⚔️ Duel",
+    "🎲 Machine à sous": "🎲 Slot machine",
+    "⬆️ Hi-Lo": "⬆️ Hi-Lo",
+    "🔢 Devine": "🔢 Guess",
+    "⚅ Dés": "⚅ Dice duel",
+    "⛳ Solitaire": "⛳ Solitaire",
+    "🔻 Plinko": "🔻 Plinko",
+    "🎲 Yam's": "🎲 Yam's",
+    "🎱 Loto": "🎱 Bingo",
+    "🪙 Pile ou Face": "🪙 Heads or Tails",
+    "✂️ Chifoumi": "✂️ Rock-paper",
+    "🧠 Memory": "🧠 Memory",
+    "🏇 Chevaux": "🏇 Horses",
+    "🚀 Crash": "🚀 Crash",
+    "🎟️ Grattage": "🎟️ Scratch",
+    "🎡 Roue": "🎡 Wheel",
+    "🎯 Craps": "🎯 Craps",
+    "💣 Mines": "💣 Mines",
+    "🃏 Poker flash": "🃏 Flash poker",
+    "7️⃣ Défi 7": "7️⃣ Sevens",
+    "🔢 Pair ou impair": "🔢 Odd or even",
+    "🕹️ Flipper": "🕹️ Pinball",
+    "🏦 Banque": "🏦 Bank",
+    "🛍️ Boutique": "🛍️ Shop",
+
+    /* ---------- Boutons & libellés communs ---------- */
+    "Mise :": "Bet:",
+    "Distribuer": "Deal",
+    "Échanger": "Draw",
+    "Lancer la roue": "Spin the wheel",
+    "Lancer !": "Spin!",
+    "Lancer les dés !": "Roll the dice!",
+    "Lancer les 5 dés !": "Roll all 5 dice!",
+    "Lâcher la bille !": "Drop the ball!",
+    "Talon": "Stock",
+    "Retourner !": "Flip!",
+    "Tirage !": "Draw!",
+    "Course !": "Race!",
+    "Envoyer": "Send",
+    "Commencer": "Start",
+    "Deviner": "Guess",
+    "Décoller !": "Blast off!",
+    "Acheter un ticket 🎟️": "Buy a ticket 🎟️",
+    "Tourner la roue !": "Spin the wheel!",
+    "Lancer la boule !": "Launch the ball!",
+    "Passe ✅": "Pass ✅",
+    "Ne passe pas 🚫": "Don't pass 🚫",
+    "Pair 🟢": "Even 🟢",
+    "Impair 🟣": "Odd 🟣",
+    "Pile": "Heads",
+    "Face": "Tails",
+    "✊ Pierre": "✊ Rock",
+    "✋ Feuille": "✋ Paper",
+    "✌️ Ciseaux": "✌️ Scissors",
+    "🇪🇺 Européenne": "🇪🇺 European",
+    "🇺🇸 Américaine (00)": "🇺🇸 American (00)",
+    "Rouge": "Red",
+    "Noir": "Black",
+    "Pair": "Even",
+    "Impair": "Odd",
+    "Joueur (×2)": "Player (×2)",
+    "Banque (×1,95)": "Banker (×1.95)",
+    "Égalité (×9)": "Tie (×9)",
+    "Plus de 7 ⬆️": "Over 7 ⬆️",
+    "Moins de 7 ⬇️": "Under 7 ⬇️",
+    "Exactement 7 🎯 ×5": "Exactly 7 🎯 ×5",
+    "Ressort doux": "Soft plunger",
+    "Ressort moyen": "Medium plunger",
+    "Ressort fort": "Strong plunger",
+
+    /* ---------- Labels de table ---------- */
+    "Croupier": "Dealer",
+    "Toi": "You",
+    "Jemo": "Jemo",
+    "Banque": "Banker",
+    "Joueur": "Player",
+    "Dégagées": "Cleared",
+    "En jeu": "At stake",
+    "Série :": "Streak:",
+    "Gain en jeu :": "Pot in play:",
+    "VS": "VS",
+    "Atout : rouge": "Trump: red",
+    "Atout : jaune": "Trump: yellow",
+    "Atout : vert": "Trump: green",
+    "Atout : bleu": "Trump: blue",
+    "tas": "pile",
+    "gagnées": "won",
+
+    /* ---------- Messages de bienvenue / statiques ---------- */
+    "Place ta mise pour commencer.": "Place your bet to start.",
+    "Choisis ton pari.": "Choose your bet.",
+    "Touche une carte pour la garder, puis échange.": "Tap a card to hold it, then draw.",
+    "Choisis ton pari puis lance la roue.": "Pick your bet then spin the wheel.",
+    "Nouvelle partie, puis retourne une carte !": "New game, then flip a card!",
+    "Choisis ta mise et lance les rouleaux !": "Pick your bet and spin the reels!",
+    "Place ta mise : une carte va être tirée.": "Place your bet: a card is about to be drawn.",
+    "Bienvenue à la banque : 1 🪙 = 10 🎩, 1 💎 = 100 🎩.": "Welcome to the bank: 1 🪙 = 10 🎩, 1 💎 = 100 🎩.",
+    "Des objets de prestige, payables en 🎩 🪙 💎.": "Prestige items, payable in 🎩 🪙 💎.",
+    "Jemo pense à un nombre entre 1 et 50. Trouve-le en 7 essais : plus tu vas vite, plus tu gagnes (×5 au 1er essai) !": "Jemo is thinking of a number between 1 and 50. Find it in 7 tries: the faster you get it, the more you win (×5 on the first try)!",
+    "Deux dés contre deux dés de Jemo : le total le plus fort gagne ×2 (×3 avec un double) !": "Two dice against Jemo's two dice: highest total wins ×2 (×3 with a double)!",
+    "Vide les 5 colonnes : chaque carte jouée doit être juste au-dessus ou en dessous de la carte visible !": "Clear the 5 columns: each card you play must be right above or below the visible card!",
+    "La bille rebondit dans les clous : les bords paient ×15, le centre presque rien !": "The ball bounces through the pegs: edges pay ×15, the centre almost nothing!",
+    "5 dés, un lancer : vise le Yam's (5 dés identiques, ×30) !": "5 dice, one roll: aim for the Yam's (5 of a kind, ×30)!",
+    "Coche 5 numéros, puis lance le tirage : 5 bons numéros = ×500 !": "Pick 5 numbers, then draw: 5 good numbers = ×500!",
+    "Pile ou face ? Trouve le bon côté : ×2 !": "Heads or tails? Find the right side: ×2!",
+    "Pierre, feuille ou ciseaux contre Jemo : gagné ×2, égalité remboursée !": "Rock, paper or scissors against Jemo: win ×2, tie refunded!",
+    "Retrouve les 6 paires de cartes : ×2 si tu vas au bout !": "Find the 6 pairs of cards: ×2 if you go all the way!",
+    "Choisis ton cheval, mise, et que la course commence !": "Pick your horse, bet, and let the race begin!",
+    "Choisis ton objectif de multiplicateur, lance la fusée… et prie pour qu'elle ne explose pas avant !": "Pick your multiplier goal, launch the rocket… and pray it doesn't blow up first!",
+    "Trois symboles identiques font gagner : la 💎 paie ×50 !": "Three matching symbols win: 💎 pays ×50!",
+    "16 segments, des gains jusqu'à ×8 : tourne la roue de la fortune !": "16 segments, prizes up to ×8: spin the wheel of fortune!",
+    "Les vraies règles du craps : 7 ou 11 au premier lancer = gagné en Passe !": "Real craps rules: 7 or 11 on the first roll = Pass line wins!",
+    "9 cases, 3 mines cachées : creuse une case sûre et gagne ×1,4 !": "9 cells, 3 hidden mines: dig a safe cell and win ×1.4!",
+    "Parie sur la combinaison de tes 5 cartes : la Couleur paie ×25 !": "Bet on your 5-card hand: the Flush pays ×25!",
+    "Deux dés : plus de 7, moins de 7, ou le 7 exact qui paie ×5 !": "Two dice: over 7, under 7, or the exact 7 that pays ×5!",
+    "Un nombre de 1 à 20 sera tiré : pair ou impair ? ×2 !": "A number from 1 to 20 will be drawn: odd or even? ×2!",
+    "Lance la boule avec la puissance choisie : chaque bumper touché ajoute un bonus, tout défonner = JACKPOT !": "Launch the ball with your chosen power: every bumper hit adds a bonus, smash them all = JACKPOT!",
+    "Discussion avec Jemo": "Chat with Jemo",
+    "Parle à Jemo…": "Talk to Jemo…",
+
+    /* ---------- Messages dynamiques courants (app.js) ---------- */
+    "Mise invalide ou solde insuffisant.": "Invalid bet or insufficient balance.",
+    "Erreur inattendue": "Unexpected error",
+    "Code PIN requis ou invalide.": "PIN required or invalid.",
+    "Solde insuffisant !": "Not enough chips!",
+    "Choisis d'abord un cheval !": "Pick a horse first!",
+    "Coche d'abord 5 numéros !": "First pick 5 numbers!",
+  };
+
+  let lang = "fr";
+  try { lang = localStorage.getItem("cql-lang") || "fr"; } catch (e) { /* stockage indisponible */ }
+
+  function t(text) {
+    if (lang !== "en") return text;
+    return EN[text] || text;
+  }
+
+  const SELECTOR = "#tabs .tab, .btn, .chip, .message, .label, .paytable span, .stats-panel span, #kbd-legend span, .games-menu-head span, .jemo-chat-head span, .jemo-form button, .duel-scores span, .duel-color, .hilo-status span, .memory-status, .bank-vault span, .slot-paytable span, #games-menu .games-menu-item span:last-child, .craps-point, .pf-label, .d7-total, .parimp-verdict, .fortune-result, .player-name";
+
+  function translateTextNode(node) {
+    const raw = node.nodeValue;
+    const trimmed = raw.trim();
+    if (!trimmed) return;
+    const translated = EN[trimmed];
+    if (translated && translated !== trimmed) {
+      node.nodeValue = raw.replace(trimmed, translated);
+    }
+  }
+
+  function apply() {
+    document.documentElement.lang = lang;
+    if (lang !== "en") return;
+    document.querySelectorAll(SELECTOR).forEach((el) => {
+      const walker = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
+      const nodes = [];
+      while (walker.nextNode()) nodes.push(walker.currentNode);
+      nodes.forEach(translateTextNode);
+    });
+  }
+
+  function setLang(next) {
+    lang = next === "en" ? "en" : "fr";
+    try { localStorage.setItem("cql-lang", lang); } catch (e) { /* silencieux */ }
+    if (lang === "en") apply();
+    else window.location.reload();
+    document.dispatchEvent(new CustomEvent("cql:lang", { detail: { lang } }));
+    const btn = document.getElementById("btn-lang");
+    if (btn) btn.textContent = lang === "en" ? "🌐 FR" : "🌐 EN";
+  }
+
+  function init() {
+    const btn = document.getElementById("btn-lang");
+    if (btn) {
+      btn.textContent = lang === "en" ? "🌐 FR" : "🌐 EN";
+      btn.addEventListener("click", () => setLang(lang === "en" ? "fr" : "en"));
+    }
+    if (lang === "en") apply();
+  }
+
+  init();
+
+  const api = { t, apply, setLang, get lang() { return lang; } };
+  window.I18n = api; /* exposition explicite : les const globales ne créent pas de propriété window */
+  return api;
+})();
+
+/* Raccourci global pour les messages dynamiques. */
+function T(text) {
+  return I18n.t(text);
+}
+
+</script>
+<script>
 /* Effets sonores générés par Web Audio API, sans aucun fichier audio. */
 const Sfx = (() => {
   let ctx = null;
@@ -1028,6 +2473,682 @@ const Sfx = (() => {
       for (let i = 0; i < 8; i++) tone(600 + i * 80, 0.03, "square", 0.02, i * 0.07);
     },
   };
+})();
+
+</script>
+<script>
+/* JemoBrain — le « cerveau » IA locale de Jemo.
+   100 % hors-ligne : moteur d'intentions à score de mots-clés, bilingue
+   FR/EN, mémoire de contexte (dernier sujet, prénom du joueur), petits
+   services (calcul, dé, heure). Utilisé par jemo.js pour répondre au
+   chat et pour la version anglaise des répliques d'événements. */
+const JemoBrain = (() => {
+  const norm = (text) =>
+    String(text || "")
+      .toLowerCase()
+      .normalize("NFD")
+      .replace(/[\u0300-\u036f]/g, "")
+      .replace(/[’']/g, " ")
+      .replace(/\s+/g, " ")
+      .trim();
+
+  const pickFrom = (list) => list[Math.floor(Math.random() * list.length)];
+  const L = () => (window.I18n ? I18n.lang : "fr");
+  const isEn = () => L() === "en";
+
+  /* ---------- Mémoire de conversation ---------- */
+  const memory = { lastIntent: null, name: null, asks: 0 };
+
+  /* ---------- Intentions : mots-clés FR + EN, réponses FR + EN ---------- */
+  const INTENTS = [
+    {
+      id: "greeting",
+      fr: ["bonjour", "salut", "coucou", "bonsoir", "hello", "hey", "yo"],
+      en: ["hello", "hi", "hey", "good morning", "good evening"],
+      frReplies: [
+        "Salut{name} ! Prêt à tenter la chance ? Demande-moi une règle, ton solde, un conseil… ou lance un dé !",
+        "Bonjour{name} ! La table est chaude, les jetons t'attendent. Que puis-je faire pour toi ?",
+      ],
+      enReplies: [
+        "Hi{name}! Feeling lucky? Ask me for a rule, your balance, a tip… or roll a die!",
+        "Hello{name}! The table is warm and the chips are waiting. What can I do for you?",
+      ],
+    },
+    {
+      id: "howareyou",
+      fr: ["comment va", "la forme", "ca va", "comment te sens"],
+      en: ["how are you", "how do you feel", "you ok"],
+      frReplies: [
+        "Nickel ! Cartes mélangées, roue huilée, sourire impeccable. Et toi ?",
+        "Jamais mieux : je viens de battre 6 jeux de cartes rien que pour toi.",
+      ],
+      enReplies: [
+        "Great! Cards shuffled, wheel oiled, smile polished. And you?",
+        "Never better: I just shuffled 6 decks of cards, all for you.",
+      ],
+    },
+    {
+      id: "whoareyou",
+      fr: ["qui es tu", "tu es qui", "ton nom", "ton prenom", "c est quoi jemo", "tu sais faire quoi", "que peux tu", "aide", "help"],
+      en: ["who are you", "your name", "what can you do", "help"],
+      frReplies: [
+        "Je suis Jemo, le croupier-assistant du casino. Et je ne me contente pas de distribuer : je connais les règles des 26 jeux, ton solde, la banque, la boutique, je fais les calculs, je lance les dés et je raconte des blagues. Essaie : « règles de la roulette », « combien font 12×35 » ou « mon solde » !",
+        "Jemo, de mon nom de scène. Croupier le jour, assistant de poche la nuit. Demande-moi une règle, un conseil, une anecdote… ou tape « aide ».",
+      ],
+      enReplies: [
+        "I'm Jemo, the casino's dealer-assistant. I don't just deal cards: I know the rules of all 26 games, your balance, the bank, the shop — I can do math, roll dice and tell jokes. Try: “roulette rules”, “what's 12×35” or “my balance”!",
+        "Jemo, stage name. Dealer by day, pocket assistant by night. Ask me for a rule, a tip, a fun fact… or type “help”.",
+      ],
+    },
+    {
+      id: "wallet",
+      fr: ["solde", "combien j ai", "mes jetons", "mon argent", "ma fortune", "mon coffre", "il me reste"],
+      en: ["balance", "how much do i have", "my chips", "my money", "my vault"],
+      wallet: true,
+    },
+    {
+      id: "bank",
+      fr: ["banque", "echang", "convertir", "pieces", "diamants", "coffre", "taux"],
+      en: ["bank", "exchange", "convert", "coins", "diamonds", "rate"],
+      frReplies: [
+        "À la banque 🏦 : 1 🪙 = 10 🎩 et 1 💎 = 100 🎩. Les boutons échangent dans les deux sens, et les 💎 servent aux objets de prestige en boutique.",
+        "Le taux officiel de la maison : 1 💎 = 100 🪙 = 1000 🎩. La banque est ouverte 24 h/24, elle ne dort jamais.",
+      ],
+      enReplies: [
+        "At the bank 🏦: 1 🪙 = 10 🎩 and 1 💎 = 100 🎩. The buttons exchange both ways, and 💎 buy prestige items in the shop.",
+        "The official house rate: 1 💎 = 100 🪙 = 1000 🎩. The bank never sleeps.",
+      ],
+    },
+    {
+      id: "shop",
+      fr: ["boutique", "acheter", "objet", "theme", "couronne", "badge", "vip", "lunettes"],
+      en: ["shop", "buy", "item", "theme", "crown", "badge"],
+      frReplies: [
+        "La boutique 🛍️ propose 8 objets : badge VIP (500 🎩), ma couronne 👑 (5 🪙), thèmes Or, Néon, Minuit et Aurore, mes lunettes porte-bonheur 😎 (2 💎, elles doublent tes chances de prix surprise !) et des dés dorés 🎲 (4 🪙).",
+        "Mon conseil boutique : les lunettes porte-bonheur 😎 — style ET prix surprise doublés. Le chic et la chance.",
+      ],
+      enReplies: [
+        "The shop 🛍️ has 8 items: VIP badge (500 🎩), my crown 👑 (5 🪙), Gold, Neon, Midnight and Dawn themes, my lucky shades 😎 (2 💎 — they double your surprise-prize odds!) and golden dice 🎲 (4 🪙).",
+        "My shop tip: the lucky shades 😎 — style AND doubled surprise prizes. Class and luck in one.",
+      ],
+    },
+    {
+      id: "bonus",
+      fr: ["bonus", "cadeau", "gratuit", "offre", "serie de visite"],
+      en: ["bonus", "gift", "free", "daily reward", "streak"],
+      frReplies: [
+        "Le bouton 🎁 t'offre 200 🎩 par jour. Et la fidélité paie : au 3e jour d'affilée, le bonus est DOUBLÉ (400 🎩) ! Ça monte jusqu'à 400, alors reviens chaque jour.",
+      ],
+      enReplies: [
+        "The 🎁 button gives 200 🎩 a day. Loyalty pays: on the 3rd day in a row the bonus DOUBLES (400 🎩)! Come back every day.",
+      ],
+    },
+    {
+      id: "broke",
+      fr: ["recharger", "plus de jetons", "ruine", "fauche", "plus rien", "casse de poches"],
+      en: ["reload", "out of chips", "broke", "no chips left"],
+      frReplies: [
+        "Caisse vide ? Le bouton +1000 en haut ressert des jetons fictifs à volonté. Ici, la faillite n'existe pas !",
+      ],
+      enReplies: [
+        "Empty pockets? The +1000 button refills your fictional chips. Bankruptcy doesn't exist here!",
+      ],
+    },
+    {
+      id: "tip",
+      fr: ["conseil", "astuce", "strategie", "comment gagner", "bien jouer", "anecdote", "le saviez"],
+      en: ["tip", "advice", "strategy", "how to win", "fun fact", "did you know"],
+      tip: true,
+    },
+    {
+      id: "joke",
+      fr: ["blague", "drole", "fais moi rire", "marrant", "humour"],
+      en: ["joke", "funny", "make me laugh"],
+      frReplies: [
+        "Pourquoi les fantômes ne jouent pas au casino ? Parce qu'ils ont peur des détecteurs de billets ! 👻",
+        "Un joueur demande : « Vous êtes sûr que cette roue est équilibrée ? » — « Mais oui, elle penche pareil pour tout le monde ! »",
+        "C'est quoi le comble pour un croupier ? Avoir un as dans la manche… et ne pas pouvoir le jouer !",
+      ],
+      enReplies: [
+        "Why don't ghosts gamble? They're afraid of the money detectors! 👻",
+        "A player asks: “Are you sure this wheel is balanced?” — “Of course, it leans the same way for everyone!”",
+        "What's a dealer's dream? An ace up the sleeve… he's not allowed to play!",
+      ],
+    },
+    {
+      id: "thanks",
+      fr: ["merci"],
+      en: ["thank", "thanks", "thx"],
+      frReplies: ["Avec plaisir ! C'est mon métier de veiller sur toi… et sur les jetons.", "De rien ! La table ne ferme jamais."],
+      enReplies: ["My pleasure! Watching over you — and the chips — is my job.", "Anytime! The table never closes."],
+    },
+    {
+      id: "bye",
+      fr: ["au revoir", "bye", "bonne nuit", "a demain", "adieu"],
+      en: ["bye", "good night", "see you", "goodbye"],
+      frReplies: ["À bientôt{name} ! La table restera chaude et les jetons t'attendront.", "Bonne route ! Et n'oublie pas ton bonus 🎁 demain."],
+      enReplies: ["See you soon{name}! The table stays warm and the chips will wait for you.", "Take care! Don't forget tomorrow's 🎁 bonus."],
+    },
+    {
+      id: "love",
+      fr: ["je taime", "tu es le meilleur", "tu es genial", "trop fort"],
+      en: ["i love you", "you are the best", "you re amazing"],
+      frReplies: ["Oh… moi aussi je t'apprécie beaucoup. Mais chut, ne le dis pas à la banque ! 💛", "Merci ! Entre nous, tu es mon joueur préféré."],
+      enReplies: ["Oh… I like you a lot too. But hush, don't tell the bank! 💛", "Thanks! Between us, you're my favourite player."],
+    },
+    {
+      id: "cheat",
+      fr: ["triche", "arnaque", "nul", "stupide", "injuste", "bete"],
+      en: ["cheat", "scam", "rigged", "stupid", "unfair"],
+      frReplies: ["Moi, tricher ?! Un croupier ne triche jamais… il emballe juste la chance avec style !", "Je jure sur ma couronne (fictive) : tout est aléatoire ici. La chance fait un peu ce qu'elle veut…"],
+      enReplies: ["Me, cheat?! A dealer never cheats… I just wrap luck up with style!", "I swear on my (fictional) crown: everything here is random. Luck, though, does as it pleases…"],
+    },
+    {
+      id: "trophy",
+      fr: ["trophee", "recompense", "medaille", "vitrine"],
+      en: ["trophy", "award", "medal"],
+      frReplies: ["Les trophées 🏆 : première partie, série de 5 victoires, jackpot, Memory parfait, cheval gagnant, joueur riche… Le bouton 🏆 en haut ouvre ta vitrine. Collectionne-les tous !"],
+      enReplies: ["Trophies 🏆: first game, 5-win streak, jackpot, perfect Memory, winning horse, rich player… The 🏆 button up top opens your cabinet. Collect them all!"],
+    },
+    {
+      id: "fullscreen",
+      fr: ["plein ecran", "agrandi", "fullscreen"],
+      en: ["full screen", "fullscreen", "bigger"],
+      frReplies: ["Le bouton ⛶ en haut passe le casino en PLEIN ÉCRAN. Encore plus grand, encore plus beau !"],
+      enReplies: ["The ⛶ button up top switches the casino to FULL SCREEN. Bigger and prettier!"],
+    },
+    {
+      id: "profile",
+      fr: ["profil", "pseudo", "prenom", "avatar", "mon nom"],
+      en: ["profile", "nickname", "avatar", "my name"],
+      frReplies: ["Ton pseudo s'affiche en haut, à côté du coffre. Touche-le pour changer d'avatar emoji ! C'est aussi là que je note ton prénom… pour te servir ton bonus avec le sourire."],
+      enReplies: ["Your nickname shows up top, next to the vault. Tap it to change your emoji avatar! That's also where I keep your name… to serve your bonus with a smile."],
+    },
+    {
+      id: "menu",
+      fr: ["menu", "liste des jeux", "tous les jeux", "combien de jeux"],
+      en: ["menu", "game list", "all games", "how many games"],
+      frReplies: ["Le bouton 🎲 en haut ouvre le grand menu : 26 jeux ! Blackjack, roulette, poker, Plinko, Yam's, Memory, courses de chevaux, Crash, flipper… De quoi ne jamais s'ennuyer !"],
+      enReplies: ["The 🎲 button up top opens the big menu: 26 games! Blackjack, roulette, poker, Plinko, Yam's, Memory, horse racing, Crash, pinball… You'll never get bored!"],
+    },
+    {
+      id: "language",
+      fr: ["anglais", "english", "traduire", "langue", "francais"],
+      en: ["french", "francais", "language", "translate"],
+      frReplies: ["Le bouton 🌐 dans la barre du haut bascule tout le casino en anglais (et me fait parler anglais !). Reclique dessus pour revenir au français."],
+      enReplies: ["The 🌐 button in the top bar switches the whole casino back to French (and I switch too!). Tap it again for English."],
+    },
+    /* ---------- Règles des jeux ---------- */
+    {
+      id: "blackjack",
+      fr: ["blackjack", "vingt et un", "21"],
+      en: ["blackjack", "twenty one", "21"],
+      frReplies: [
+        "Au blackjack 🂡 : rapproche-toi de 21 sans dépasser. L'as vaut 1 ou 11, les figures 10. Tirer (T), rester (R), doubler (D). Naturel payé 3:2, le croupier s'arrête à 17.",
+        "Astuce blackjack : si le croupier montre un 6, reste sur ta carte en dessous de 17 — il a de grandes chances de dépasser tout seul.",
+      ],
+      enReplies: [
+        "Blackjack 🂡: get close to 21 without going over. Ace is 1 or 11, faces are 10. Hit (T), stand (R), double (D). Natural pays 3:2, dealer stands on 17.",
+        "Blackjack tip: if the dealer shows a 6, stand on anything under 17 — odds are they'll bust on their own.",
+      ],
+    },
+    {
+      id: "baccarat",
+      fr: ["baccarat", "punto", "banco"],
+      en: ["baccarat", "punto", "banco"],
+      frReplies: ["Au baccarat 💠 : parie Joueur (×2), Banque (×1,95) ou Égalité (×9). Les mains se comptent modulo 10 et les tirages suivent des règles fixes — ta seule décision, c'est la mise !"],
+      enReplies: ["Baccarat 💠: bet Player (×2), Banker (×1.95) or Tie (×9). Hands count modulo 10 and draws follow fixed rules — your only decision is the bet!"],
+    },
+    {
+      id: "poker",
+      fr: ["poker", "jacks or better", "quinte flush"],
+      en: ["poker", "jacks or better", "royal flush"],
+      frReplies: ["Poker vidéo « Jacks or Better » ♠️ : garde tes cartes (touches 1-5), puis échange. Paire de valets ou mieux payée, jusqu'à ×250 pour la quinte flush royale !"],
+      enReplies: ["Video poker “Jacks or Better” ♠️: hold your cards (keys 1-5), then draw. Jacks or better pays, up to ×250 for the royal flush!"],
+    },
+    {
+      id: "roulette",
+      fr: ["roulette"],
+      en: ["roulette", "wheel"],
+      frReplies: [
+        "À la roulette 🎡 : numéro exact ×35, rouge/noir, pair/impair, 1-18/19-36 ×2, douzaine/colonne ×3. Le 0 (et le 00 en version 🇺🇸) fait perdre les paris extérieurs. La roue tourne en temps réel, regarde-la !",
+      ],
+      enReplies: [
+        "Roulette 🎡: straight number ×35, red/black, even/odd, 1-18/19-36 ×2, dozen/column ×3. The 0 (and 00 in 🇺🇸 mode) kills outside bets. The wheel spins in real time — watch it!",
+      ],
+    },
+    {
+      id: "duel",
+      fr: ["duel", "bataille", "uno"],
+      en: ["duel", "war card", "uno"],
+      frReplies: ["Le Duel ⚔️ : 22 cartes chacun, la plus forte remporte le pli, égalité = BATAILLE ! Gagne avec la couleur atout et tu me voles une carte. Prends ça !"],
+      enReplies: ["The Duel ⚔️: 22 cards each, higher card wins the trick, tie = WAR! Win on the trump colour and you steal a card from me. Take that!"],
+    },
+    {
+      id: "slots",
+      fr: ["machine a sous", "slot", "rouleau"],
+      en: ["slot machine", "slots", "reel"],
+      frReplies: ["Machine à sous 🎰 : 3 rouleaux. Deux 🍒 = ×2, trois symboles de ×6 (cerises) à ×100 (trois 💎) ! Le jackpot fait trembler tout le casino."],
+      enReplies: ["Slot machine 🎰: 3 reels. Two 🍒 = ×2, three of a kind from ×6 (cherries) to ×100 (three 💎)! The jackpot shakes the whole casino."],
+    },
+    {
+      id: "hilo",
+      fr: ["hi lo", "hilo", "plus ou moins", "plus haute", "plus basse"],
+      en: ["hi lo", "hilo", "higher or lower"],
+      frReplies: ["Hi-Lo ⬆️⬇️ : la prochaine carte sera-t-elle plus haute ou plus basse ? Égalité POUR toi, chaque bonne réponse ×1,85. Encaisse (E) avant que la chance ne tourne !"],
+      enReplies: ["Hi-Lo ⬆️⬇️: will the next card be higher or lower? Ties go TO you, each win ×1.85. Cash out (E) before luck turns!"],
+    },
+    {
+      id: "devine",
+      fr: ["devine", "nombre secret", "devinette", "chiffre secret"],
+      en: ["guess", "secret number", "riddle"],
+      frReplies: ["« Devine le chiffre » 🔢 : je pense à un nombre entre 1 et 50, tu as 7 essais et je te dis « plus haut » ou « plus bas ». Trouvé au 1er essai : ×5 ! Au dernier : ×2."],
+      enReplies: ["“Guess the number” 🔢: I'm thinking of a number between 1 and 50, you get 7 tries and I say “higher” or “lower”. First try: ×5! Last try: ×2."],
+    },
+    {
+      id: "des",
+      fr: ["duel de des", "des ", " dez", "dice", "des dor"],
+      en: ["dice"],
+      frReplies: [
+        "Duel de dés ⚅ : 2 dés contre mes 2 dés, le total le plus fort gagne ×2 — un DOUBLE chez toi paie ×3 ! Égalité : remboursé.",
+        "Yam's Express 🎲 : 5 dés, un lancer. Double paire ×1, brelan ×2, suite ×4, full ×5, carré ×10… et le fameux YAMS ×30 !",
+      ],
+      enReplies: [
+        "Dice duel ⚅: your 2 dice against my 2, highest total wins ×2 — a DOUBLE pays ×3! Tie: refunded.",
+        "Yam's Express 🎲: 5 dice, one roll. Two pairs ×1, trips ×2, straight ×4, full house ×5, four of a kind ×10… and the famous YAM'S ×30!",
+      ],
+    },
+    {
+      id: "golf",
+      fr: ["solitaire", "golf"],
+      en: ["solitaire", "golf"],
+      frReplies: ["Solitaire Golf ⛳ : enchaîne les cartes du haut des colonnes juste au-dessus ou en dessous de la carte visible (l'As suit le Roi !). Bloqué ? Le talon change la carte. Table vidée : ×5 !"],
+      enReplies: ["Golf Solitaire ⛳: chain cards from the column tops just above or below the visible card (Ace follows King!). Stuck? The stock flips a new one. Empty the table: ×5!"],
+    },
+    {
+      id: "plinko",
+      fr: ["plinko"],
+      en: ["plinko"],
+      frReplies: ["Plinko 🔻 : la bille rebondit dans 8 rangées de clous. Le centre paie ×0,2 (radin, je sais), les bords ×15 ! Les clous décident, moi je regarde."],
+      enReplies: ["Plinko 🔻: the ball bounces through 8 rows of pegs. The centre pays ×0.2 (stingy, I know), the edges ×15! The pegs decide, I just watch."],
+    },
+    {
+      id: "loto",
+      fr: ["loto", "loterie", "tirage", "bingo"],
+      en: ["bingo", "lottery", "loto"],
+      frReplies: ["Loto 🎱 : coche 5 numéros parmi 30, je tire 5 numéros. 2 bons = ×3, 3 = ×12, 4 = ×100, carton plein = ×500 !"],
+      enReplies: ["Bingo 🎱: pick 5 numbers out of 30, I draw 5. 2 hits = ×3, 3 = ×12, 4 = ×100, full house = ×500!"],
+    },
+    {
+      id: "flip",
+      fr: ["pile ou face", "piece qui tourne", "lancer une piece"],
+      en: ["heads or tails", "coin flip", "flip a coin"],
+      frReplies: ["Pile ou Face 🪙 : choisis ton côté, je lance la pièce. Bon côté = ×2. Simple, classique, efficace."],
+      enReplies: ["Heads or Tails 🪙: pick a side, I flip the coin. Right side = ×2. Simple, classic, effective."],
+    },
+    {
+      id: "chifoumi",
+      fr: ["chifoumi", "pierre feuille", "pierre", "feuille", "ciseaux"],
+      en: ["rock paper", "rock", "paper", "scissors"],
+      frReplies: ["Chifoumi ✂️ : pierre-feuille-ciseaux contre moi. Gagné ×2, égalité remboursée. Et non, je ne regarde pas ta main !"],
+      enReplies: ["Rock-paper-scissors ✂️ against me. Win ×2, tie refunded. And no, I'm not peeking at your hand!"],
+    },
+    {
+      id: "memory",
+      fr: ["memory", "paires"],
+      en: ["memory", "pairs"],
+      frReplies: ["Memory 🧠 : 12 cartes cachées, 6 paires à retrouver. Chaque paire encaissée = 1/3 de la mise, Memory complet = DOUBLE ! Tu peux encaisser quand tu veux."],
+      enReplies: ["Memory 🧠: 12 hidden cards, 6 pairs to find. Each cashed pair = 1/3 of your bet, full board = DOUBLE! Cash out anytime."],
+    },
+    {
+      id: "horses",
+      fr: ["cheval", "chevaux", "course", "hippiq", "jockey"],
+      en: ["horse", "horses", "race", "jockey"],
+      frReplies: ["Course de chevaux 🏇 : 6 partants, touche la ligne de ton favori, mise… et que le meilleur gagne ! Vainqueur : ×5,5."],
+      enReplies: ["Horse racing 🏇: 6 runners, tap your favourite's lane, bet… and may the best horse win! Winner: ×5.5."],
+    },
+    {
+      id: "crash",
+      fr: ["crash", "fusee", "fusée", "fuse"],
+      en: ["crash", "rocket"],
+      frReplies: ["Crash 🚀 : la fusée monte, le multiplicateur grimpe ×1,01, ×1,02… Choisis ton objectif (×1,5 à ×5) : si elle explose AVANT, tout est perdu ; si elle tient, gain = mise × objectif !"],
+      enReplies: ["Crash 🚀: the rocket climbs, the multiplier ticks up ×1.01, ×1.02… Pick your goal (×1.5 to ×5): blow up before it and you lose everything; hold on and you win bet × goal!"],
+    },
+    {
+      id: "scratch",
+      fr: ["grattage", "gratter", "ticket"],
+      en: ["scratch", "scratch card", "ticket"],
+      frReplies: ["Grattage 🎟️ : achète un ticket, griffe les 3 cases (touche-les) et trouve 3 symboles identiques : 🍒 ×3, 🍋 ×5, 🔔 ×12… 💎 ×50 !"],
+      enReplies: ["Scratch card 🎟️: buy a ticket, scratch the 3 panels (tap them) and match 3 symbols: 🍒 ×3, 🍋 ×5, 🔔 ×12… 💎 ×50!"],
+    },
+    {
+      id: "fortune",
+      fr: ["roue de la fortune", "fortune", "segments"],
+      en: ["wheel of fortune", "fortune"],
+      frReplies: ["Roue de la fortune 🎡 : 16 segments. Douze ne paient rien (le rouge du suspense !), deux ×0,5, un ×1, un ×2, un ×3… et un ×8 tout au bout !"],
+      enReplies: ["Wheel of fortune 🎡: 16 segments. Twelve pay nothing (that red suspense!), two ×0.5, one ×1, one ×2, one ×3… and one ×8 right at the edge!"],
+    },
+    {
+      id: "craps",
+      fr: ["craps", "passe", "ne passe pas"],
+      en: ["craps", "pass line", "don t pass"],
+      frReplies: ["Craps 🎯 : au premier lancer, 7 ou 11 fait gagner la ligne Passe (×2), 2, 3, 12 perdent. Sinon on établit un « point » : relance le point avant le 7 ! En « Ne passe pas », c'est l'inverse (12 = remboursé)."],
+      enReplies: ["Craps 🎯: first roll, 7 or 11 wins the Pass line (×2), 2, 3, 12 lose. Otherwise a “point” is set: roll the point again before a 7! On “Don't pass”, it's reversed (12 = push)."],
+    },
+    {
+      id: "mines",
+      fr: ["mines", "bombe", "creuser"],
+      en: ["mines", "mine", "bomb", "dig"],
+      frReplies: ["Mines 💣 : 9 cases, 3 mines cachées. Creuse (touche) une case : 2 chances sur 3 qu'elle soit sûre → ×1,4. Une mine ? Boum, tout est perdu !"],
+      enReplies: ["Mines 💣: 9 cells, 3 hidden mines. Dig (tap) a cell: 2 out of 3 chances it's safe → ×1.4. Hit a mine? Boom, it's all gone!"],
+    },
+    {
+      id: "pflash",
+      fr: ["poker flash", "flash"],
+      en: ["flash poker", "pflash"],
+      frReplies: ["Poker flash 🃏 : je distribue 5 cartes, tu as parié sur la combinaison qui va sortir. Paire ×2, double paire ×3, brelan ×5, quinte ×20, couleur ×25 !"],
+      enReplies: ["Flash poker 🃏: I deal 5 cards and you bet on which hand shows up. Pair ×2, two pairs ×3, trips ×5, straight ×20, flush ×25!"],
+    },
+    {
+      id: "defi7",
+      fr: ["defi 7", "defi7", "sept", "seven"],
+      en: ["sevens", "seven out", "defi7"],
+      frReplies: ["Défi 7 7️⃣ : deux dés. Plus de 7 (8-12) ×2, moins de 7 (2-6) ×2… et le 7 EXACT paie ×5, le pari des courageux !"],
+      enReplies: ["Sevens 7️⃣: two dice. Over 7 (8-12) ×2, under 7 (2-6) ×2… and the EXACT 7 pays ×5, the brave bet!"],
+    },
+    {
+      id: "parimp",
+      fr: ["pair ou impair", "parimp", "impair"],
+      en: ["odd or even", "parimp", "even or odd"],
+      frReplies: ["Pair ou impair 🔢 : un nombre de 1 à 20 est tiré, tu paries pair ou impair, ×2 à chaque bonne réponse. La moitié du temps, c'est gagné — le reste, c'est du suspense !"],
+      enReplies: ["Odd or even 🔢: a number from 1 to 20 is drawn, bet odd or even, ×2 each win. Half the time you win — the other half is suspense!"],
+    },
+    {
+      id: "flipper",
+      fr: ["flipper", "pinball", "boule", "bumper"],
+      en: ["pinball", "flipper", "bumper"],
+      frReplies: ["Le flipper 🕹️ : choisis la puissance du ressort (douce, moyenne, forte) et lance la boule. Chaque bumper touché = +3 % de bonus. Les couloirs du centre paient ×2 et ×1, les bords rien… et 9 bumpers défonnés = JACKPOT ×5 !"],
+      enReplies: ["Pinball 🕹️: pick the plunger power (soft, medium, strong) and launch the ball. Every bumper hit = +3% bonus. Centre lanes pay ×2 and ×1, edges nothing… and 9+ bumpers smashed = JACKPOT ×5!"],
+    },
+  ];
+
+  const FALLBACKS = {
+    fr: [
+      "Hmm, là tu me dépasses ! Demande-moi plutôt les règles d'un jeu, ton solde, un calcul, un conseil ou une blague.",
+      "Je ne suis qu'un croupier-IA, pas ChatGPT ! Essaie : « comment jouer au poker », « mon solde » ou « lance un dé ».",
+      "Intéressant… mais parlons casino ! Je connais les 26 jeux, la banque, la boutique, le bonus 🎁 et quelques blagues.",
+    ],
+    en: [
+      "Hmm, you lost me there! Ask me instead for a game's rules, your balance, some math, a tip or a joke.",
+      "I'm just a dealer-AI, not ChatGPT! Try: “how to play poker”, “my balance” or “roll a die”.",
+      "Interesting… but let's talk casino! I know all 26 games, the bank, the shop, the 🎁 bonus and a few jokes.",
+    ],
+  };
+
+  /* ---------- Petits services « IA » ---------- */
+
+  function walletLine() {
+    const bal = document.getElementById("balance");
+    const coffre = document.getElementById("coffre");
+    if (isEn()) {
+      return `You currently have ${bal ? bal.textContent : "?"} 🎩 chips, and your vault holds ${coffre ? coffre.textContent : "?"}. Looking wealthy!`;
+    }
+    return `Tu as actuellement ${bal ? bal.textContent : "?"} jetons 🎩, et ton coffre contient ${coffre ? coffre.textContent : "?"}. La fortune te va bien !`;
+  }
+
+  function tryMath(t) {
+    const m = t.match(/(-?\d+(?:[.,]\d+)?)\s*([+\-x×*/:])\s*(-?\d+(?:[.,]\d+)?)/);
+    if (!m) return null;
+    const a = parseFloat(m[1].replace(",", "."));
+    const b = parseFloat(m[3].replace(",", "."));
+    const op = m[2];
+    let res;
+    if (op === "+") res = a + b;
+    else if (op === "-") res = a - b;
+    else if (op === "x" || op === "×" || op === "*") res = a * b;
+    else res = b === 0 ? null : a / b;
+    if (res === null || !isFinite(res)) return null;
+    res = Math.round(res * 100) / 100;
+    if (isEn()) return `Easy math: ${a} ${op === "x" || op === "×" ? "×" : op} ${b} = ${res}. Want me to bet on it? 😏`;
+    return `Calcul express : ${a} ${op === "x" || op === "×" ? "×" : op} ${b} = ${res}. On parie là-dessus ? 😏`;
+  }
+
+  function tryName(t, raw) {
+    const mfr = raw.match(/je m'?appelle\s+([\p{L}\- ]{2,20})/iu);
+    const men = raw.match(/my name is\s+([\p{L}\- ]{2,20})/iu) || raw.match(/call me\s+([\p{L}\- ]{2,20})/iu);
+    const m = mfr || men;
+    if (!m) return null;
+    const name = m[1].trim().split(" ")[0];
+    memory.name = name.charAt(0).toUpperCase() + name.slice(1);
+    if (isEn()) return `Pleasure to meet you, ${memory.name}! Noted in the big players' register. Now let's win some chips!`;
+    return `Enchanté, ${memory.name} ! C'est noté au registre des grands joueurs. Maintenant, allons gagner des jetons !`;
+  }
+
+  function tryDie(t) {
+    if (!/(lance|jette|tire).*(de\b|des\b|de\b)|roll.*(die|dice)|un de\b/.test(t)) return null;
+    const n = 1 + Math.floor(Math.random() * 6);
+    return isEn()
+      ? `The die rolls across the table… it's a ${n} 🎲! That's my official answer.`
+      : `Le dé roule sur la table… et c'est un ${n} 🎲 ! Voilà ma réponse officielle.`;
+  }
+
+  function tryTime(t) {
+    if (!/(quelle heure|il est quelle heure|what time)/.test(t)) return null;
+    const h = new Date().getHours(), mnt = new Date().getMinutes();
+    return isEn()
+      ? `It's ${h}:${String(mnt).padStart(2, "0")} — and here, it's always casino time!`
+      : `Il est ${h} h ${String(mnt).padStart(2, "0")} — et ici, c'est toujours l'heure du casino !`;
+  }
+
+  /* ---------- Moteur d'intentions ---------- */
+
+  function scoreIntent(intent, t) {
+    let score = 0;
+    const frKeys = isEn() ? intent.en : intent.fr;
+    const otherKeys = isEn() ? intent.fr : intent.en;
+    for (const k of frKeys) if (t.includes(k)) score += 2;
+    for (const k of otherKeys) if (t.includes(k)) score += 1;
+    return score;
+  }
+
+  function rulesOf(intent) {
+    if (!intent) return null;
+    const replies = isEn() ? intent.enReplies : intent.frReplies;
+    if (!replies || !replies.length) return null;
+    return pickFrom(replies);
+  }
+
+  function respond(text) {
+    const raw = String(text || "").trim();
+    if (!raw) return null;
+    const t = norm(raw);
+    memory.asks += 1;
+
+    const nameLine = tryName(t, raw);
+    if (nameLine) return nameLine;
+
+    /* Question de suivi courte : « et au poker ? », « lui », « ça » */
+    if (t.split(" ").length <= 3 && /^(et |and |lui |ça |ca |le |la |the )/.test(t + " ") && memory.lastIntent) {
+      const again = rulesOf(memory.lastIntent);
+      if (again) return again;
+    }
+
+    const math = tryMath(t);
+    if (math) return math;
+    const die = tryDie(t);
+    if (die) return die;
+    const time = tryTime(t);
+    if (time) return time;
+
+    let best = null, bestScore = 0;
+    for (const intent of INTENTS) {
+      const s = scoreIntent(intent, t);
+      if (s > bestScore) {
+        best = intent;
+        bestScore = s;
+      }
+    }
+    if (best && bestScore > 0) {
+      memory.lastIntent = best;
+      if (best.wallet) return walletLine();
+      if (best.tip) return tip();
+      return rulesOf(best);
+    }
+
+    /* Reprise de contexte : rien trouvé mais on avait déjà un sujet */
+    if (memory.lastIntent && t.split(" ").length <= 2 && /^(oui|yes|ok|d accord|daccord|encore|again|more)\b/.test(t)) {
+      return rulesOf(memory.lastIntent);
+    }
+
+    return pickFrom(FALLBACKS[L()]);
+  }
+
+  /* ---------- Anecdotes bilingues (rotation du haut-parleur) ---------- */
+  const TIPS = {
+    fr: [
+      "LE SAVIEZ-TU ? Le 0 de la roulette n'est ni rouge ni noir : c'est lui qui fait vivre la maison !",
+      "CONSEIL DE CROUPIER : au blackjack, le croupier s'arrête à 17 — reste sous 17 quand il montre un 6.",
+      "ANECDOTE : le plus gros jackpot de l'histoire a été payé en 35 annuités. Ici, c'est immédiat… mais en jetons fictifs !",
+      "CONSEIL : réclame ton bonus 🎁 chaque jour — au 3e jour d'affilée, il est DOUBLÉ !",
+      "LE SAVIEZ-TU ? Au Plinko, la bille tombe le plus souvent au centre : les bords paient ×15 !",
+      "ANECDOTE : le Yam's s'appelle ainsi depuis 1954, du cri de victoire « Yahtzee ! ».",
+      "CONSEIL : au Hi-Lo, l'égalité est POUR toi. Encaisse (E) après deux bonnes réponses !",
+      "ANECDOTE : les cartes à jouer viennent du tarot français du XVe siècle.",
+      "CONSEIL : essaie un nouveau jeu chaque jour — les trophées 🏆 adorent les curieux !",
+      "LE SAVIEZ-TU ? Au Crash, la fusée explose avant ×1,3 dans 40 % des lancers : ×1,5 est déjà un pari !",
+      "ANECDOTE : au craps, le 7 est le chiffre le plus fréquent avec deux dés : 6 façons de le faire !",
+      "CONSEIL : au flipper, le ressort moyen laisse la boule choisir… mais le ressort fort vise le centre ×2 !",
+    ],
+    en: [
+      "DID YOU KNOW? The roulette 0 is neither red nor black: it's what keeps the house alive!",
+      "DEALER'S TIP: in blackjack the dealer stands on 17 — stand under 17 when they show a 6.",
+      "FUN FACT: the biggest jackpot in history was paid over 35 years. Here it's instant… but in fake chips!",
+      "TIP: claim your 🎁 bonus every day — on the 3rd day in a row it DOUBLES!",
+      "DID YOU KNOW? In Plinko the ball lands centre most often: the edges pay ×15!",
+      "FUN FACT: Yam's is named after the 1954 victory cry “Yahtzee!”.",
+      "TIP: in Hi-Lo ties go TO you. Cash out (E) after two good calls!",
+      "FUN FACT: playing cards come from 15th-century French tarot.",
+      "TIP: try a new game every day — trophies 🏆 love the curious!",
+      "DID YOU KNOW? In Crash the rocket busts before ×1.3 in 40% of runs: even ×1.5 is a bet!",
+      "FUN FACT: in craps, 7 is the most common two-dice total: 6 ways to make it!",
+      "TIP: at pinball, the medium plunger lets the ball choose… but the strong plunger aims for the ×2 centre!",
+    ],
+  };
+  let tipIndex = Math.floor(Math.random() * TIPS.fr.length);
+
+  function tip() {
+    if (!isEn()) return null; /* la version FR reste gérée par jemo.js */
+    tipIndex = (tipIndex + 1) % TIPS.en.length;
+    return TIPS.en[tipIndex];
+  }
+
+  /* ---------- Répliques d'événements en anglais (say) ---------- */
+  const EVENTS_EN = {
+    welcome: ["Welcome to Casino Quest Live! I'm Jemo, your personal dealer."],
+    broke: ["Not a single chip left! Hit +1000 — the house hands out magic powder for free."],
+    recharge: ["Here are 1000 fresh chips! Spend them wisely… or don't."],
+    bonus: ["And here's {amount} chips of daily bonus! On the house, obviously."],
+    bonus_already: ["The bonus was already claimed today! Come back tomorrow, I'll be here."],
+    bonus_streak: ["{streak}-day visiting streak! The bonus keeps growing… it DOUBLES at 3 days!"],
+    big_win: ["HUGE! {amount} chips in one go! I'm calling security… to escort you to the VIP exit!"],
+    prize: ["SURPRISE PRIZE! {amount} chips just fell from the ceiling! Enjoy!"],
+    trophy: ["Trophy unlocked: {name}! It will shine in your cabinet."],
+    profile_saved: ["Welcome officially, {name}! That nickname suits you."],
+    bank_exchange: ["Transaction recorded! The bank thanks you."],
+    shop_buy: ["Excellent choice! You're going to make people jealous."],
+    blackjack_win: ["BLACKJACK! Paid 3:2, as tradition demands. Bravo!"],
+    blackjack_bust: ["Oh, over 21… the deck was against you, trust me."],
+    blackjack_win_simple: ["And that's a win! The dealer bows."],
+    blackjack_lose: ["Lost… the dealer had a hot hand."],
+    blackjack_push: ["Tie! Nobody cries, your bet is back."],
+    baccarat_player: ["Player wins! Good instinct."],
+    baccarat_banker: ["The bank wins… as it often does, apparently."],
+    baccarat_tie: ["Perfect tie! The rarest bet, paid 9 times!"],
+    poker_royal: ["THE ROYAL FLUSH! ×250! I'm staying calm… barely!"],
+    poker_big: ["Straight flush or quads, what a hand! The table can't believe it."],
+    poker_good: ["Full house, flush… solid play! Well done."],
+    poker_small: ["Paid pair! Small win, but a win all the same."],
+    poker_none: ["Nothing at all… the next hand will be the good one, I'm sure!"],
+    roulette_zero: ["Zero! Nobody wins… except the house. My apologies."],
+    roulette_win: ["And the number is in! Well played!"],
+    roulette_lose: ["Lost… the ball didn't listen to you."],
+    slots_win: ["The reels like you! Cash it in, cash it in!"],
+    slots_jackpot: ["JACKPOT!!! The whole casino hears your coins! Splendid!"],
+    slots_lose: ["Missed! The reels are moody today."],
+    hilo_win: ["Well guessed! Keep going or cash out, you're the boss."],
+    hilo_lose: ["Ah, one card too far… that's the game!"],
+    hilo_cashout: ["Cashed out like a pro! Caution pays."],
+    duel_win: ["The trick is yours! Keep it up."],
+    duel_lose: ["This round is mine! Don't worry, it turns fast."],
+    duel_war: ["WAR! We flip again, may the best one win!"],
+    duel_bonus: ["With the trump colour on top! What a card steal!"],
+    duel_final_win: ["You win the duel! Hats off… I mean, crowns off!"],
+    duel_final_lose: ["The duel is mine this time! Rematch anytime."],
+    devine_win: ["Found it! My number held no secrets for you."],
+    devine_lose: ["Missed! My number was well hidden. Another go?"],
+    des_win: ["Your dice are hot! Well played."],
+    des_lose: ["My dice are loyal to the dealer! Sorry… sort of."],
+    des_push: ["Perfect tie! Everyone takes their dice back."],
+    plinko_win: ["The ball loves you! Beautiful trajectory."],
+    plinko_edge: ["THE EDGE! ×15! I didn't believe it anymore!"],
+    plinko_lose: ["The centre… the centre is stingy. Try again!"],
+    yams_win: ["Nice combination! Lady Luck smiles on you."],
+    yams_big: ["INCREDIBLE! Even the dealers stand up to watch!"],
+    yams_lose: ["No combination… the dice are shy today."],
+    loto_win: ["Good numbers! Bingo smiles on you!"],
+    loto_lose: ["Not your draw… the numbers are pranksters."],
+    flip_win: ["The coin answers you! Well seen."],
+    flip_lose: ["The other side! The coin is 50-50, I promise."],
+    chifoumi_win: ["You read my game! Hats off."],
+    chifoumi_lose: ["Point for Jemo! No cheating at rock-paper-scissors."],
+    chifoumi_push: ["Same idea, both of us! Great minds."],
+    memory_win: ["All the pairs! What a memory! Hats off."],
+    memory_cashout: ["Cashed out! Knowing when to stop with your pairs, that's smart."],
+    horses_win: ["Your horse wins! The jockey winks at you."],
+    horses_lose: ["It wasn't the right horse… the next race is close!"],
+    /* Nouveaux jeux */
+    crash_win: ["The rocket held on! Bet × {target} collected, magnificent nerves of steel!"],
+    crash_boom: ["BOOM! The rocket exploded before your goal… the sky keeps the chips."],
+    scratch_win: ["Three matching symbols! Scratch is generous tonight."],
+    scratch_jackpot: ["THREE DIAMONDS! ×50! The whole casino heard the scratching!"],
+    scratch_lose: ["No match… the ink was stubborn. Another ticket?"],
+    roue_win: ["The wheel stops on a winning segment! Well played!"],
+    roue_big: ["×8!! The wheel of fortune bows to you!"],
+    roue_lose: ["Nothing, nada, zero… that's roulette's little sister for you. Try again!"],
+    craps_win: ["Winner on the line! The dice roll in your favour."],
+    craps_lose: ["Seven out! The table sighs… come back to the line!"],
+    craps_push: ["Twelve on Don't Pass: bar the dice, bet refunded!"],
+    mines_safe: ["Safe cell! You've got a prospector's touch."],
+    mines_boom: ["BOOOOM! A mine… the field keeps your chips."],
+    pflash_win: ["The right combination! Your bet paid off handsomely."],
+    pflash_lose: ["Not the combination you bet on… the cards are jokers."],
+    defi7_win: ["Seven, done right! The dice obey you."],
+    defi7_lose: ["Not the right zone… the dice have no memory, nor mercy."],
+    parimp_win: ["Right parity! Half the time it works, every time."],
+    parimp_lose: ["Wrong parity! The other half of the time, that's the game."],
+    flipper_win: ["The ball loved your plunger! Bonus collected."],
+    flipper_jackpot: ["PINBALL JACKPOT! 9+ bumpers smashed! The arcade salutes you!"],
+    flipper_lose: ["Straight into the gutter… the ball chose chaos. Replay!"],
+  };
+
+  function event(eventName, vars) {
+    if (!isEn()) return null;
+    let line = EVENTS_EN[eventName];
+    if (!line) return null;
+    line = pickFrom([].concat(line));
+    if (vars) for (const [k, v] of Object.entries(vars)) line = line.replaceAll(`{${k}}`, v);
+    return line;
+  }
+
+  function greeting() {
+    return isEn()
+      ? "Hi! 🎩 I'm Jemo, your talking dealer! Ask me for a game's rules, your balance, a tip… or a joke! I can even do math and roll dice."
+      : "Coucou ! 🎩 Je suis Jemo, ton croupier qui parle ! Demande-moi les règles d'un jeu, ton solde, un conseil… ou une blague ! Je sais même faire des calculs et lancer des dés.";
+  }
+
+  const api = { respond, event, tip, greeting };
+  window.JemoBrain = api; /* exposition explicite pour jemo.js et app.js */
+  return api;
 })();
 
 </script>
@@ -1204,6 +3325,204 @@ const Jemo = (() => {
       "ENORME ! {amount} jetons d'un coup ! J'appelle la sécurité… pour t'escorter vers la sortie VIP !",
       "{amount} jetons ! Je sors le champagne (fictif) !",
     ],
+    bonus_streak: [
+      "Série de {streak} jours de visite ! Le bonus monte, monte… à {streak} jours il est DOUBLÉ !",
+      "{streak} jours d'affilée ! La maison te considère presque comme de la famille.",
+    ],
+    devine_win: [
+      "Trouvé ! Mon nombre n'avait aucun secret pour toi.",
+      "Bravo ! Cerveau decalculateur ! Le prochain sera plus dur, je le promets.",
+    ],
+    devine_lose: [
+      "Raté ! Mon nombre était bien caché. On retente ?",
+      "Perdu ! Je garde mon secret… pour cette fois.",
+    ],
+    des_win: [
+      "Tes dés sont chauds ! Bien joué.",
+      "Le total le plus fort, et de loin ! Encaisse.",
+    ],
+    des_lose: [
+      "Mes dés sont fidèles au croupier ! Désolé… enfin un peu.",
+      "Perdu ! Les dés n'ont aucune mémoire, ni pitié.",
+    ],
+    des_push: ["Égalité parfaite ! Tout le monde reprend ses dés."],
+    plinko_win: [
+      "La bille t'aime ! Belle trajectoire.",
+      "Les clous ont décidé de te gâter !",
+    ],
+    plinko_edge: [
+      "LE BORD ! ×15 ! Je n'y croyais plus !",
+      "La case magique ! Tout le casino applaudit la bille !",
+    ],
+    plinko_lose: [
+      "Le centre… le centre est radin. Retente !",
+      "La bille a choisi la misère. Ça tourne, ça tourne !",
+    ],
+    yams_win: [
+      "Belle combinaison ! Le hasard te sourit.",
+      "Ces dés dorés te portent chance, on dirait !",
+    ],
+    yams_big: [
+      "INCROYABLE ! Même les croupiers se lèvent pour voir !",
+      "La combinaison du siècle ! Garde ces dés précieusement !",
+    ],
+    yams_lose: [
+      "Aucune combinaison… les dés sont têtus aujourd'hui.",
+      "Rien du tout ! Le prochain lancer sera le bon, tu verras.",
+    ],
+    loto_win: [
+      "Des bons numéros ! Le loto te sourit !",
+      "Coche, tire, gagne : quelle formule gagnante !",
+    ],
+    loto_lose: [
+      "Pas ton tirage… les numéros sont farceurs.",
+      "Presque ! Enfin, presque, c'est pas gagné, hein.",
+    ],
+    flip_win: [
+      "La pièce te répond ! Bien vu.",
+      "Pile ou face, tu connais la chanson : gagné !",
+    ],
+    flip_lose: [
+      "L'autre côté ! La pièce est partagée 50-50, promis.",
+      "Raté ! Même moi je ne sais jamais de quel côté elle va tomber.",
+    ],
+    chifoumi_win: [
+      "Tu as lu dans mon jeu ! Chapeau.",
+      "Pierre battue, feuille battue… je m'incline !",
+    ],
+    chifoumi_lose: [
+      "Et hop, point pour Jemo ! Le chifoumi, ça ne se bidouille pas.",
+      "Ma main était plus rapide ! Revanche ?",
+    ],
+    chifoumi_push: ["Même idée tous les deux ! Grands esprits."],
+    memory_win: [
+      "Toutes les paires ! Quelle mémoire ! Chapeau bas.",
+      "Mémoire d'acier ! Rien ne t'échappe.",
+    ],
+    memory_cashout: [
+      "Encaissé ! Savoir s'arrêter avec ses paires, c'est malin.",
+      "Belle moisson de paires ! À bientôt pour une revanche.",
+    ],
+    horses_win: [
+      "Ton cheval gagne ! Le jockey te fait un clin d'œil.",
+      "Première place ! Tu as l'œil pour les purs-sangs.",
+    ],
+    horses_lose: [
+      "Ce n'était pas le bon cheval… la prochaine course est proche !",
+      "Mon favori a gagné, désolé ! Rejoue, le peloton repart.",
+    ],
+    crash_win: [
+      "La fusée a tenu le choc ! Objectif ×{target} atteint, nerves d'acier !",
+      "Atterrissage réussi… enfin, pas d'atterrissage, justement ! Encaisse !",
+    ],
+    crash_boom: [
+      "BOUM ! Explosée avant ton objectif… le ciel garde les jetons.",
+      "La fusée a choisi de partir en fumée. Ça arrive aux meilleures agences spatiales !",
+    ],
+    scratch_win: [
+      "Trois symboles identiques ! Le grattage est généreux ce soir.",
+      "Bien gratté ! La pièce de 1 centime n'a jamais autant rapporté.",
+    ],
+    scratch_jackpot: [
+      "TROIS DIAMANTS ! ×50 ! Tout le casino a entendu ton grattage !",
+      "Le ticket en or ! Même les gratte-ciel sont jaloux de ce grattage !",
+    ],
+    scratch_lose: [
+      "Aucune combinaison… l'encre était têtue.",
+      "Rien du tout… la cire d'argent n'a rien voulu savoir. Retente un ticket !",
+    ],
+    roue_win: [
+      "La roue s'arrête sur un segment gagnant ! Bien joué !",
+      "Segment payant ! La fortune tourne pour toi ce soir.",
+    ],
+    roue_big: [
+      "×8 !! LA ROUE TE COURONNE ! Même le 0 est venu applaudir !",
+      "Le segment magique ! Je n'avais jamais vu la roue aussi généreuse !",
+    ],
+    roue_lose: [
+      "Rien, nada, zéro… c'est ça, la petite sœur de la roulette.",
+      "Le segment rouge du suspense… Retente, elle finit toujours par tourner !",
+    ],
+    craps_win: [
+      "Gagnant sur la ligne ! Les dés roulent pour toi.",
+      "La table de craps t'applaudit ! Bien joué.",
+    ],
+    craps_lose: [
+      "Sept out ! La table soupire… reviens sur la ligne !",
+      "Le redoutable 7 est passé par là. Rejoue, les dés n'ont pas de mémoire !",
+    ],
+    craps_push: [
+      "Douze en Ne passe pas : barre aux dés, mise remboursée !",
+      "Le 12, l'ennemi des deux camps. Personne ne gagne, personne ne pleure.",
+    ],
+    mines_safe: [
+      "Case sûre ! Tu as le toucher d'un prospecteur d'or.",
+      "Ni vue ni connue, la mine était ailleurs ! Encaisse.",
+    ],
+    mines_boom: [
+      "BOUUM ! Une mine… le champ garde tes jetons.",
+      "Aïe ! La case piégée. Heureusement, c'est fictif, sinon ça ferait mal !",
+    ],
+    pflash_win: [
+      "La bonne combinaison ! Ton pari a bien vieilli.",
+      "Tu paries, les cartes obéissent. Quel flair !",
+    ],
+    pflash_lose: [
+      "Pas la combinaison espérée… les cartes font les farceuses.",
+      "Si proche ! Enfin, non, mais presque. Retente !",
+    ],
+    defi7_win: [
+      "Sept, tout simplement ! Les dés t'obéissent.",
+      "Le 7, le chiffre magique des dés ! Bien parié.",
+    ],
+    defi7_lose: [
+      "Pas la bonne zone… les dés n'ont ni mémoire ni pitié.",
+      "Le 7 t'a échappé ! C'est le chiffre le plus capricieux, paraît-il.",
+    ],
+    parimp_win: [
+      "Bonne parité ! Une fois sur deux ça marche, et cette fois c'était la bonne !",
+      "Pair ou impair, tu as l'œil !",
+    ],
+    parimp_lose: [
+      "Mauvaise parité ! L'autre fois sur deux, c'est le jeu.",
+      "Raté d'un reste de division euclidienne ! Retente !",
+    ],
+    flipper_win: [
+      "La boule a adoré ton ressort ! Bonus encaissé.",
+      "Bumpers bien malmenés ! Le flipper te sourit.",
+    ],
+    flipper_jackpot: [
+      "JACKPOT FLIPPER ! 9 bumpers défoncés ! La salle d'arcade te salue !",
+      "TILT ! Enfin presque : le jackpot du flipper est à toi !",
+    ],
+    flipper_lose: [
+      "Droite dans le couloir vide… la boule a choisi le chaos.",
+      "Zéro bumper au mauvais endroit ! Rejoue, le ressort est avec toi.",
+    ],
+    prize: [
+      "PRIX SURPRISE ! {amount} jetons tombés du plafond ! Profite !",
+      "La maison est de bonne humeur : {amount} jetons pour toi, gratuitement !",
+    ],
+    trophy: [
+      "Trophée débloqué : {name} ! Il va briller dans ta vitrine.",
+      "Bravo ! Le trophée {name} est à toi, tu peux être fier !",
+    ],
+    profile_saved: [
+      "Bienvenue officiellement, {name} ! Ce pseudo te va très bien.",
+      "{name}… noté au registre des grands joueurs !",
+    ],
+    tips: [
+      "LE SAVIEZ-TU ? Le 0 de la roulette n'est ni rouge ni noir : c'est lui qui fait vivre la maison !",
+      "CONSEIL DE CROUPIER : au blackjack, le croupier s'arrête à 17 — reste sur ta carte en dessous de 17 quand il montre un 6.",
+      "ANECDOTE : le plus gros jackpot de l'histoire a été payé en 35 annuités. Ici, c'est immédiat… mais en jetons fictifs !",
+      "CONSEIL : réclame ton bonus 🎁 chaque jour — au 3e jour d'affilée, il est DOUBLÉ !",
+      "LE SAVIEZ-TU ? Au Plinko, la bille tombe le plus souvent au centre : vise les bords pour les gros multiplicateurs !",
+      "ANECDOTE : le Yam's s'appelle ainsi depuis 1954, du cri de victoire des inventeurs… « Yahtzee ! »",
+      "CONSEIL : au Hi-Lo, l'égalité est POUR toi. Encaisse (E) après deux bonnes réponses, c'est la sagesse !",
+      "ANECDOTE : les cartes à jouer d'aujourd'hui viennent du tarot français du XVe siècle. Le roi de cœur qui se plante une épée dans la tête, tu connais ?",
+      "CONSEIL : essaie un nouveau jeu chaque jour — les trophées 🏆 adorent les curieux !",
+      "LE SAVIEZ-TU ? Au Memory ici, chaque paire encaissée vaut un tiers de la mise. Le Memory complet paie le double !",
+    ],
   };
 
   function pick(event) {
@@ -1228,8 +3547,12 @@ const Jemo = (() => {
   }
 
   function say(event, vars) {
-    let line = pick(event);
-    if (!line) return;
+    /* Mode anglais : le cerveau IA fournit la réplique traduite. */
+    let line = window.JemoBrain ? JemoBrain.event(event, vars) : null;
+    if (!line) {
+      line = pick(event);
+      if (!line) return;
+    }
     if (vars) {
       for (const [key, value] of Object.entries(vars)) {
         line = line.replaceAll(`{${key}}`, value);
@@ -1405,6 +3728,89 @@ const Jemo = (() => {
         "Je jure sur ma couronne (fictive) : tout est aléatoire ici. La chance, elle, fait un peu ce qu'elle veut…",
       ],
     },
+    {
+      test: /(devine|nombre secret|devinette|chiffre secret)/,
+      replies: [
+        "« Devine le chiffre » 🔢 : je pense à un nombre entre 1 et 50, tu as 7 essais et je te dis « plus haut » ou « plus bas ». Trouvé au 1er essai : ×5 ! Au dernier : ×2.",
+      ],
+    },
+    {
+      test: /(de(s|z)|des |dé|dés|dice)/,
+      replies: [
+        "Le Duel de dés ⚄ : toi et moi lançons 2 dés chacun, le total le plus fort gagne ×2 — et un DOUBLE chez toi paie ×3 ! En cas d'égalité, mise remboursée.",
+        "Yam's Express 🎲 : 5 dés, un lancer. Double paire ×1, brelan ×2, suite ×4, full ×5, carré ×10… et le fameux YAMS ×30 !",
+      ],
+    },
+    {
+      test: /(solitaire|golf)/,
+      replies: [
+        "Solitaire Casino ⛳ : enchaîne les cartes du haut des colonnes juste au-dessus ou en dessous de la carte visible (l'As suit le Roi !). Bloqué ? Le talon change la carte visible. Table vidée : ×5 !",
+      ],
+    },
+    {
+      test: /plinko/,
+      replies: [
+        "Plinko 🔻 : la bille rebondit dans 8 rangées de clous. Le centre paie ×0,2 (radin, je sais), les bords ×15 ! Plus tu vises loin, plus c'est risqué.",
+      ],
+    },
+    {
+      test: /(loto|loterie|tirage)/,
+      replies: [
+        "Loto Express 🎱 : coche 5 numéros parmi 30, je tire 5 numéros. 2 bons = ×3, 3 bons = ×12, 4 bons = ×100 et le carton plein = ×500 !",
+      ],
+    },
+    {
+      test: /(pile|face|piece qui tourne|lancer une piece)/,
+      replies: [
+        "Pile ou Face 🪙 : choisis ton côté, je lance la pièce. Bon côté = ×2, c'est simple, c'est classique, c'est efficace !",
+      ],
+    },
+    {
+      test: /(chifoumi|pierre|feuille|ciseaux)/,
+      replies: [
+        "Chifoumi ✂️ : pierre-feuille-ciseaux contre moi. Gagné ×2, égalité remboursée. Et non, je ne regarde pas ta main, je n'ai pas d'yeux… enfin, si, mais je triche pas !",
+      ],
+    },
+    {
+      test: /memory|paires/,
+      replies: [
+        "Memory 🧠 : 12 cartes cachées, 6 paires à retrouver. Chaque paire encaissée vaut un tiers de la mise, et le Memory complet paie le DOUBLE ! Encaisse quand tu veux.",
+      ],
+    },
+    {
+      test: /(cheval|chevaux|course|hippiq|jockey)/,
+      replies: [
+        "Course de chevaux 🏇 : 6 partants, touche la ligne de ton favori, mise… et que le meilleur gagne ! Ton cheval vainqueur : ×5,5 !",
+      ],
+    },
+    {
+      test: /(trophee|trophy|recompense|medaille)/,
+      replies: [
+        "Les trophées 🏆 : première partie, série de 5 victoires, jackpot, Memory parfait, cheval gagnant… Le bouton 🏆 en haut ouvre ta vitrine. Collectionne-les tous !",
+      ],
+    },
+    {
+      test: /(plein ecran|fullscreen|agrandi)/,
+      replies: [
+        "Le bouton ⛶ en haut passe le casino en PLEIN ÉCRAN. Encore plus grand, encore plus beau !",
+      ],
+    },
+    {
+      test: /(profil|pseudo|prenom|avatar)/,
+      replies: [
+        "Ton profil : ton pseudo s'affiche en haut à côté du coffre. Touche-le pour changer d'avatar emoji ! Tu peux le définir à ta première visite.",
+      ],
+    },
+    {
+      test: /(menu|liste des jeux|tous les jeux)/,
+      replies: [
+        "Le bouton 🎲 en haut ouvre le grand menu : 17 jeux au total ! Blackjack, roulette, poker, Plinko, Yam's, Memory, courses de chevaux… De quoi ne jamais s'ennuyer !",
+      ],
+    },
+    {
+      test: /(anecdote|le saviez|savoir|histoire du casino|culture)/,
+      replies: ["__TIP__"],
+    },
   ];
 
   const FALLBACKS = [
@@ -1414,11 +3820,19 @@ const Jemo = (() => {
   ];
 
   function respond(text) {
+    /* 1) Cerveau IA local bilingue (intentions scorées, mémoire, calculs…). */
+    if (window.JemoBrain) {
+      const brainReply = JemoBrain.respond(text);
+      if (brainReply) return brainReply;
+    }
+    /* 2) Filet de sécurité : les règles historiques du croupier. */
     const t = normalize(text);
     for (const rule of REPLIES) {
       if (rule.test.test(t)) {
         const reply = pickFrom(rule.replies);
-        return reply === "__WALLET__" ? walletSummary() : reply;
+        if (reply === "__WALLET__") return walletSummary();
+        if (reply === "__TIP__") return pickFrom(pools.tips);
+        return reply;
       }
     }
     return pickFrom(FALLBACKS);
@@ -1451,7 +3865,7 @@ const Jemo = (() => {
     chatPanel.classList.toggle("hidden", !show);
     if (show && !greeted) {
       greeted = true;
-      addMsg("jemo", "Coucou ! 🎩 Je suis Jemo, ton croupier qui parle ! Demande-moi les règles d'un jeu, ton solde, un conseil… ou une blague !");
+      addMsg("jemo", window.JemoBrain ? JemoBrain.greeting() : "Coucou ! 🎩 Je suis Jemo, ton croupier qui parle ! Demande-moi les règles d'un jeu, ton solde, un conseil… ou une blague !");
     }
     if (show && window.matchMedia("(hover: hover)").matches && chatInput) chatInput.focus();
   }
@@ -1471,6 +3885,19 @@ const Jemo = (() => {
       }
     }, 350 + Math.random() * 350);
   }
+
+  /* Conseil ou anecdote du moment, toutes les 100 secondes si personne ne me lit */
+  let tipIndex = Math.floor(Math.random() * pools.tips.length);
+  setInterval(() => {
+    if (document.hidden) return;
+    const jemo = document.getElementById("jemo");
+    if (jemo && jemo.classList.contains("speaking")) return;
+    const chatPanel = document.getElementById("jemo-chat");
+    if (chatPanel && !chatPanel.classList.contains("hidden")) return;
+    tipIndex = (tipIndex + 1) % pools.tips.length;
+    const enTip = window.JemoBrain ? JemoBrain.tip() : null;
+    show(enTip || pools.tips[tipIndex]);
+  }, 100000);
 
   document.querySelector(".jemo-avatar")?.addEventListener("click", () => toggleChat());
   document.getElementById("jemo-close")?.addEventListener("click", () => toggleChat(false));
@@ -1789,10 +4216,14 @@ const Engine = (() => {
 
   /* ---------- Boutique ---------- */
   const SHOP = {
-    badge_vip: { name: "Badge VIP", emoji: "🎖️", description: "Un badge doré affiché à côté de ton coffre.", price: 500, currency: "jetons" },
+    badge_vip: { name: "Badge VIP", emoji: "🏅️", description: "Un badge doré affiché à côté de ton coffre.", price: 500, currency: "jetons" },
     couronne_jemo: { name: "Couronne pour Jemo", emoji: "👑", description: "Jemo arbore une couronne royale.", price: 5, currency: "pieces" },
     theme_or: { name: "Thème Or massif", emoji: "✨", description: "Interface aux reflets dorés.", price: 8, currency: "pieces" },
     theme_neon: { name: "Thème Néon", emoji: "💜", description: "Ambiance casino de nuit, lumières néon.", price: 1, currency: "diamants" },
+    porte_bonheur: { name: "Jemo Porte-Bonheur", emoji: "😎", description: "Jemo chausse ses lunettes noires et double tes chances de prix surprise !", price: 2, currency: "diamants" },
+    theme_minuit: { name: "Thème Minuit", emoji: "🌌", description: "Table de jeu sous les étoiles, bleu nuit profond.", price: 3, currency: "pieces" },
+    theme_aurore: { name: "Thème Aurore", emoji: "🌅", description: "Le casino au petit matin, reflets cuivrés.", price: 6, currency: "pieces" },
+    des_dore: { name: "Dés dorés", emoji: "🎲", description: "Des dés luisants d'or pour le Yam's et le duel de dés.", price: 4, currency: "pieces" },
   };
   const CEMOJI = { jetons: "🎩", pieces: "🪙", diamants: "💎" };
 
@@ -1936,15 +4367,478 @@ const Engine = (() => {
     return { ok: true, balance: wallet.balance, ...hiloPublic(s) };
   };
 
-  /* ---------- Bonus quotidien ---------- */
+  /* ---------- Bonus quotidien (série de visites : jusqu'à doublé) ---------- */
+  const BONUS_BASE = 200;
   R["/api/bonus"] = () => {
     const today = new Date().toISOString().slice(0, 10);
-    if (wallet.last_bonus === today) return { ok: true, claimed: false, amount: 0, ...snapshot() };
+    if (wallet.last_bonus === today) return { ok: true, claimed: false, amount: 0, streak: wallet.bonus_streak, ...snapshot() };
+    const yesterday = new Date(Date.now() - 86400000).toISOString().slice(0, 10);
+    wallet.bonus_streak = wallet.last_bonus === yesterday ? (wallet.bonus_streak || 0) + 1 : 1;
+    const gain = Math.min(BONUS_BASE * 2, BONUS_BASE + 50 * (wallet.bonus_streak - 1));
     wallet.last_bonus = today;
-    wallet.balance += 200;
+    wallet.balance += gain;
     saveWallet();
-    return { ok: true, claimed: true, amount: 200, ...snapshot() };
+    return { ok: true, claimed: true, amount: gain, streak: wallet.bonus_streak, ...snapshot() };
   };
+
+  /* ---------- Profil du joueur ---------- */
+  R["/api/profile"] = ({ name, avatar }) => {
+    wallet.name = String(name || "").trim().slice(0, 30);
+    wallet.avatar = String(avatar || "").trim().slice(0, 4);
+    saveWallet();
+    return { ok: true, ...snapshot() };
+  };
+
+  /* ---------- Prix surprise ---------- */
+  R["/api/prize"] = () => {
+    const lucky = wallet.items.includes("porte_bonheur");
+    const amount = lucky ? 80 + Math.floor(Math.random() * 521) : 40 + Math.floor(Math.random() * 361);
+    wallet.balance += amount;
+    saveWallet();
+    return { ok: true, amount, ...snapshot() };
+  };
+
+  /* ---------- Devine le chiffre ---------- */
+  const DEVINE_MAX = 50;
+  const DEVINE_TRIES = 7;
+  R["/api/devine/start"] = ({ bet }) => {
+    if (!(Number.isInteger(bet) && bet > 0 && bet <= wallet.balance)) throw new Error("Mise invalide ou solde insuffisant.");
+    debit(bet);
+    games.devine = { bet, target: 1 + Math.floor(Math.random() * DEVINE_MAX), tries_left: DEVINE_TRIES, history: [], phase: "play", return: 0 };
+    return { ok: true, balance: wallet.balance, bet, tries_left: DEVINE_TRIES, history: [], phase: "play", return: 0, target: null };
+  };
+  R["/api/devine/guess"] = ({ value }) => {
+    const s = games.devine;
+    if (!s) throw new Error("Lance d'abord une partie.");
+    if (s.phase !== "play") throw new Error("La partie est déjà terminée.");
+    if (!(Number.isInteger(value) && value >= 1 && value <= DEVINE_MAX)) throw new Error(`Choisis un nombre entre 1 et ${DEVINE_MAX}.`);
+    s.tries_left -= 1;
+    if (value === s.target) {
+      s.phase = "done";
+      s.return = Math.floor(s.bet * (2 + 0.5 * s.tries_left));
+      s.history.push([value, "egal"]);
+      delete games.devine;
+      return { ok: true, balance: wallet.balance, hint: "egal", phase: "done", won: true, return: s.return, target: s.target, tries_left: s.tries_left, history: s.history };
+    }
+    const hint = value < s.target ? "plus_haut" : "plus_bas";
+    s.history.push([value, hint]);
+    if (s.tries_left <= 0) {
+      s.phase = "done";
+      s.return = 0;
+      delete games.devine;
+      return { ok: true, balance: wallet.balance, hint, phase: "done", won: false, return: 0, target: s.target, tries_left: 0, history: s.history };
+    }
+    return { ok: true, balance: wallet.balance, hint, phase: "play", won: false, return: 0, tries_left: s.tries_left, history: s.history };
+  };
+
+  /* ---------- Duel de dés ---------- */
+  R["/api/des/play"] = ({ amount }) => {
+    if (!(Number.isInteger(amount) && amount > 0 && amount <= wallet.balance)) throw new Error("Mise invalide ou solde insuffisant.");
+    debit(amount);
+    const roll = () => [1 + Math.floor(Math.random() * 6), 1 + Math.floor(Math.random() * 6)];
+    const player = roll();
+    const jemo = roll();
+    const pt = player[0] + player[1];
+    const jt = jemo[0] + jemo[1];
+    let result, payout;
+    if (pt === jt) {
+      result = "push"; payout = amount;
+    } else if (pt > jt) {
+      result = "win"; payout = player[0] === player[1] ? amount * 3 : amount * 2;
+    } else {
+      result = "lose"; payout = 0;
+    }
+    credit(payout);
+    return { ok: true, balance: wallet.balance, player, jemo, playerTotal: pt, jemoTotal: jt, result, payout };
+  };
+
+  /* ---------- Solitaire Casino (Golf) ---------- */
+  const golfAdjacent = (a, b) => {
+    const ia = RANKS.indexOf(a);
+    const ib = RANKS.indexOf(b);
+    const diff = Math.abs(ia - ib);
+    return diff === 1 || diff === RANKS.length - 1;
+  };
+  function golfPublic(s) {
+    const mult = s.cleared === 25 ? 5 : 4 * s.cleared / 25;
+    return { bet: s.bet, columns: s.columns, waste: s.waste, stock: s.stock.length, cleared: s.cleared, phase: s.phase, return: s.return, potential: Math.floor(s.bet * mult) };
+  }
+  R["/api/golf/start"] = ({ bet }) => {
+    if (!(Number.isInteger(bet) && bet > 0 && bet <= wallet.balance)) throw new Error("Mise invalide ou solde insuffisant.");
+    debit(bet);
+    const deck = newDeck();
+    const columns = [0, 1, 2, 3, 4].map((i) => deck.slice(i * 5, i * 5 + 5));
+    games.golf = { bet, columns, waste: deck[25], stock: deck.slice(26), cleared: 0, phase: "play", return: null };
+    return { ok: true, balance: wallet.balance, ...golfPublic(games.golf) };
+  };
+  R["/api/golf/play"] = ({ action, col }) => {
+    const s = games.golf;
+    if (!s) throw new Error("Lance d'abord une partie.");
+    if (s.phase !== "play") throw new Error("La manche est terminée.");
+    if (action === "cashout") {
+      s.phase = "done";
+      s.return = s.cleared === 25 ? s.bet * 5 : Math.floor(s.bet * 4 * s.cleared / 25);
+      credit(s.return);
+      delete games.golf;
+      return { ok: true, balance: wallet.balance, ...golfPublic(s), finished: true, return: s.return };
+    }
+    if (action === "stock") {
+      if (!s.stock.length) throw new Error("Le talon est vide.");
+      s.waste = s.stock.shift();
+      return { ok: true, balance: wallet.balance, ...golfPublic(s), waste: s.waste };
+    }
+    const c = Number(col);
+    if (!(Number.isInteger(c) && c >= 0 && c <= 4)) throw new Error("Colonne invalide.");
+    const pile = s.columns[c];
+    if (!pile.length) throw new Error("Cette colonne est vide.");
+    const card = pile[pile.length - 1];
+    if (!golfAdjacent(card[0], s.waste[0])) throw new Error("Cette carte n'est ni juste au-dessus ni juste en dessous de la carte visible.");
+    pile.pop();
+    s.waste = card;
+    s.cleared += 1;
+    const finished = s.columns.every((p) => !p.length);
+    if (finished) {
+      s.phase = "done";
+      s.return = s.bet * 5;
+      credit(s.return);
+      delete games.golf;
+      return { ok: true, balance: wallet.balance, ...golfPublic(s), finished: true, card, return: s.return };
+    }
+    return { ok: true, balance: wallet.balance, ...golfPublic(s), card, finished: false };
+  };
+
+  /* ---------- Plinko ---------- */
+  const PLINKO_MULTS = [15, 4, 1, 0.5, 0.2, 0.5, 1, 4, 15];
+  R["/api/plinko/drop"] = ({ amount }) => {
+    if (!(Number.isInteger(amount) && amount > 0 && amount <= wallet.balance)) throw new Error("Mise invalide ou solde insuffisant.");
+    debit(amount);
+    const path = [0, 0, 0, 0, 0, 0, 0, 0].map(() => Math.floor(Math.random() * 2));
+    const bucket = path.reduce((a, b) => a + b, 0);
+    const payout = Math.floor(amount * PLINKO_MULTS[bucket]);
+    credit(payout);
+    return { ok: true, balance: wallet.balance, path, bucket, mult: PLINKO_MULTS[bucket], payout };
+  };
+
+  /* ---------- Yam's Express ---------- */
+  function yamsEvaluate(dice) {
+    const counts = {};
+    dice.forEach((v) => (counts[v] = (counts[v] || 0) + 1));
+    const desc = Object.values(counts).sort((a, b) => b - a);
+    const uniq = [...new Set(dice)].sort((a, b) => a - b);
+    if (desc[0] === 5) return ["Yams", 30];
+    if (desc[0] === 4) return ["Carré", 10];
+    if (desc[0] === 3 && desc[1] === 2) return ["Full", 5];
+    if (JSON.stringify(uniq) === JSON.stringify([1, 2, 3, 4, 5]) || JSON.stringify(uniq) === JSON.stringify([2, 3, 4, 5, 6])) return ["Grande suite", 4];
+    if (desc[0] === 3) return ["Brelan", 2];
+    if (desc[0] === 2 && desc[1] === 2) return ["Double paire", 1];
+    return [null, 0];
+  }
+  R["/api/yams/roll"] = ({ amount }) => {
+    if (!(Number.isInteger(amount) && amount > 0 && amount <= wallet.balance)) throw new Error("Mise invalide ou solde insuffisant.");
+    debit(amount);
+    const dice = [0, 0, 0, 0, 0].map(() => 1 + Math.floor(Math.random() * 6));
+    const [combination, mult] = yamsEvaluate(dice);
+    const payout = amount * mult;
+    credit(payout);
+    return { ok: true, balance: wallet.balance, dice, combination, mult, payout, won: payout > 0 };
+  };
+
+  /* ---------- Loto Express ---------- */
+  const LOTO_MULTS = [0, 0, 3, 12, 100, 500];
+  R["/api/loto/play"] = ({ picks, amount }) => {
+    if (!(Number.isInteger(amount) && amount > 0 && amount <= wallet.balance)) throw new Error("Mise invalide ou solde insuffisant.");
+    if (!Array.isArray(picks) || picks.length !== 5) throw new Error("Choisis exactement 5 numéros.");
+    const clean = [...new Set(picks.map(Number))];
+    if (clean.length !== 5 || !clean.every((p) => Number.isInteger(p) && p >= 1 && p <= 30)) throw new Error("Numéros distincts entre 1 et 30 attendus.");
+    debit(amount);
+    const pool = Array.from({ length: 30 }, (_, i) => i + 1);
+    for (let i = pool.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [pool[i], pool[j]] = [pool[j], pool[i]];
+    }
+    const drawn = pool.slice(0, 5).sort((a, b) => a - b);
+    const hits = drawn.filter((n) => clean.includes(n)).length;
+    const payout = amount * LOTO_MULTS[hits];
+    credit(payout);
+    return { ok: true, balance: wallet.balance, picks: [...clean].sort((a, b) => a - b), drawn, hits, mult: LOTO_MULTS[hits], payout, won: payout > 0 };
+  };
+
+  /* ---------- Pile ou Face ---------- */
+  R["/api/flip/play"] = ({ choice, amount }) => {
+    if (!(Number.isInteger(amount) && amount > 0 && amount <= wallet.balance)) throw new Error("Mise invalide ou solde insuffisant.");
+    if (!["pile", "face"].includes(choice)) throw new Error("Choisis pile ou face.");
+    debit(amount);
+    const side = Math.random() < 0.5 ? "pile" : "face";
+    const won = side === choice;
+    const payout = won ? amount * 2 : 0;
+    credit(payout);
+    return { ok: true, balance: wallet.balance, side, won, payout };
+  };
+
+  /* ---------- Chifoumi ---------- */
+  const RPS_MOVES = ["pierre", "feuille", "ciseaux"];
+  const RPS_BEATS = { pierre: "ciseaux", feuille: "pierre", ciseaux: "feuille" };
+  R["/api/chifoumi/play"] = ({ move, amount }) => {
+    if (!(Number.isInteger(amount) && amount > 0 && amount <= wallet.balance)) throw new Error("Mise invalide ou solde insuffisant.");
+    if (!RPS_MOVES.includes(move)) throw new Error("Coup inconnu : pierre, feuille ou ciseaux.");
+    debit(amount);
+    const jemo = RPS_MOVES[Math.floor(Math.random() * 3)];
+    let result, payout;
+    if (move === jemo) { result = "push"; payout = amount; }
+    else if (RPS_BEATS[move] === jemo) { result = "win"; payout = amount * 2; }
+    else { result = "lose"; payout = 0; }
+    credit(payout);
+    return { ok: true, balance: wallet.balance, player: move, jemo, result, payout };
+  };
+
+  /* ---------- Memory ---------- */
+  function memoryPublic(s) {
+    return { bet: s.bet, revealed: s.revealed, pairs: s.pairs, moves: s.moves, phase: s.phase, return: s.return, potential: Math.floor(s.bet * s.pairs / 3) };
+  }
+  R["/api/memory/start"] = ({ bet }) => {
+    if (!(Number.isInteger(bet) && bet > 0 && bet <= wallet.balance)) throw new Error("Mise invalide ou solde insuffisant.");
+    debit(bet);
+    const ranks = ["A", "K", "Q", "J", "10", "9"];
+    const cards = [];
+    ranks.forEach((r, i) => {
+      cards.push([r, SUITS[i % 4]]);
+      cards.push([r, SUITS[(i + 1) % 4]]);
+    });
+    shuffle(cards);
+    games.memory = { bet, cards, revealed: Array(12).fill(false), first: null, pairs: 0, moves: 0, phase: "play", return: null };
+    return { ok: true, balance: wallet.balance, ...memoryPublic(games.memory) };
+  };
+  R["/api/memory/pick"] = ({ index }) => {
+    const s = games.memory;
+    if (!s) throw new Error("Lance d'abord une partie.");
+    if (s.phase !== "play") throw new Error("La manche est terminée.");
+    const i = Number(index);
+    if (!(Number.isInteger(i) && i >= 0 && i <= 11)) throw new Error("Carte invalide.");
+    if (s.revealed[i] || s.first === i) throw new Error("Cette carte est déjà retournée.");
+    const card = s.cards[i];
+    if (s.first === null) {
+      s.first = i;
+      return { ok: true, balance: wallet.balance, ...memoryPublic(s), first: i, card, matched: false, phase: "play" };
+    }
+    const first = s.first;
+    const firstCard = s.cards[first];
+    s.first = null;
+    s.moves += 1;
+    if (firstCard[0] === card[0]) {
+      s.revealed[first] = true;
+      s.revealed[i] = true;
+      s.pairs += 1;
+      if (s.pairs === 6) {
+        s.phase = "done";
+        s.return = s.bet * 2;
+        credit(s.return);
+        delete games.memory;
+        return { ok: true, balance: wallet.balance, ...memoryPublic(s), first, card, second: i, matched: true, phase: "done", return: s.return };
+      }
+      return { ok: true, balance: wallet.balance, ...memoryPublic(s), first, card, second: i, matched: true, phase: "play", pairs: s.pairs };
+    }
+    return { ok: true, balance: wallet.balance, ...memoryPublic(s), first, card, second: i, matched: false, phase: "play", pairs: s.pairs };
+  };
+  R["/api/memory/cashout"] = () => {
+    const s = games.memory;
+    if (!s) throw new Error("Lance d'abord une partie.");
+    if (s.phase !== "play") throw new Error("La manche est terminée.");
+    s.phase = "done";
+    s.return = Math.floor(s.bet * s.pairs / 3);
+    credit(s.return);
+    delete games.memory;
+    return { ok: true, balance: wallet.balance, ...memoryPublic(s) };
+  };
+
+  /* ---------- Course de chevaux ---------- */
+  R["/api/horses/race"] = ({ horse, amount }) => {
+    if (!(Number.isInteger(amount) && amount > 0 && amount <= wallet.balance)) throw new Error("Mise invalide ou solde insuffisant.");
+    if (!(Number.isInteger(horse) && horse >= 1 && horse <= 6)) throw new Error("Choisis un cheval entre 1 et 6.");
+    debit(amount);
+    const positions = [0, 0, 0, 0, 0, 0];
+    const snapshots = [[...positions]];
+    let winner = null;
+    for (let round = 0; round < 200 && winner === null; round++) {
+      for (let i = 0; i < 6; i++) if (positions[i] < 12) positions[i] += 1 + Math.floor(Math.random() * 3);
+      snapshots.push([...positions]);
+      if (Math.max(...positions) >= 12) winner = positions.indexOf(Math.max(...positions)) + 1;
+    }
+    const won = winner === horse;
+    const payout = won ? Math.floor(amount * 5.5) : 0;
+    credit(payout);
+    return { ok: true, balance: wallet.balance, horse, winner, snapshots, won, payout };
+  };
+
+  /* ---------- Mini-jeux casino-v2 + Flipper ---------- */
+  const CRASH_TARGETS = { x15: 1.5, x2: 2, x3: 3, x5: 5 };
+  R["/api/crash/play"] = ({ target, amount }) => {
+    if (!(Number.isInteger(amount) && amount > 0 && amount <= wallet.balance)) throw new Error("Mise invalide ou solde insuffisant.");
+    if (!(target in CRASH_TARGETS)) throw new Error("Objectif inconnu : x15, x2, x3 ou x5.");
+    debit(amount);
+    const goal = CRASH_TARGETS[target];
+    let crashAt;
+    if (Math.random() < 0.4) crashAt = Math.round((1 + Math.random() * 0.3) * 100) / 100;
+    else crashAt = Math.round((1 + Math.random() * 4) * 100) / 100;
+    const survived = crashAt >= goal;
+    const payout = survived ? Math.floor(amount * goal) : 0;
+    credit(payout);
+    return { ok: true, balance: wallet.balance, target: goal, crash_at: crashAt, survived, payout };
+  };
+
+  const SCRATCH_REELS = [["🍒", 30, 3], ["🍋", 10, 5], ["🔔", 5, 12], ["💎", 1, 50]];
+  const SCRATCH_POOL = SCRATCH_REELS.flatMap(([sym, weight]) => Array(weight).fill(sym));
+  R["/api/scratch/play"] = ({ amount }) => {
+    if (!(Number.isInteger(amount) && amount > 0 && amount <= wallet.balance)) throw new Error("Mise invalide ou solde insuffisant.");
+    debit(amount);
+    const symbols = [0, 0, 0].map(() => SCRATCH_POOL[Math.floor(Math.random() * SCRATCH_POOL.length)]);
+    let mult = 0;
+    if (symbols[0] === symbols[1] && symbols[1] === symbols[2]) mult = SCRATCH_REELS.find(([sym]) => sym === symbols[0])[2];
+    const payout = amount * mult;
+    credit(payout);
+    return { ok: true, balance: wallet.balance, symbols, mult, payout, won: payout > 0 };
+  };
+
+  const FORTUNE_SEGMENTS = [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0.5, 0.5, 1, 2, 3, 8];
+  R["/api/roue/play"] = ({ amount }) => {
+    if (!(Number.isInteger(amount) && amount > 0 && amount <= wallet.balance)) throw new Error("Mise invalide ou solde insuffisant.");
+    debit(amount);
+    const index = Math.floor(Math.random() * FORTUNE_SEGMENTS.length);
+    const mult = FORTUNE_SEGMENTS[index];
+    const payout = Math.floor(amount * mult);
+    credit(payout);
+    return { ok: true, balance: wallet.balance, index, mult, payout, won: payout > 0 };
+  };
+
+  R["/api/craps/play"] = ({ side, amount }) => {
+    if (!(Number.isInteger(amount) && amount > 0 && amount <= wallet.balance)) throw new Error("Mise invalide ou solde insuffisant.");
+    if (!["pass", "dont_pass"].includes(side)) throw new Error("Côté inconnu : passe ou ne passe pas.");
+    debit(amount);
+    const rolls = [];
+    let point = null, payout = 0;
+    for (let i = 0; i < 100; i++) {
+      const r = 1 + Math.floor(Math.random() * 6) + Math.floor(Math.random() * 6);
+      rolls.push(r);
+      if (point === null) {
+        if (side === "pass") {
+          if (r === 7 || r === 11) { payout = amount * 2; break; }
+          if (r === 2 || r === 3 || r === 12) break;
+          point = r;
+        } else {
+          if (r === 2 || r === 3) { payout = amount * 2; break; }
+          if (r === 12) { payout = amount; break; }
+          if (r === 7 || r === 11) break;
+          point = r;
+        }
+      } else {
+        if (r === 7) { payout = side === "dont_pass" ? amount * 2 : 0; break; }
+        if (r === point) { payout = side === "pass" ? amount * 2 : 0; break; }
+      }
+    }
+    if (payout === 0 && point !== null && rolls.length >= 100) payout = amount;
+    credit(payout);
+    const result = payout > amount ? "win" : payout === 0 ? "lose" : "push";
+    return { ok: true, balance: wallet.balance, rolls, point, payout, result };
+  };
+
+  const MINES_GRID = 9, MINES_COUNT = 3, MINES_MULT = 1.4;
+  R["/api/mines/play"] = ({ pick, amount }) => {
+    if (!(Number.isInteger(amount) && amount > 0 && amount <= wallet.balance)) throw new Error("Mise invalide ou solde insuffisant.");
+    if (!(Number.isInteger(pick) && pick >= 0 && pick < MINES_GRID)) throw new Error("Choisis une case entre 1 et 9.");
+    debit(amount);
+    const cells = Array.from({ length: MINES_GRID }, (_, i) => i);
+    for (let i = cells.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [cells[i], cells[j]] = [cells[j], cells[i]];
+    }
+    const bombs = cells.slice(0, MINES_COUNT).sort((a, b) => a - b);
+    const hit = bombs.includes(pick);
+    const payout = hit ? 0 : Math.floor(amount * MINES_MULT);
+    credit(payout);
+    return { ok: true, balance: wallet.balance, pick, bombs, hit, payout };
+  };
+
+  R["/api/pflash/play"] = ({ choice, amount }) => {
+    if (!(Number.isInteger(amount) && amount > 0 && amount <= wallet.balance)) throw new Error("Mise invalide ou solde insuffisant.");
+    const PFLASH = { paire: [1, 2], double_paire: [2, 3], brelan: [3, 5], quinte: [4, 20], couleur: [5, 25] };
+    if (!(choice in PFLASH)) throw new Error("Pari inconnu : paire, double_paire, brelan, quinte ou couleur.");
+    debit(amount);
+    const deck = newDeck();
+    for (let i = deck.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [deck[i], deck[j]] = [deck[j], deck[i]];
+    }
+    const hand = deck.splice(0, 5);
+    const counts = {}, suits = new Set(), values = [];
+    for (const [rank, suit] of hand) {
+      counts[rank] = (counts[rank] || 0) + 1;
+      suits.add(suit);
+      values.push(RANKS.indexOf(rank));
+    }
+    values.sort((a, b) => a - b);
+    const shape = Object.values(counts).sort((a, b) => b - a);
+    const flush = suits.size === 1;
+    const straight = new Set(values).size === 5 && values[4] - values[0] === 4;
+    let level = 0;
+    if (shape[0] === 2) level = 1;
+    if (shape.length > 1 && shape[0] === 2 && shape[1] === 2) level = 2;
+    if (shape[0] === 3) level = 3;
+    if (straight) level = 4;
+    if (flush) level = 5;
+    const [need, mult] = PFLASH[choice];
+    const won = level >= need;
+    const payout = won ? amount * mult : 0;
+    credit(payout);
+    const labels = ["Carte haute", "Paire", "Double paire", "Brelan", "Quinte", "Couleur"];
+    return { ok: true, balance: wallet.balance, hand, label: labels[level], level, won, payout };
+  };
+
+  R["/api/defi7/play"] = ({ choice, amount }) => {
+    if (!(Number.isInteger(amount) && amount > 0 && amount <= wallet.balance)) throw new Error("Mise invalide ou solde insuffisant.");
+    if (!["more", "less", "exact"].includes(choice)) throw new Error("Pari inconnu : plus, moins ou exactement 7.");
+    debit(amount);
+    const a = 1 + Math.floor(Math.random() * 6), b = 1 + Math.floor(Math.random() * 6);
+    const total = a + b;
+    let won, mult;
+    if (choice === "more") { won = total >= 8; mult = 2; }
+    else if (choice === "less") { won = total <= 6; mult = 2; }
+    else { won = total === 7; mult = 5; }
+    const payout = won ? amount * mult : 0;
+    credit(payout);
+    return { ok: true, balance: wallet.balance, dice: [a, b], total, won, mult, payout };
+  };
+
+  R["/api/parimp/play"] = ({ choice, amount }) => {
+    if (!(Number.isInteger(amount) && amount > 0 && amount <= wallet.balance)) throw new Error("Mise invalide ou solde insuffisant.");
+    if (!["pair", "impair"].includes(choice)) throw new Error("Choisis pair ou impair.");
+    debit(amount);
+    const number = 1 + Math.floor(Math.random() * 20);
+    const won = (number % 2 === 0) === (choice === "pair");
+    const payout = won ? amount * 2 : 0;
+    credit(payout);
+    return { ok: true, balance: wallet.balance, number, won, payout };
+  };
+
+  const FLIPPER_LANES = [0, 1, 2, 1, 0];
+  const FLIPPER_POWERS = { douce: [0.35, 0.3, 0.2, 0.1, 0.05], moyenne: [0.15, 0.25, 0.3, 0.2, 0.1], puissante: [0.05, 0.1, 0.2, 0.3, 0.35] };
+  R["/api/flipper/launch"] = ({ power, amount }) => {
+    if (!(Number.isInteger(amount) && amount > 0 && amount <= wallet.balance)) throw new Error("Mise invalide ou solde insuffisant.");
+    if (!(power in FLIPPER_POWERS)) throw new Error("Puissance inconnue : douce, moyenne ou puissante.");
+    debit(amount);
+    const weights = FLIPPER_POWERS[power];
+    const r = Math.random();
+    let lane = weights.length - 1, acc = 0;
+    for (let i = 0; i < weights.length; i++) { acc += weights[i]; if (r < acc) { lane = i; break; } }
+    const bumpers = [];
+    for (let i = 0; i < 12; i++) if (Math.random() < 0.4) bumpers.push(i);
+    const base = Math.floor(amount * FLIPPER_LANES[lane]);
+    const bonus = Math.floor(amount * 0.03) * bumpers.length;
+    const jackpot = bumpers.length >= 9;
+    const jackpotGain = jackpot ? Math.floor(amount * 5) : 0;
+    const payout = base + bonus + jackpotGain;
+    credit(payout);
+    return { ok: true, balance: wallet.balance, power, lane, bumpers, hits: bumpers.length, base, bonus, jackpot, jackpot_gain: jackpotGain, payout, won: payout > 0 };
+  };
+
   R["/api/poker/deal"] = ({ bet }) => {
     if (!(Number.isInteger(bet) && bet > 0 && bet <= wallet.balance)) throw new Error("Mise invalide ou solde insuffisant.");
     debit(bet);
@@ -2020,7 +4914,9 @@ const Engine = (() => {
     json: async () => data,
   });
 
-  const realFetch = window.fetch.bind(window);
+  const realFetch = typeof window.fetch === "function"
+    ? window.fetch.bind(window)
+    : async () => { throw new Error("Réseau indisponible"); };
   window.fetch = async function (url, opts = {}) {
     const path = String(url).replace(window.location.origin, "").split("?")[0];
     const handler = R[path];
@@ -2069,8 +4965,10 @@ const Stats = (() => {
     }
   }
 
-  function record(net) {
+  function record(net, game) {
     stats.rounds += 1;
+    stats.games = stats.games || {};
+    if (game) stats.games[game] = 1;
     if (net > stats.biggest) stats.biggest = net;
     if (net > 0) {
       stats.streak += 1;
@@ -2081,17 +4979,149 @@ const Stats = (() => {
     save();
   }
 
-  return { record, render };
+  return { record, render, data: () => stats };
 })();
 
-function finishRound(net) {
-  Stats.record(net);
+function finishRound(net, game) {
+  game = game || activeGame();
+  Stats.record(net, game);
+  Trophies.checkStats();
   if (net >= 500) {
     Sfx.bigWin();
     confetti(80);
   } else if (net > 0) Sfx.win();
   else if (net < 0) Sfx.lose();
+  maybePrize();
 }
+
+/* ---------- Trophées ---------- */
+
+const Trophies = (() => {
+  const KEY = "cql-trophies";
+  const DEFS = [
+    { id: "first", emoji: "🎂", name: "Première partie", desc: "Jouer un premier coup" },
+    { id: "streak5", emoji: "🔥", name: "En feu", desc: "5 victoires de suite" },
+    { id: "big1000", emoji: "💰", name: "Gros gain", desc: "Gagner 1000 jetons d'un coup" },
+    { id: "veteran", emoji: "🎖️", name: "Habitué", desc: "Jouer 100 coups" },
+    { id: "explorer", emoji: "🗺️", name: "Tour du casino", desc: "Essayer 8 jeux différents" },
+    { id: "jackpot", emoji: "🎰", name: "Jackpot", desc: "Gagner un jackpot à la machine à sous" },
+    { id: "natural", emoji: "🃏", name: "Blackjack naturel", desc: "Un 21 dès la donne" },
+    { id: "royal", emoji: "👑", name: "Main royale", desc: "Une quinte flush royale au poker" },
+    { id: "first_try", emoji: "🎯", name: "Du premier coup", desc: "Trouver le nombre de Jemo au 1er essai" },
+    { id: "memory_pro", emoji: "🧠", name: "Mémoire d'acier", desc: "Terminer un Memory entièrement" },
+    { id: "jockey", emoji: "🏇", name: "Trotteur d'or", desc: "Gagner une course de chevaux" },
+    { id: "loyal", emoji: "🎁", name: "Fidèle au casino", desc: "3 jours de bonus d'affilée" },
+    { id: "rich", emoji: "🏦", name: "Fort comme un banquier", desc: "Posséder 5000 jetons" },
+    { id: "scratch_jackpot", emoji: "🎟️", name: "Gratte-ciel", desc: "Trois 💎 au grattage (×50)" },
+    { id: "flipper_jackpot", emoji: "🕹️", name: "Roi du flipper", desc: "Jackpot au flipper (9+ bumpers)" },
+  ];
+
+  let unlocked;
+  try {
+    unlocked = new Set(JSON.parse(localStorage.getItem(KEY) || "[]"));
+  } catch {
+    unlocked = new Set();
+  }
+
+  function save() {
+    localStorage.setItem(KEY, JSON.stringify([...unlocked]));
+  }
+
+  function unlock(id) {
+    if (unlocked.has(id) || !DEFS.some((d) => d.id === id)) return false;
+    const def = DEFS.find((d) => d.id === id);
+    unlocked.add(id);
+    save();
+    toast(`${def.emoji} Trophée débloqué : ${def.name} !`);
+    Sfx.bigWin();
+    confetti(40);
+    Jemo.say("trophy", { name: def.name });
+    render();
+    return true;
+  }
+
+  function checkStats() {
+    const s = Stats.data();
+    if (s.rounds >= 1) unlock("first");
+    if (s.best >= 5) unlock("streak5");
+    if (s.biggest >= 1000) unlock("big1000");
+    if (s.rounds >= 100) unlock("veteran");
+    if (Object.keys(s.games || {}).length >= 8) unlock("explorer");
+  }
+
+  function render() {
+    const panel = document.getElementById("trophies-panel");
+    if (!panel) return;
+    panel.innerHTML = DEFS.map((d) => {
+      const got = unlocked.has(d.id);
+      return `<span class="trophy ${got ? "won" : "locked"}" title="${d.desc}">${d.emoji} ${d.name}</span>`;
+    }).join("");
+  }
+
+  return { unlock, checkStats, render, has: (id) => unlocked.has(id) };
+})();
+
+/* ---------- Petite boîte d'annonce (trophées, prix surprise) ---------- */
+
+function toast(text) {
+  const el = document.createElement("div");
+  el.className = "toast";
+  el.textContent = text;
+  document.body.appendChild(el);
+  setTimeout(() => el.classList.add("show"), 30);
+  setTimeout(() => {
+    el.classList.remove("show");
+    setTimeout(() => el.remove(), 400);
+  }, 4200);
+}
+
+/* ---------- Prix surprise : à certains moments, la maison gâte le joueur ---------- */
+
+function maybePrize() {
+  if (Stats.data().rounds < 4) return;
+  const last = Number(localStorage.getItem("cql-last-prize") || 0);
+  if (Date.now() - last < 5 * 60 * 1000) return;
+  const lucky = document.body.classList.contains("has-lucky");
+  if (Math.random() > (lucky ? 1 / 6 : 1 / 12)) return;
+  localStorage.setItem("cql-last-prize", String(Date.now()));
+  setTimeout(async () => {
+    try {
+      const data = await api("/api/prize");
+      toast(`🎁 Prix surprise : +${data.amount} jetons !`);
+      confetti(60);
+      Sfx.bigWin();
+      Jemo.say("prize", { amount: data.amount });
+    } catch {
+      /* jamais bruyant */
+    }
+  }, 1600);
+}
+
+/* ---------- Correcteur de bugs caché : journal silencieux, sans son ni écran ---------- */
+
+const BugLog = (() => {
+  const KEY = "cql-buglog";
+  let resynced = false;
+  function record(msg) {
+    try {
+      const log = JSON.parse(localStorage.getItem(KEY) || "[]");
+      log.push({ t: new Date().toISOString(), msg: String(msg).slice(0, 300) });
+      while (log.length > 20) log.shift();
+      localStorage.setItem(KEY, JSON.stringify(log));
+      if (log.length >= 3 && !resynced) {
+        resynced = true;
+        refreshBalance().catch(() => {});
+      }
+    } catch {
+      /* silencieux, toujours */
+    }
+  }
+  window.addEventListener("error", (e) => record(e.message));
+  window.addEventListener("unhandledrejection", (e) => record(e.reason));
+  return { record };
+})();
+
+const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
 /* Confettis en emojis purs (aucune image ni librairie) */
 function confetti(count = 60) {
@@ -2118,6 +5148,25 @@ const state = {
   roulette: { bet: 0, betType: null, value: null, variant: "eu", spinning: false },
   slots: { bet: 0, spinning: false },
   hilo: { bet: 0, phase: "idle" },
+  devine: { bet: 0, phase: "idle", history: [] },
+  des: { bet: 0, spinning: false },
+  golf: { bet: 0 },
+  plinko: { bet: 0 },
+  yams: { bet: 0 },
+  loto: { bet: 0 },
+  flip: { bet: 0, spinning: false },
+  chifoumi: { bet: 0 },
+  memory: { bet: 0, revealed: [], seen: {}, pending: [] },
+  chevaux: { bet: 0, horse: null, spinning: false },
+  crash: { bet: 0, target: "x2", spinning: false },
+  grattage: { bet: 0, spinning: false },
+  roue: { bet: 0 },
+  craps: { bet: 0 },
+  mines: { bet: 0 },
+  pflash: { bet: 0 },
+  defi7: { bet: 0 },
+  parimp: { bet: 0 },
+  flipper: { bet: 0, power: "moyenne" },
 };
 
 function authHeaders() {
@@ -2158,6 +5207,7 @@ async function api(path, body) {
     $("#balance").textContent = balance;
     if (data.diamonds !== undefined) renderVault(data);
     if (previousBalance > 0 && balance === 0) Jemo.say("broke");
+    if (balance >= 5000) Trophies.unlock("rich");
   }
   if (!data.ok) {
     throw new Error(data.error || "Erreur inattendue");
@@ -2176,7 +5226,13 @@ function msg(id, text) {
 }
 
 /* Préfixes des affichages de mise : ne jamais les deviner, ils diffèrent (blackjack → bj, etc.) */
-const BET_DISPLAY = { blackjack: "bj", baccarat: "bc", poker: "pk", roulette: "rl", slots: "sl", hilo: "hi" };
+const BET_DISPLAY = {
+  blackjack: "bj", baccarat: "bc", poker: "pk", roulette: "rl", slots: "sl", hilo: "hi",
+  devine: "dv", des: "dd", golf: "gf", plinko: "pl", yams: "ym",
+  loto: "lo", flip: "fl", chifoumi: "cf", memory: "mm", chevaux: "ch",
+  crash: "cr", grattage: "gr", roue: "rw", craps: "cp", mines: "mn",
+  pflash: "pf", defi7: "d7", parimp: "pi", flipper: "fp",
+};
 
 function setBet(game, amount) {
   state[game].bet = amount;
@@ -2184,7 +5240,13 @@ function setBet(game, amount) {
   if (display) display.textContent = amount;
 }
 
-const GAME_BY_PREFIX = { bj: "blackjack", bc: "baccarat", pk: "poker", rl: "roulette", sl: "slots", hl: "hilo" };
+const GAME_BY_PREFIX = {
+  bj: "blackjack", bc: "baccarat", pk: "poker", rl: "roulette", sl: "slots", hl: "hilo",
+  dv: "devine", dd: "des", gf: "golf", pl: "plinko", ym: "yams",
+  lo: "loto", fl: "flip", cf: "chifoumi", mm: "memory", ch: "chevaux",
+  cr: "crash", gr: "grattage", rw: "roue", cp: "craps", mn: "mines",
+  pf: "pflash", d7: "defi7", pi: "parimp", fp: "flipper",
+};
 
 function setupChips() {
   document.querySelectorAll(".controls").forEach((controls) => {
@@ -2200,7 +5262,16 @@ function setupChips() {
   });
 }
 
+function renderProfile(data) {
+  const el = $("#player-name");
+  if (!el) return;
+  window.__profile = { name: data.name || "", avatar: data.avatar || "" };
+  el.textContent = `${data.avatar || ""} ${data.name || ""}`.trim();
+  el.classList.toggle("hidden", !data.name);
+}
+
 function renderVault(data) {
+  renderProfile(data);
   $("#coffre").textContent = `💎${data.diamonds} 🪙${data.pieces}`;
   $("#bn-diamonds").textContent = data.diamonds;
   $("#bn-pieces").textContent = data.pieces;
@@ -2217,6 +5288,25 @@ async function refreshBalance() {
   $("#balance").textContent = balance;
   renderVault(data);
   renderShop(data);
+  initProfile(data);
+}
+
+const AVATARS = ["🦊", "🐯", "🐼", "🦄", "🐸", "🐙", "🦁", "🐨"];
+
+async function initProfile(data) {
+  renderProfile(data);
+  if (data.name || window.__profileAsked) return;
+  window.__profileAsked = true;
+  const name = prompt("Bienvenue au Casino Quest Live ! Quel est ton pseudo de joueur ? (annule pour passer)");
+  if (name === null) return;
+  try {
+    const avatar = AVATARS[Math.floor(Math.random() * AVATARS.length)];
+    const res = await api("/api/profile", { name, avatar });
+    renderProfile(res);
+    if (name.trim()) Jemo.say("profile_saved", { name: name.trim() });
+  } catch {
+    /* le profil peut attendre */
+  }
 }
 
 /* ---------- Blackjack ---------- */
@@ -2237,7 +5327,7 @@ function renderBlackjack(data) {
       blackjack: "BLACKJACK ! Payé 3:2 🎉",
     };
     msg("#bj-message", `${results[data.result] || ""} +${data.return} jetons (rejoue quand tu veux)`);
-    if (data.result === "blackjack") Jemo.say("blackjack_win");
+    if (data.result === "blackjack") { Jemo.say("blackjack_win"); Trophies.unlock("natural"); }
     else if (data.result === "win") Jemo.say("blackjack_win_simple");
     else if (data.result === "push") Jemo.say("blackjack_push");
     else Jemo.say("blackjack_lose");
@@ -2342,7 +5432,7 @@ async function pkDraw() {
     $("#pk-deal").classList.remove("hidden");
     $("#pk-draw").classList.add("hidden");
     msg("#pk-message", data.combination ? `${data.combination} ! +${data.payout} jetons 🎉` : "Aucune combinaison… retente !");
-    if (data.multiplier >= 250) Jemo.say("poker_royal");
+    if (data.multiplier >= 250) { Jemo.say("poker_royal"); Trophies.unlock("royal"); }
     else if (data.multiplier >= 25) Jemo.say("poker_big");
     else if (data.multiplier >= 6) Jemo.say("poker_good");
     else if (data.multiplier >= 1) Jemo.say("poker_small");
@@ -2578,6 +5668,7 @@ async function slSpin() {
       if (jackpot) {
         confetti(140);
         Jemo.say("slots_jackpot");
+        Trophies.unlock("jackpot");
       } else {
         confetti(35);
         Jemo.say("slots_win");
@@ -2696,8 +5787,15 @@ function renderShop(data) {
 function applyOwnedItems(items) {
   document.body.classList.toggle("theme-gold", items.includes("theme_or"));
   document.body.classList.toggle("theme-neon", items.includes("theme_neon"));
+  document.body.classList.toggle("theme-minuit", items.includes("theme_minuit"));
+  document.body.classList.toggle("theme-aurore", items.includes("theme_aurore"));
+  document.body.classList.toggle("dice-gold", items.includes("des_dore"));
+  document.body.classList.toggle("has-lucky", items.includes("porte_bonheur"));
   const face = document.querySelector(".jemo-face");
-  if (face) face.textContent = items.includes("couronne_jemo") ? "👑" : "🎩";
+  if (face) {
+    face.classList.toggle("crowned", items.includes("couronne_jemo"));
+    face.classList.toggle("lucky", items.includes("porte_bonheur"));
+  }
 }
 
 async function loadShop() {
@@ -2724,6 +5822,1206 @@ async function shopBuy(itemId) {
     msg("#sh-message", e.message);
   }
 }
+
+/* ---------- Devine le chiffre ---------- */
+
+async function dvStart() {
+  if (!state.devine.bet) return msg("#dv-message", "Choisis d'abord une mise.");
+  try {
+    const data = await api("/api/devine/start", { bet: state.devine.bet });
+    state.devine.phase = "play";
+    state.devine.history = [];
+    $("#dv-history").innerHTML = "";
+    $("#dv-face").textContent = "🤔";
+    $("#dv-start").classList.add("hidden");
+    $("#dv-guess").classList.remove("hidden");
+    msg("#dv-message", "Jemo a choisi son nombre… à toi de le trouver !");
+    $("#dv-input").value = "";
+    $("#dv-input").focus();
+  } catch (e) {
+    msg("#dv-message", e.message);
+  }
+}
+
+function renderDevineHistory() {
+  $("#dv-history").innerHTML = state.devine.history
+    .map(
+      ([n, h]) =>
+        `<span class="devine-chip">${n} → ${h === "egal" ? "🎉" : h === "plus_haut" ? "⬆️ plus haut" : "⬇️ plus bas"}</span>`,
+    )
+    .join("");
+}
+
+async function dvGuess() {
+  const value = Number($("#dv-input").value);
+  if (!value) return msg("#dv-message", "Tape un nombre entre 1 et 50 !");
+  try {
+    const data = await api("/api/devine/guess", { value });
+    $("#dv-input").value = "";
+    state.devine.history.push([value, data.hint]);
+    renderDevineHistory();
+    if (data.phase === "done") {
+      $("#dv-guess").classList.add("hidden");
+      $("#dv-start").classList.remove("hidden");
+      if (data.won) {
+        $("#dv-face").textContent = "😲";
+        msg("#dv-message", `Trouvé : c'était ${data.target} ! +${data.return} jetons 🎉`);
+        confetti(60);
+        Jemo.say("devine_win");
+        if (state.devine.history.length === 1) Trophies.unlock("first_try");
+      } else {
+        $("#dv-face").textContent = "😏";
+        msg("#dv-message", `Raté ! Le nombre était ${data.target}.`);
+        Jemo.say("devine_lose");
+      }
+      finishRound(data.return - state.devine.bet);
+    } else {
+      $("#dv-face").textContent = data.hint === "plus_haut" ? "⬆️" : "⬇️";
+      msg("#dv-message", data.hint === "plus_haut" ? "C'est PLUS HAUT !" : "C'est PLUS BAS !");
+      Sfx.chip();
+    }
+  } catch (e) {
+    msg("#dv-message", e.message);
+  }
+}
+
+/* ---------- Duel de dés ---------- */
+
+const DICE_FACES = ["⚀", "⚁", "⚂", "⚃", "⚄", "⚅"];
+
+async function ddRoll() {
+  if (!state.des.bet) return msg("#dd-message", "Choisis d'abord une mise.");
+  if (state.des.spinning) return;
+  state.des.spinning = true;
+  const mine = $("#dd-player");
+  const theirs = $("#dd-jemo");
+  mine.innerHTML = '<span class="die rolling">🎲</span><span class="die rolling">🎲</span>';
+  theirs.innerHTML = '<span class="die rolling">🎲</span><span class="die rolling">🎲</span>';
+  try {
+    const data = await api("/api/des/play", { amount: state.des.bet });
+    await sleep(800);
+    mine.innerHTML = data.player.map((v) => `<span class="die">${DICE_FACES[v - 1]}</span>`).join("");
+    theirs.innerHTML = data.jemo.map((v) => `<span class="die">${DICE_FACES[v - 1]}</span>`).join("");
+    $("#dd-player-total").textContent = data.playerTotal;
+    $("#dd-jemo-total").textContent = data.jemoTotal;
+    const lines = {
+      win: `Gagné ! +${data.payout} jetons 🎉`,
+      lose: "Jemo l'emporte… retente ta chance !",
+      push: "Égalité, mise remboursée.",
+    };
+    msg("#dd-message", lines[data.result]);
+    if (data.result === "win") {
+      Jemo.say("des_win");
+      Sfx.win();
+    } else if (data.result === "push") {
+      Jemo.say("des_push");
+    } else {
+      Jemo.say("des_lose");
+      Sfx.lose();
+    }
+    finishRound(data.payout - state.des.bet);
+  } catch (e) {
+    msg("#dd-message", e.message);
+  } finally {
+    state.des.spinning = false;
+  }
+}
+
+/* ---------- Solitaire Casino (Golf) ---------- */
+
+function renderGolf(data) {
+  state.golf = { ...state.golf, ...data };
+  $("#gf-waste").innerHTML = cardHTML(data.waste);
+  $("#gf-stock-count").textContent = data.stock;
+  $("#gf-cleared").textContent = data.cleared;
+  $("#gf-potential").textContent = data.potential;
+  const cols = $("#gf-columns");
+  cols.innerHTML = "";
+  data.columns.forEach((pile, ci) => {
+    const col = document.createElement("div");
+    col.className = "golf-col";
+    col.dataset.col = ci;
+    col.innerHTML = pile.map((c, i) => cardHTML(c, i === pile.length - 1 ? "golf-top" : "golf-buried")).join("");
+    cols.appendChild(col);
+  });
+  $("#gf-cashout").classList.toggle("hidden", !(data.cleared > 0 && data.phase === "play"));
+  $("#gf-start").classList.toggle("hidden", data.phase === "play");
+}
+
+async function gfStart() {
+  if (!state.golf.bet) return msg("#gf-message", "Choisis d'abord une mise.");
+  try {
+    const data = await api("/api/golf/start", { bet: state.golf.bet });
+    Sfx.card();
+    renderGolf(data);
+    msg("#gf-message", "Touche la carte du haut d'une colonne (±1 sur la carte visible) !");
+  } catch (e) {
+    msg("#gf-message", e.message);
+  }
+}
+
+async function gfAction(payload) {
+  try {
+    const data = await api("/api/golf/play", payload);
+    if (data.phase === "done") {
+      msg("#gf-message", `Encaissé : +${data.return} jetons 🎉`);
+      finishRound(data.return - state.golf.bet);
+    } else if (payload.action === "stock") {
+      msg("#gf-message", "Nouvelle carte visible ! Cherche une suite.");
+    } else {
+      msg("#gf-message", "Carte jouée ! Continue la suite ou encaisse.");
+    }
+    Sfx.card();
+    renderGolf({ ...state.golf, ...data });
+  } catch (e) {
+    msg("#gf-message", e.message);
+  }
+}
+
+/* ---------- Plinko ---------- */
+
+function buildPlinko() {
+  const board = $("#pl-board");
+  if (!board || board.children.length) return;
+  const rows = document.createElement("div");
+  rows.className = "plinko-rows";
+  for (let r = 0; r < 8; r++) {
+    const row = document.createElement("div");
+    row.className = "plinko-row";
+    for (let p = 0; p < r + 3; p++) {
+      const peg = document.createElement("span");
+      peg.className = "peg";
+      row.appendChild(peg);
+    }
+    rows.appendChild(row);
+  }
+  const buckets = document.createElement("div");
+  buckets.className = "plinko-buckets";
+  [15, 4, 1, 0.5, 0.2, 0.5, 1, 4, 15].forEach((m, i) => {
+    const b = document.createElement("span");
+    b.className = "bucket" + (i === 0 || i === 8 ? " edge" : i === 4 ? " center" : "");
+    b.textContent = `×${String(m).replace(".", ",")}`;
+    buckets.appendChild(b);
+  });
+  board.appendChild(rows);
+  board.appendChild(buckets);
+}
+
+async function animatePlinko(path) {
+  const board = $("#pl-board");
+  const rows = board.querySelector(".plinko-rows");
+  const ball = document.createElement("span");
+  ball.className = "plinko-ball";
+  board.appendChild(ball);
+  let x = 0.5;
+  for (let i = 0; i < path.length; i++) {
+    x += path[i] ? 1 / (i + 4) : -1 / (i + 4);
+    x = Math.max(0.05, Math.min(0.95, x));
+    ball.style.left = `calc(${x * 100}% - 9px)`;
+    ball.style.top = `${((i + 1) / (path.length + 1)) * 76}%`;
+    await sleep(150);
+  }
+  const bucketIndex = path.reduce((a, b) => a + b, 0);
+  const bucket = board.querySelectorAll(".bucket")[bucketIndex];
+  bucket.classList.add("hit");
+  ball.style.left = `calc(${((bucketIndex + 0.5) / 9) * 100}% - 9px)`;
+  ball.style.top = "80%";
+  await sleep(400);
+  ball.remove();
+  setTimeout(() => bucket.classList.remove("hit"), 1600);
+}
+
+async function plDrop() {
+  if (!state.plinko.bet) return msg("#pl-message", "Choisis d'abord une mise.");
+  if (state.plinko.spinning) return;
+  state.plinko.spinning = true;
+  try {
+    const data = await api("/api/plinko/drop", { amount: state.plinko.bet });
+    Sfx.spin();
+    await animatePlinko(data.path);
+    const edge = data.bucket === 0 || data.bucket === 8;
+    msg("#pl-message", data.payout > state.plinko.bet ? `Atterri en ×${String(data.mult).replace(".", ",")} ! +${data.payout} jetons 🎉` : `×${String(data.mult).replace(".", ",")}… ${data.payout > 0 ? `+${data.payout} jetons` : "perdu !"}`);
+    if (edge) {
+      confetti(90);
+      Jemo.say("plinko_edge");
+    } else if (data.payout > state.plinko.bet) Jemo.say("plinko_win");
+    else Jemo.say("plinko_lose");
+    finishRound(data.payout - state.plinko.bet);
+  } catch (e) {
+    msg("#pl-message", e.message);
+  } finally {
+    state.plinko.spinning = false;
+  }
+}
+
+/* ---------- Yam's Express ---------- */
+
+async function ymRoll() {
+  if (!state.yams.bet) return msg("#ym-message", "Choisis d'abord une mise.");
+  if (state.yams.spinning) return;
+  state.yams.spinning = true;
+  const area = $("#ym-dice");
+  area.classList.add("rolling");
+  try {
+    const data = await api("/api/yams/roll", { amount: state.yams.bet });
+    const timer = setInterval(() => {
+      area.innerHTML = [0, 1, 2, 3, 4].map(() => `<span class="die">${DICE_FACES[Math.floor(Math.random() * 6)]}</span>`).join("");
+    }, 90);
+    await sleep(800);
+    clearInterval(timer);
+    area.classList.remove("rolling");
+    area.innerHTML = data.dice.map((v) => `<span class="die">${DICE_FACES[v - 1]}</span>`).join("");
+    msg("#ym-message", data.combination ? `${data.combination} ! ×${data.mult} — +${data.payout} jetons 🎉` : "Aucune combinaison… relance !");
+    if (data.mult >= 10) {
+      confetti(90);
+      Jemo.say("yams_big");
+    } else if (data.won) Jemo.say("yams_win");
+    else Jemo.say("yams_lose");
+    finishRound(data.payout - state.yams.bet);
+  } catch (e) {
+    area.classList.remove("rolling");
+    msg("#ym-message", e.message);
+  } finally {
+    state.yams.spinning = false;
+  }
+}
+
+/* ---------- Loto Express ---------- */
+
+function buildLoto() {
+  const grid = $("#lo-grid");
+  if (!grid || grid.children.length) return;
+  for (let n = 1; n <= 30; n++) {
+    const b = document.createElement("button");
+    b.className = "loto-num";
+    b.textContent = n;
+    b.dataset.n = n;
+    grid.appendChild(b);
+  }
+  grid.addEventListener("click", (e) => {
+    const b = e.target.closest(".loto-num");
+    if (!b) return;
+    const picked = grid.querySelectorAll(".picked:not(.drawn)");
+    if (!b.classList.contains("picked") && picked.length >= 5) return;
+    b.classList.toggle("picked");
+    Sfx.chip();
+    const count = grid.querySelectorAll(".picked").length;
+    $("#lo-play").disabled = count !== 5;
+    msg("#lo-message", count === 5 ? "Cinq numéros, parfait ! Lance le tirage." : `${count}/5 numéros choisis.`);
+  });
+}
+
+async function loPlay() {
+  const picks = [...document.querySelectorAll("#lo-grid .picked")].map((b) => Number(b.dataset.n));
+  if (picks.length !== 5) return msg("#lo-message", "Il faut exactement 5 numéros.");
+  try {
+    const data = await api("/api/loto/play", { picks, amount: state.loto.bet });
+    document.querySelectorAll("#lo-grid .loto-num").forEach((b) => {
+      const n = Number(b.dataset.n);
+      b.classList.remove("picked");
+      if (data.drawn.includes(n)) b.classList.add("drawn");
+      if (picks.includes(n) && data.drawn.includes(n)) b.classList.add("hit");
+    });
+    $("#lo-drawn").textContent = `Tirage : ${data.drawn.join(" · ")} — ${data.hits} bon(s) !`;
+    if (data.won) {
+      msg("#lo-message", `${data.hits} bons numéros ! +${data.payout} jetons 🎉`);
+      Jemo.say("loto_win");
+      if (data.hits >= 4) {
+        confetti(120);
+        Jemo.say("big_win", { amount: data.payout });
+      }
+    } else {
+      msg("#lo-message", `Seulement ${data.hits} bon(s)… retente ta chance !`);
+      Jemo.say("loto_lose");
+    }
+    finishRound(data.payout - state.loto.bet);
+  } catch (e) {
+    msg("#lo-message", e.message);
+  }
+}
+
+/* ---------- Pile ou Face ---------- */
+
+async function flipPlay(choice) {
+  if (!state.flip.bet) return msg("#fl-message", "Choisis d'abord une mise.");
+  if (state.flip.spinning) return;
+  state.flip.spinning = true;
+  const coin = $("#fl-coin");
+  coin.classList.add("flipping");
+  try {
+    const data = await api("/api/flip/play", { choice, amount: state.flip.bet });
+    await sleep(900);
+    coin.classList.remove("flipping");
+    coin.textContent = data.side === "pile" ? "PILE" : "FACE";
+    if (data.won) {
+      msg("#fl-message", `Gagné ! +${data.payout} jetons 🎉`);
+      Jemo.say("flip_win");
+      Sfx.win();
+    } else {
+      msg("#fl-message", `C'était ${data.side}… retente ta chance !`);
+      Jemo.say("flip_lose");
+      Sfx.lose();
+    }
+    finishRound(data.payout - state.flip.bet);
+  } catch (e) {
+    coin.classList.remove("flipping");
+    msg("#fl-message", e.message);
+  } finally {
+    state.flip.spinning = false;
+  }
+}
+
+/* ---------- Chifoumi contre Jemo ---------- */
+
+const RPS_EMOJI = { pierre: "✊", feuille: "✋", ciseaux: "✌️" };
+
+async function cfPlay(move) {
+  if (!state.chifoumi.bet) return msg("#cf-message", "Choisis d'abord une mise.");
+  try {
+    const data = await api("/api/chifoumi/play", { move, amount: state.chifoumi.bet });
+    $("#cf-player").textContent = RPS_EMOJI[data.player];
+    $("#cf-jemo").textContent = RPS_EMOJI[data.jemo];
+    const lines = { win: `Tu gagnes ! +${data.payout} jetons 🎉`, lose: "Jemo gagne ce coup…", push: "Égalité, mise remboursée." };
+    msg("#cf-message", lines[data.result]);
+    if (data.result === "win") {
+      Jemo.say("chifoumi_win");
+      Sfx.win();
+    } else if (data.result === "push") Jemo.say("chifoumi_push");
+    else {
+      Jemo.say("chifoumi_lose");
+      Sfx.lose();
+    }
+    finishRound(data.payout - state.chifoumi.bet);
+  } catch (e) {
+    msg("#cf-message", e.message);
+  }
+}
+
+/* ---------- Memory ---------- */
+
+function renderMemory() {
+  const grid = $("#mm-grid");
+  const mem = state.memory;
+  grid.innerHTML = "";
+  for (let i = 0; i < 12; i++) {
+    const up = (mem.revealed && mem.revealed[i]) || mem.pending.includes(i);
+    const div = document.createElement("button");
+    div.className = "mem-card" + (up ? " up" : "");
+    div.dataset.index = i;
+    div.innerHTML = up && mem.seen[i] ? cardHTML(mem.seen[i]) : '<span class="mem-back">❔</span>';
+    grid.appendChild(div);
+  }
+  $("#mm-pairs").textContent = mem.pairs || 0;
+  $("#mm-potential").textContent = Math.floor((mem.bet || 0) * ((mem.pairs || 0) / 3));
+}
+
+async function mmStart() {
+  if (!state.memory.bet) return msg("#mm-message", "Choisis d'abord une mise.");
+  try {
+    const data = await api("/api/memory/start", { bet: state.memory.bet });
+    Sfx.card();
+    state.memory = { bet: state.memory.bet, revealed: data.revealed, seen: {}, pending: [], pairs: 0, phase: "play" };
+    renderMemory();
+    msg("#mm-message", "Retourne deux cartes : même rang = paire !");
+  } catch (e) {
+    msg("#mm-message", e.message);
+  }
+}
+
+async function mmPick(index) {
+  if (!state.memory.phase || state.memory.phase !== "play") return;
+  if (state.memory.pending.length >= 2) return;
+  if (state.memory.revealed[index]) return;
+  try {
+    const data = await api("/api/memory/pick", { index });
+    Sfx.card();
+    state.memory.seen[data.first] = data.card;
+    if (data.second !== undefined) state.memory.seen[data.second] = data.card;
+    state.memory.revealed = data.revealed;
+    state.memory.pairs = data.pairs !== undefined ? data.pairs : state.memory.pairs;
+    if (data.phase === "done") {
+      state.memory.phase = "done";
+      state.memory.pending = [data.first, data.second];
+      renderMemory();
+      msg("#mm-message", `Toutes les paires ! +${data.return} jetons 🏆`);
+      confetti(100);
+      Jemo.say("memory_win");
+      Trophies.unlock("memory_pro");
+      finishRound(data.return - state.memory.bet);
+      $("#mm-start").classList.remove("hidden");
+      $("#mm-cashout").classList.add("hidden");
+      setTimeout(() => {
+        state.memory.pending = [];
+        renderMemory();
+      }, 1200);
+      return;
+    }
+    if (data.matched) {
+      state.memory.pending = [];
+      renderMemory();
+      msg("#mm-message", `Paire trouvée ! ${state.memory.pairs}/6 — continue ou encaisse.`);
+      $("#mm-cashout").classList.remove("hidden");
+    } else if (data.second !== undefined) {
+      state.memory.pending = [data.first, data.second];
+      renderMemory();
+      msg("#mm-message", "Pas de paie… les cartes se retournent.");
+      setTimeout(() => {
+        state.memory.pending = [];
+        renderMemory();
+      }, 900);
+    } else {
+      state.memory.pending = [data.first];
+      renderMemory();
+    }
+  } catch (e) {
+    msg("#mm-message", e.message);
+  }
+}
+
+async function mmCashout() {
+  try {
+    const data = await api("/api/memory/cashout");
+    state.memory.phase = "done";
+    $("#mm-start").classList.remove("hidden");
+    $("#mm-cashout").classList.add("hidden");
+    msg("#mm-message", `Encaissé : +${data.return} jetons 💰`);
+    Jemo.say("memory_cashout");
+    finishRound(data.return - state.memory.bet);
+  } catch (e) {
+    msg("#mm-message", e.message);
+  }
+}
+
+/* ---------- Course de chevaux ---------- */
+
+const HORSE_EMOJIS = ["🐎", "🏇", "🦄", "🐴", "🐗", "🐢"];
+
+function buildTrack() {
+  const track = $("#ch-track");
+  if (!track || track.children.length) return;
+  for (let i = 0; i < 6; i++) {
+    const lane = document.createElement("div");
+    lane.className = "race-lane";
+    lane.dataset.horse = i + 1;
+    lane.innerHTML = `<span class="race-num">${i + 1}</span><span class="race-horse">${HORSE_EMOJIS[i]}</span><span class="race-finish">🏁</span>`;
+    track.appendChild(lane);
+  }
+}
+
+function selectHorse(num) {
+  state.chevaux.horse = num;
+  document.querySelectorAll(".race-lane").forEach((l) => l.classList.toggle("mine", Number(l.dataset.horse) === num));
+  $("#ch-race").disabled = false;
+  msg("#ch-message", `Cheval n°${num} sélectionné ! Mise et course !`);
+  Sfx.chip();
+}
+
+async function chRace() {
+  if (state.chevaux.spinning) return;
+  if (!state.chevaux.bet) return msg("#ch-message", "Choisis d'abord une mise.");
+  if (!state.chevaux.horse) return msg("#ch-message", "Touche une ligne pour choisir ton cheval !");
+  state.chevaux.spinning = true;
+  try {
+    const data = await api("/api/horses/race", { horse: state.chevaux.horse, amount: state.chevaux.bet });
+    const lanes = document.querySelectorAll(".race-lane");
+    lanes.forEach((l) => l.classList.remove("winner"));
+    for (const snap of data.snapshots) {
+      snap.forEach((pos, i) => {
+        lanes[i].querySelector(".race-horse").style.left = `calc(${(Math.min(pos, 12) / 12) * 84}%)`;
+      });
+      await sleep(160);
+    }
+    lanes[data.winner - 1].classList.add("winner");
+    if (data.won) {
+      msg("#ch-message", `Le n°${data.winner} gagne : c'est ton cheval ! +${data.payout} jetons 🏆`);
+      confetti(80);
+      Jemo.say("horses_win");
+      Trophies.unlock("jockey");
+    } else {
+      msg("#ch-message", `Le n°${data.winner} gagne la course… retente !`);
+      Jemo.say("horses_lose");
+    }
+    finishRound(data.payout - state.chevaux.bet);
+  } catch (e) {
+    msg("#ch-message", e.message);
+  } finally {
+    state.chevaux.spinning = false;
+  }
+}
+
+/* ---------- Menu des jeux, plein écran, trophées ---------- */
+
+const GAMES_LIST = [
+  { id: "blackjack", emoji: "\u2660\ufe0f", name: "Blackjack", color: "#1f6f54" },
+  { id: "baccarat", emoji: "\u{1F0A6}", name: "Baccarat", color: "#2b5ea7" },
+  { id: "poker", emoji: "\u2660\ufe0f", name: "Poker vid\u00e9o", color: "#5a2a82" },
+  { id: "roulette", emoji: "\u{1F3A1}", name: "Roulette", color: "#8f1d2c" },
+  { id: "duel", emoji: "\u2694\ufe0f", name: "Duel contre Jemo", color: "#b7791f" },
+  { id: "slots", emoji: "\u{1F3B0}", name: "Machine \u00e0 sous", color: "#c05621" },
+  { id: "hilo", emoji: "\u2B06\uFE0F", name: "Hi-Lo", color: "#2c7a7b" },
+  { id: "devine", emoji: "\u{1F522}", name: "Devine le chiffre", color: "#3757c4" },
+  { id: "des", emoji: "\u2684", name: "Duel de d\u00e9s", color: "#9c2b2b" },
+  { id: "golf", emoji: "\u26F3", name: "Solitaire Golf", color: "#2f855a" },
+  { id: "plinko", emoji: "\u{1F53B}", name: "Plinko", color: "#6b46c1" },
+  { id: "yams", emoji: "\u{1F3B2}", name: "Yam's Express", color: "#b83280" },
+  { id: "loto", emoji: "\u{1F3B1}", name: "Loto Express", color: "#d69e2e" },
+  { id: "flip", emoji: "\u{1FA99}", name: "Pile ou Face", color: "#718096" },
+  { id: "chifoumi", emoji: "\u2702\uFE0F", name: "Chifoumi", color: "#319795" },
+  { id: "memory", emoji: "\u{1F9E0}", name: "Memory", color: "#dd6b20" },
+  { id: "chevaux", emoji: "\u{1F3C7}", name: "Course de chevaux", color: "#975a16" },
+  { id: "crash", emoji: "\u{1F680}", name: "Crash", color: "#e53e3e" },
+  { id: "grattage", emoji: "\u{1F39F}\uFE0F", name: "Grattage", color: "#d53f8c" },
+  { id: "roue", emoji: "\u{1F3A1}", name: "Roue de la fortune", color: "#805ad5" },
+  { id: "craps", emoji: "\u{1F3AF}", name: "Craps", color: "#2c5282" },
+  { id: "mines", emoji: "\u{1F4A3}", name: "Mines", color: "#4a5568" },
+  { id: "pflash", emoji: "\u{1F0CF}", name: "Poker flash", color: "#22543d" },
+  { id: "defi7", emoji: "7\u20E3", name: "D\u00e9fi 7", color: "#c05621" },
+  { id: "parimp", emoji: "\u{1F522}", name: "Pair ou impair", color: "#3182ce" },
+  { id: "flipper", emoji: "\u{1F579}\uFE0F", name: "Flipper", color: "#9b2c2c" },
+  { id: "banque", emoji: "\u{1F3E6}", name: "Banque", color: "#276749" },
+  { id: "boutique", emoji: "\u{1F6CD}\uFE0F", name: "Boutique", color: "#553c9a" },
+];
+
+function buildGamesMenu() {
+  const grid = $("#games-grid");
+  if (!grid || grid.children.length) return;
+  grid.innerHTML = GAMES_LIST.map(
+    (g) => `<button class="games-menu-item" data-game="${g.id}" style="--c:${g.color || "#1f6f54"}"><span class="gm-emoji">${g.emoji}</span><span>${g.name}</span></button>`,
+  ).join("");
+  grid.addEventListener("click", (e) => {
+    const item = e.target.closest(".games-menu-item");
+    if (!item) return;
+    const tab = document.querySelector(`.tab[data-game="${item.dataset.game}"]`);
+    if (tab) tab.click();
+    toggleGamesMenu(false);
+    Sfx.chip();
+  });
+}
+
+function toggleGamesMenu(force) {
+  const menu = $("#games-menu");
+  if (!menu) return;
+  menu.classList.toggle("hidden", force !== undefined ? !force : undefined);
+  if (force === false) menu.classList.add("hidden");
+}
+
+function toggleFullscreen() {
+  if (document.fullscreenElement) {
+    document.exitFullscreen().catch(() => {});
+  } else if (document.documentElement.requestFullscreen) {
+    document.documentElement.requestFullscreen().catch(() => {});
+  }
+}
+
+document.querySelectorAll(".tab").forEach((tab) => {
+  tab.addEventListener("click", () => {
+    if (tab.dataset.game === "golf" && !state.golf.columns) msg("#gf-message", "Choisis ta mise et distribue pour jouer !");
+    if (tab.dataset.game === "memory" && !state.memory.revealed.length) msg("#mm-message", "Choisis ta mise et distribue pour jouer !");
+  });
+});
+
+$("#btn-menu").addEventListener("click", () => {
+  buildGamesMenu();
+  toggleGamesMenu();
+});
+$("#games-menu-close").addEventListener("click", () => toggleGamesMenu(false));
+$("#games-menu").addEventListener("click", (e) => {
+  if (e.target.id === "games-menu") toggleGamesMenu(false);
+});
+$("#btn-fullscreen").addEventListener("click", toggleFullscreen);
+$("#btn-trophies").addEventListener("click", () => {
+  Trophies.render();
+  $("#trophies-panel").classList.toggle("hidden");
+});
+
+$("#dv-start").addEventListener("click", dvStart);
+$("#dv-guess").addEventListener("click", dvGuess);
+$("#dv-input").addEventListener("keydown", (e) => {
+  if (e.key === "Enter") {
+    e.preventDefault();
+    if (!$("#dv-guess").classList.contains("hidden")) dvGuess();
+    else dvStart();
+  }
+});
+
+$("#dd-roll").addEventListener("click", ddRoll);
+$("#gf-start").addEventListener("click", gfStart);
+$("#gf-cashout").addEventListener("click", () => gfAction({ action: "cashout" }));
+$("#gf-stock").addEventListener("click", () => gfAction({ action: "stock" }));
+$("#gf-columns").addEventListener("click", (e) => {
+  const col = e.target.closest(".golf-col");
+  if (!col || !state.golf.columns) return;
+  gfAction({ col: Number(col.dataset.col) });
+});
+$("#pl-drop").addEventListener("click", plDrop);
+$("#ym-roll").addEventListener("click", ymRoll);
+$("#lo-play").addEventListener("click", loPlay);
+$("#fl-pile").addEventListener("click", () => flipPlay("pile"));
+$("#fl-face").addEventListener("click", () => flipPlay("face"));
+document.querySelectorAll(".rps-btn").forEach((b) => b.addEventListener("click", () => cfPlay(b.dataset.move)));
+$("#mm-start").addEventListener("click", mmStart);
+$("#mm-cashout").addEventListener("click", mmCashout);
+$("#mm-grid").addEventListener("click", (e) => {
+  const card = e.target.closest(".mem-card");
+  if (card) mmPick(Number(card.dataset.index));
+});
+$("#ch-race").addEventListener("click", chRace);
+$("#ch-track").addEventListener("click", (e) => {
+  const lane = e.target.closest(".race-lane");
+  if (lane) selectHorse(Number(lane.dataset.horse));
+});
+
+$("#player-name").addEventListener("click", async () => {
+  const profile = window.__profile || {};
+  if (!profile.name) return;
+  const current = AVATARS.indexOf(profile.avatar);
+  const avatar = AVATARS[(current + 1) % AVATARS.length];
+  try {
+    const res = await api("/api/profile", { name: profile.name, avatar });
+    renderProfile(res);
+    Sfx.chip();
+  } catch {
+    /* silencieux */
+  }
+});
+
+buildPlinko();
+buildLoto();
+buildTrack();
+Trophies.render();
+
+
+/* ---------- Mini-jeux casino-v2 + Flipper (graphismes & animations) ---------- */
+
+/* ===== Crash — la fusée 🚀 ===== */
+
+async function crLaunch() {
+  if (state.crash.spinning) return;
+  if (!state.crash.bet) return msg("#cr-message", T("Choisis d'abord une mise."));
+  state.crash.spinning = true;
+  const bet = state.crash.bet;
+  const rocket = $("#cr-rocket");
+  const boom = $("#cr-boom");
+  const multEl = $("#cr-mult");
+  rocket.classList.remove("hidden");
+  boom.classList.add("hidden");
+  rocket.style.bottom = "6%";
+  multEl.textContent = "×1.00";
+  multEl.classList.remove("crash-won", "crash-lost");
+  msg("#cr-message", T("Décollage… le multiplicateur grimpe !"));
+  Sfx.spin();
+  let data;
+  try {
+    data = await api("/api/crash/play", { amount: bet, target: state.crash.target || "x2" });
+  } catch (e) {
+    state.crash.spinning = false;
+    return msg("#cr-message", e.message);
+  }
+  const goal = Math.min(data.crash_at, data.target);
+  const riseMs = 1400;
+  const steps = Math.max(8, Math.round(riseMs / 35));
+  for (let i = 1; i <= steps; i++) {
+    const m = 1 + (goal - 1) * (i / steps);
+    multEl.textContent = `×${m.toFixed(2)}`;
+    rocket.style.bottom = `${6 + Math.min(84, ((m - 1) / (data.target - 1)) * 80)}%`;
+    await sleep(35);
+  }
+  if (data.survived) {
+    multEl.textContent = `×${data.target.toFixed(2)}`;
+    multEl.classList.add("crash-won");
+    msg("#cr-message", T(`La fusée a tenu ! Objectif ×${data.target} atteint : +${data.payout} 🎩`));
+    confetti(50);
+    Sfx.bigWin();
+    Jemo.say("crash_win", { target: data.target });
+    finishRound(data.payout - bet, "crash");
+  } else {
+    multEl.textContent = `×${data.crash_at.toFixed(2)}`;
+    multEl.classList.add("crash-lost");
+    rocket.classList.add("hidden");
+    boom.classList.remove("hidden");
+    boom.style.bottom = rocket.style.bottom;
+    boom.classList.add("explosion");
+    Sfx.lose();
+    Jemo.say("crash_boom");
+    msg("#cr-message", T("💥 Explosion ! La fusée a lâché avant ton objectif…"));
+    finishRound(-bet, "crash");
+    setTimeout(() => boom.classList.add("hidden"), 2200);
+  }
+  state.crash.spinning = false;
+}
+
+document.querySelectorAll(".crash-target").forEach((btn) => {
+  btn.addEventListener("click", () => {
+    document.querySelectorAll(".crash-target").forEach((b) => b.classList.remove("selected"));
+    btn.classList.add("selected");
+    state.crash.target = btn.dataset.target;
+    Sfx.chip();
+  });
+});
+
+/* ===== Grattage — 3 cases à gratter 🎟️ ===== */
+
+let grPending = null;
+
+async function grBuy() {
+  if (state.grattage.spinning) return;
+  if (!state.grattage.bet) return msg("#gr-message", T("Choisis d'abord une mise."));
+  state.grattage.spinning = true;
+  grPending = null;
+  for (let i = 0; i < 3; i++) {
+    $(`#gr-val-${i}`).textContent = "❓";
+    $(`#gr-val-${i}`).parentElement.classList.remove("revealed", "winning");
+  }
+  msg("#gr-message", T("Ticket acheté ! Gratte les 3 cases en les touchant…"));
+  Sfx.chip();
+  try {
+    const data = await api("/api/scratch/play", { amount: state.grattage.bet });
+    grPending = data;
+    data.symbols.forEach((sym, i) => {
+      $(`#gr-val-${i}`).dataset.symbol = sym;
+    });
+  } catch (e) {
+    state.grattage.spinning = false;
+    return msg("#gr-message", e.message);
+  }
+  state.grattage.spinning = false;
+}
+
+function grReveal(index) {
+  const value = $(`#gr-val-${index}`);
+  const cardEl = value.parentElement;
+  if (!grPending || value.textContent !== "❓") return;
+  cardEl.classList.add("revealed");
+  value.textContent = value.dataset.symbol || "❓";
+  Sfx.card();
+  const revealed = document.querySelectorAll("#game-grattage .scratch-card.revealed").length;
+  if (revealed < 3) return;
+  const d = grPending;
+  grPending = null;
+  if (d.won) {
+    document.querySelectorAll("#game-grattage .scratch-card").forEach((c) => c.classList.add("winning"));
+    confetti(40);
+    Sfx.win();
+    if (d.mult >= 50) {
+      Jemo.say("scratch_jackpot");
+      Trophies.unlock("scratch_jackpot");
+    } else {
+      Jemo.say("scratch_win");
+    }
+    msg("#gr-message", T(`Gagné ! 3×${d.symbols[0]} = mise ×${d.mult} : +${d.payout} 🎩`));
+  } else {
+    Jemo.say("scratch_lose");
+    Sfx.lose();
+    msg("#gr-message", T("Pas de combinaison… Retente ta chance avec un nouveau ticket !"));
+  }
+  finishRound(d.payout - state.grattage.bet, "grattage");
+}
+
+$("#game-grattage").addEventListener("click", (e) => {
+  const card = e.target.closest(".scratch-card");
+  if (card) {
+    const idx = Array.from(document.querySelectorAll("#game-grattage .scratch-card")).indexOf(card);
+    grReveal(idx);
+  }
+});
+
+/* ===== Roue de la fortune 🎡 ===== */
+
+const FORTUNE_COLORS = { 0: "#8f1d2c", 0.5: "#276749", 1: "#1f6f54", 2: "#b7791f", 3: "#7c3aed", 8: "#b7791f" };
+
+function buildFortuneWheel() {
+  const wheel = $("#rw-wheel");
+  if (!wheel || wheel.dataset.built) return;
+  wheel.dataset.built = "1";
+  const segs = [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0.5, 0.5, 1, 2, 3, 8];
+  const seg = 100 / segs.length;
+  const parts = segs.map((m, i) => `${FORTUNE_COLORS[m] || "#444"} ${i * seg}% ${(i + 1) * seg}%`);
+  wheel.style.background = `conic-gradient(${parts.join(", ")})`;
+  wheel.innerHTML = segs
+    .map((m, i) => {
+      const angle = i * seg + seg / 2;
+      const rad = (angle * Math.PI) / 180;
+      const x = 50 + 36 * Math.sin(rad);
+      const y = 50 - 36 * Math.cos(rad);
+      return `<span class="fortune-label" style="left:${x}%;top:${y}%">${m > 0 ? "×" + String(m).replace(".", ",") : "✖"}</span>`;
+    })
+    .join("");
+}
+
+let rwSpinning = false;
+
+async function rwSpin() {
+  if (rwSpinning) return;
+  if (!state.roue.bet) return msg("#rw-message", T("Choisis d'abord une mise."));
+  rwSpinning = true;
+  const wheel = $("#rw-wheel");
+  $("#rw-result").classList.add("hidden");
+  msg("#rw-message", T("La roue tourne… suspense !"));
+  Sfx.spin();
+  let data;
+  try {
+    data = await api("/api/roue/play", { amount: state.roue.bet });
+  } catch (e) {
+    rwSpinning = false;
+    return msg("#rw-message", e.message);
+  }
+  const seg = 360 / 16;
+  const current = (Number(wheel.dataset.angle) || 0) % 360;
+  const targetMod = (360 - (data.index * seg + seg / 2)) % 360;
+  const target = current + 360 * 4 + ((targetMod - current + 360) % 360);
+  wheel.dataset.angle = String(target);
+  wheel.style.transform = `rotate(${target}deg)`;
+  await sleep(3100);
+  const res = $("#rw-result");
+  res.textContent = data.mult > 0 ? `×${String(data.mult).replace(".", ",")}` : "×0";
+  res.classList.remove("hidden", "big", "none");
+  res.classList.add(data.mult >= 8 ? "big" : data.mult > 0 ? "" : "none");
+  if (data.won) {
+    msg("#rw-message", T(`La roue s'arrête sur ×${String(data.mult).replace(".", ",")} : +${data.payout} 🎩 !`));
+    confetti(data.mult >= 8 ? 90 : 40);
+    Sfx.bigWin();
+    Jemo.say(data.mult >= 8 ? "roue_big" : "roue_win");
+  } else {
+    msg("#rw-message", T("×0… le segment rouge du suspense. Retente !"));
+    Sfx.lose();
+    Jemo.say("roue_lose");
+  }
+  finishRound(data.payout - state.roue.bet, "roue");
+  rwSpinning = false;
+}
+
+/* ===== Craps 🎯 ===== */
+
+let cpBusy = false;
+
+async function cpPlay(side) {
+  if (cpBusy) return;
+  if (!state.craps.bet) return msg("#cp-message", T("Choisis d'abord une mise."));
+  cpBusy = true;
+  const dice = $("#cp-dice");
+  dice.innerHTML = '<span class="die rolling">🎲</span><span class="die rolling">🎲</span>';
+  msg("#cp-message", T("Les dés roulent…"));
+  Sfx.spin();
+  let data;
+  try {
+    data = await api("/api/craps/play", { amount: state.craps.bet, side });
+  } catch (e) {
+    cpBusy = false;
+    return msg("#cp-message", e.message);
+  }
+  $("#cp-rolls").innerHTML = "";
+  for (const total of data.rolls) {
+    await sleep(450);
+    const a = Math.min(6, Math.max(1, Math.round(total / 2)));
+    const b = Math.max(1, total - a);
+    dice.innerHTML = `<span class="die">${DICE_FACES[a - 1]}</span><span class="die">${DICE_FACES[b - 1]}</span>`;
+    const chipEl = document.createElement("span");
+    chipEl.className = "craps-roll";
+    chipEl.textContent = total;
+    $("#cp-rolls").appendChild(chipEl);
+    Sfx.card();
+  }
+  $("#cp-point").textContent = data.point ? T(`Point : ${data.point}`) : "";
+  const lines = {
+    win: T(`Gagné ! +${data.payout} 🎩`),
+    push: T("Douze en Ne passe pas : mise remboursée."),
+    lose: T("Perdu… sept out !"),
+  };
+  msg("#cp-message", lines[data.result] || "");
+  if (data.result === "win") {
+    confetti(40);
+    Sfx.win();
+    Jemo.say("craps_win");
+  } else if (data.result === "push") {
+    Jemo.say("craps_push");
+  } else {
+    Sfx.lose();
+    Jemo.say("craps_lose");
+  }
+  finishRound(data.payout - state.craps.bet, "craps");
+  cpBusy = false;
+}
+
+/* ===== Mines 💣 ===== */
+
+function buildMines() {
+  const grid = $("#mn-grid");
+  if (!grid || grid.children.length) return;
+  grid.innerHTML = Array.from({ length: 9 }, (_, i) => `<button class="mine-cell" data-cell="${i}">?</button>`).join("");
+  grid.addEventListener("click", (e) => {
+    const cell = e.target.closest(".mine-cell");
+    if (cell) mnDig(Number(cell.dataset.cell));
+  });
+}
+
+let mnBusy = false;
+
+async function mnDig(cellIndex) {
+  if (mnBusy) return;
+  if (!state.mines.bet) return msg("#mn-message", T("Choisis d'abord une mise."));
+  mnBusy = true;
+  const grid = $("#mn-grid");
+  grid.querySelectorAll(".mine-cell").forEach((c) => {
+    c.classList.remove("safe", "boom", "mine");
+    c.disabled = true;
+  });
+  msg("#mn-message", T("Creusage en cours…"));
+  let data;
+  try {
+    data = await api("/api/mines/play", { amount: state.mines.bet, pick: cellIndex });
+  } catch (e) {
+    grid.querySelectorAll(".mine-cell").forEach((c) => (c.disabled = false));
+    mnBusy = false;
+    return msg("#mn-message", e.message);
+  }
+  const cell = grid.querySelector(`[data-cell="${cellIndex}"]`);
+  await sleep(600);
+  grid.querySelectorAll(".mine-cell").forEach((c, i) => {
+    if (data.bombs.includes(i)) {
+      c.textContent = "💣";
+      c.classList.add("mine");
+    } else {
+      c.textContent = "💎";
+      c.classList.add("safe");
+    }
+  });
+  if (data.hit) {
+    cell.classList.add("boom");
+    Sfx.lose();
+    Jemo.say("mines_boom");
+    msg("#mn-message", T("💥 Mine ! Toute la mise part en fumée…"));
+  } else {
+    cell.classList.add("safe");
+    Sfx.win();
+    Jemo.say("mines_safe");
+    msg("#mn-message", T(`💎 Case sûre ! ×1,4 : +${data.payout} 🎩`));
+  }
+  finishRound(data.payout - state.mines.bet, "mines");
+  setTimeout(() => {
+    grid.querySelectorAll(".mine-cell").forEach((c) => {
+      c.textContent = "?";
+      c.classList.remove("safe", "boom", "mine");
+      c.disabled = false;
+    });
+  }, 2600);
+  mnBusy = false;
+}
+
+/* ===== Poker flash 🃏 ===== */
+
+let pfBusy = false;
+
+async function pfPlay(choice) {
+  if (pfBusy) return;
+  if (!state.pflash.bet) return msg("#pf-message", T("Choisis d'abord une mise."));
+  pfBusy = true;
+  const hand = $("#pf-hand");
+  hand.innerHTML = [0, 1, 2, 3, 4].map(() => '<div class="card back">?</div>').join("");
+  $("#pf-label").textContent = "";
+  msg("#pf-message", T("Distribution des 5 cartes…"));
+  Sfx.spin();
+  let data;
+  try {
+    data = await api("/api/pflash/play", { amount: state.pflash.bet, choice });
+  } catch (e) {
+    pfBusy = false;
+    return msg("#pf-message", e.message);
+  }
+  for (let i = 0; i < 5; i++) {
+    await sleep(280);
+    hand.children[i].outerHTML = cardHTML(data.hand[i]);
+    Sfx.card();
+  }
+  await sleep(400);
+  $("#pf-label").textContent = data.label;
+  $("#pf-label").classList.toggle("won", data.won);
+  if (data.won) {
+    msg("#pf-message", T(`${data.label} ! Pari gagnant : +${data.payout} 🎩`));
+    confetti(40);
+    Sfx.bigWin();
+    Jemo.say("pflash_win");
+  } else {
+    msg("#pf-message", T(`${data.label}… pas ta combinaison. Retente !`));
+    Sfx.lose();
+    Jemo.say("pflash_lose");
+  }
+  finishRound(data.payout - state.pflash.bet, "pflash");
+  pfBusy = false;
+}
+
+document.querySelectorAll(".pf-btn").forEach((b) => b.addEventListener("click", () => pfPlay(b.dataset.choice)));
+
+/* ===== Défi 7 7️⃣ ===== */
+
+let d7Busy = false;
+
+async function d7Play(choice) {
+  if (d7Busy) return;
+  if (!state.defi7.bet) return msg("#d7-message", T("Choisis d'abord une mise."));
+  d7Busy = true;
+  const area = $("#d7-dice");
+  area.innerHTML = '<span class="die rolling">🎲</span><span class="die rolling">🎲</span>';
+  $("#d7-total").textContent = "";
+  msg("#d7-message", T("Les dés roulent…"));
+  Sfx.spin();
+  let data;
+  try {
+    data = await api("/api/defi7/play", { amount: state.defi7.bet, choice });
+  } catch (e) {
+    d7Busy = false;
+    return msg("#d7-message", e.message);
+  }
+  await sleep(800);
+  area.innerHTML = data.dice.map((v) => `<span class="die">${DICE_FACES[v - 1]}</span>`).join("");
+  $("#d7-total").textContent = `= ${data.total}`;
+  $("#d7-total").classList.toggle("won", data.won);
+  if (data.won) {
+    msg("#d7-message", T(`Total ${data.total} : pari gagné ×${data.mult} ! +${data.payout} 🎩`));
+    confetti(data.mult >= 5 ? 60 : 35);
+    Sfx.bigWin();
+    Jemo.say("defi7_win");
+  } else {
+    msg("#d7-message", T(`Total ${data.total}… hors de ta zone. Retente !`));
+    Sfx.lose();
+    Jemo.say("defi7_lose");
+  }
+  finishRound(data.payout - state.defi7.bet, "defi7");
+  d7Busy = false;
+}
+
+document.querySelectorAll(".d7-btn").forEach((b) => b.addEventListener("click", () => d7Play(b.dataset.choice)));
+
+/* ===== Pair ou impair 🔢 ===== */
+
+let piBusy = false;
+
+async function piPlay(choice) {
+  if (piBusy) return;
+  if (!state.parimp.bet) return msg("#pi-message", T("Choisis d'abord une mise."));
+  piBusy = true;
+  const numEl = $("#pi-num");
+  $("#pi-verdict").textContent = "";
+  numEl.classList.remove("parimp-win", "parimp-lose");
+  msg("#pi-message", T("Le tirage tourne…"));
+  Sfx.spin();
+  let data;
+  try {
+    data = await api("/api/parimp/play", { amount: state.parimp.bet, choice });
+  } catch (e) {
+    piBusy = false;
+    return msg("#pi-message", e.message);
+  }
+  for (let i = 0; i < 10; i++) {
+    numEl.textContent = String(1 + Math.floor(Math.random() * 20));
+    await sleep(90);
+  }
+  numEl.textContent = String(data.number);
+  numEl.classList.add(data.won ? "parimp-win" : "parimp-lose");
+  $("#pi-verdict").textContent = data.number % 2 === 0 ? T("Pair") : T("Impair");
+  if (data.won) {
+    msg("#pi-message", T(`${data.number} est ${data.number % 2 === 0 ? "pair" : "impair"} : gagné ! +${data.payout} 🎩`));
+    Sfx.win();
+    Jemo.say("parimp_win");
+  } else {
+    msg("#pi-message", T(`${data.number} est ${data.number % 2 === 0 ? "pair" : "impair"}… perdu !`));
+    Sfx.lose();
+    Jemo.say("parimp_lose");
+  }
+  finishRound(data.payout - state.parimp.bet, "parimp");
+  piBusy = false;
+}
+
+$("#pi-pair").addEventListener("click", () => piPlay("pair"));
+$("#pi-impair").addEventListener("click", () => piPlay("impair"));
+
+/* ===== Flipper 🕹️ ===== */
+
+const FLIPPER_BUMPER_SPOTS = [
+  [22, 16], [50, 10], [78, 16], [14, 34], [40, 30], [62, 30], [88, 36],
+  [26, 50], [52, 46], [76, 52], [38, 64], [66, 64],
+];
+
+function buildFlipperTable() {
+  const table = $("#fp-table");
+  if (!table || table.dataset.built) return;
+  table.dataset.built = "1";
+  table.insertAdjacentHTML(
+    "afterbegin",
+    FLIPPER_BUMPER_SPOTS.map((pos, i) => `<div class="flipper-bumper" data-bumper="${i}" style="left:${pos[0]}%;top:${pos[1]}%"><span>${10 + i * 5}</span></div>`).join("") +
+      '<div id="fp-ball" class="flipper-ball"></div><div class="flipper-flipper left"></div><div class="flipper-flipper right"></div>',
+  );
+}
+
+async function animateFlipper(data) {
+  const table = $("#fp-table");
+  const ball = $("#fp-ball");
+  table.querySelectorAll(".flipper-bumper").forEach((b) => b.classList.remove("hit"));
+  table.querySelectorAll(".flipper-lane").forEach((l) => l.classList.remove("landed"));
+  ball.classList.remove("hidden");
+  ball.style.left = "50%";
+  ball.style.top = "-4%";
+  const bumps = data.bumpers || [];
+  for (const bi of bumps) {
+    const spot = FLIPPER_BUMPER_SPOTS[bi];
+    await sleep(160);
+    ball.style.left = `${spot[0]}%`;
+    ball.style.top = `${spot[1]}%`;
+    const bumper = table.querySelector(`[data-bumper="${bi}"]`);
+    bumper.classList.add("hit");
+    Sfx.chip();
+  }
+  await sleep(260);
+  const lane = table.querySelector(`.flipper-lane[data-lane="${data.lane}"]`);
+  ball.style.top = "88%";
+  ball.style.left = `${10 + data.lane * 20}%`;
+  lane.classList.add("landed");
+}
+
+let fpBusy = false;
+
+async function fpLaunch() {
+  if (fpBusy) return;
+  if (!state.flipper.bet) return msg("#fp-message", T("Choisis d'abord une mise."));
+  fpBusy = true;
+  msg("#fp-message", T("Le ressort se comprime…"));
+  Sfx.spin();
+  let data;
+  try {
+    data = await api("/api/flipper/launch", { amount: state.flipper.bet, power: state.flipper.power || "moyenne" });
+  } catch (e) {
+    fpBusy = false;
+    return msg("#fp-message", e.message);
+  }
+  await animateFlipper(data);
+  await sleep(500);
+  $("#fp-ball").classList.add("hidden");
+  if (data.jackpot) {
+    msg("#fp-message", T(`JACKPOT FLIPPER ! ${data.hits} bumpers défonnés : +${data.payout} 🎩 !`));
+    confetti(90);
+    Sfx.bigWin();
+    Jemo.say("flipper_jackpot");
+    Trophies.unlock("flipper_jackpot");
+  } else if (data.won) {
+    msg("#fp-message", T(`${data.hits} bumpers touchés, couloir ×${[0, 1, 2, 1, 0][data.lane]} : +${data.payout} 🎩`));
+    Sfx.win();
+    Jemo.say("flipper_win");
+  } else {
+    msg("#fp-message", T(`La boule est retombée dans un couloir vide (${data.hits} bumpers quand même)…`));
+    Sfx.lose();
+    Jemo.say("flipper_lose");
+  }
+  finishRound(data.payout - state.flipper.bet, "flipper");
+  fpBusy = false;
+}
+
+document.querySelectorAll(".fp-power").forEach((b) => {
+  b.addEventListener("click", () => {
+    document.querySelectorAll(".fp-power").forEach((x) => x.classList.remove("selected"));
+    b.classList.add("selected");
+    state.flipper.power = b.dataset.power;
+    Sfx.chip();
+  });
+});
 
 /* ---------- Clavier (version ordinateur) ---------- */
 
@@ -2754,6 +7052,17 @@ document.addEventListener("keydown", (e) => {
     } else if (game === "roulette" && !$("#rl-spin").disabled) rlSpin();
     else if (game === "duel") duelPlay();
     else if (game === "slots") slSpin();
+    else if (game === "devine" && !$("#dv-guess").classList.contains("hidden")) dvGuess();
+    else if (game === "des" && !state.des.spinning) ddRoll();
+    else if (game === "yams") ymRoll();
+    else if (game === "plinko") plDrop();
+    else if (game === "loto" && !$("#lo-play").disabled) loPlay();
+    else if (game === "crash" && !state.crash.spinning) crLaunch();
+    else if (game === "grattage" && !state.grattage.spinning) grBuy();
+    else if (game === "roue" && !rwSpinning) rwSpin();
+    else if (game === "craps" && !cpBusy) cpPlay("pass");
+    else if (game === "mines" && !mnBusy) mnDig(4);
+    else if (game === "flipper" && !fpBusy) fpLaunch();
     return;
   }
 
@@ -2830,9 +7139,10 @@ $("#btn-bonus").addEventListener("click", async () => {
   try {
     const data = await api("/api/bonus");
     if (data.claimed) {
-      Jemo.say("bonus", { amount: data.amount });
+      Jemo.say("bonus", { amount: data.amount, streak: data.streak });
       Sfx.bigWin();
       confetti(50);
+      if (data.streak >= 3) Trophies.unlock("loyal");
     } else {
       Jemo.say("bonus_already");
     }
@@ -2860,6 +7170,19 @@ $("#btn-recharge").addEventListener("click", async () => {
 Stats.render();
 refreshBalance();
 loadShop();
+
+/* ---------- Init des builds graphiques des nouveaux jeux (en fin de fichier) ---------- */
+
+buildFortuneWheel();
+buildMines();
+buildFlipperTable();
+
+$("#cr-launch").addEventListener("click", crLaunch);
+$("#gr-buy").addEventListener("click", grBuy);
+$("#rw-spin").addEventListener("click", rwSpin);
+$("#cp-pass").addEventListener("click", () => cpPlay("pass"));
+$("#cp-dont").addEventListener("click", () => cpPlay("dont_pass"));
+$("#fp-launch").addEventListener("click", fpLaunch);
 
 </script>
 </body>

@@ -10,7 +10,7 @@ import secrets
 
 from flask import Flask, jsonify, render_template, request, session
 
-from casino import Wallet, baccarat, blackjack, duel, hilo, poker, roulette, slots
+from casino import Wallet, baccarat, blackjack, devine, dice, duel, flip, flipper, golf, hilo, horses, loto, memory, minis, plinko, poker, rps, roulette, slots, yams
 from casino import shop as shop_catalog
 
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
@@ -235,8 +235,27 @@ def api_hilo_cashout():
 
 @app.route("/api/bonus", methods=["POST"])
 def api_bonus():
-    claimed, amount = wallet.claim_daily_bonus()
-    return jsonify({"ok": True, "claimed": claimed, "amount": amount, **wallet.snapshot()})
+    claimed, amount, streak = wallet.claim_daily_bonus()
+    return jsonify({"ok": True, "claimed": claimed, "amount": amount, "streak": streak, **wallet.snapshot()})
+
+
+@app.route("/api/profile", methods=["POST"])
+def api_profile():
+    payload = request.get_json(silent=True) or {}
+    wallet.set_profile(payload.get("name", ""), payload.get("avatar", ""))
+    return jsonify({"ok": True, **wallet.snapshot()})
+
+
+@app.route("/api/prize", methods=["POST"])
+def api_prize():
+    """Prix surprise : un montant aléatoire est crédité (aucune mise)."""
+    import random
+
+    amount = random.randint(40, 400)
+    if wallet.owns("porte_bonheur"):
+        amount = random.randint(80, 600)
+    wallet.credit(amount)
+    return jsonify({"ok": True, "amount": amount, **wallet.snapshot()})
 
 
 @app.route("/api/poker/deal", methods=["POST"])
@@ -291,6 +310,360 @@ def api_duel_play():
         return _error(exc)
     session["games"] = {"duel": state}
     return jsonify({"ok": True, **result})
+
+
+@app.route("/api/devine/start", methods=["POST"])
+def api_devine_start():
+    payload = request.get_json(silent=True) or {}
+    try:
+        bet = _bet_amount(payload)
+    except ValueError as exc:
+        return _error(exc)
+    wallet.debit(bet)
+    session["games"] = {"devine": devine.start(bet)}
+    return jsonify({"ok": True, "balance": wallet.balance, **devine.public_view(session["games"]["devine"])})
+
+
+@app.route("/api/devine/guess", methods=["POST"])
+def api_devine_guess():
+    payload = request.get_json(silent=True) or {}
+    try:
+        state = _game_state().get("devine")
+        if state is None:
+            raise ValueError("Lance d'abord une partie.")
+        result = devine.guess(state, payload.get("value"))
+    except ValueError as exc:
+        return _error(exc)
+    if state["phase"] == "done":
+        _settle(state["bet"], state["return"])
+        session["games"] = {}
+    else:
+        session["games"] = {"devine": state}
+    return jsonify({"ok": True, "balance": wallet.balance, **result, "tries_left": state["tries_left"], "history": state["history"]})
+
+
+@app.route("/api/des/play", methods=["POST"])
+def api_des_play():
+    payload = request.get_json(silent=True) or {}
+    try:
+        amount = _bet_amount(payload, "amount")
+    except ValueError as exc:
+        return _error(exc)
+    wallet.debit(amount)
+    result = dice.play(amount)
+    _settle(amount, result["payout"])
+    return jsonify({"ok": True, "balance": wallet.balance, **result})
+
+
+@app.route("/api/golf/start", methods=["POST"])
+def api_golf_start():
+    payload = request.get_json(silent=True) or {}
+    try:
+        bet = _bet_amount(payload)
+    except ValueError as exc:
+        return _error(exc)
+    wallet.debit(bet)
+    session["games"] = {"golf": golf.start(bet)}
+    return jsonify({"ok": True, "balance": wallet.balance, **golf.public_view(session["games"]["golf"])})
+
+
+@app.route("/api/golf/play", methods=["POST"])
+def api_golf_play():
+    payload = request.get_json(silent=True) or {}
+    action = payload.get("action")
+    try:
+        state = _game_state().get("golf")
+        if state is None:
+            raise ValueError("Lance d'abord une partie.")
+        if action == "stock":
+            result = golf.draw_stock(state)
+        elif action == "cashout":
+            result = golf.cashout(state)
+        else:
+            result = golf.play_card(state, payload.get("col"))
+    except ValueError as exc:
+        return _error(exc)
+    if state["phase"] == "done":
+        _settle(state["bet"], state["return"])
+        session["games"] = {}
+    else:
+        session["games"] = {"golf": state}
+    return jsonify({"ok": True, "balance": wallet.balance, **result, "stock": len(state["stock"]), "cleared": state["cleared"], "potential": golf.payout_view(state)})
+
+
+@app.route("/api/plinko/drop", methods=["POST"])
+def api_plinko_drop():
+    payload = request.get_json(silent=True) or {}
+    try:
+        amount = _bet_amount(payload, "amount")
+    except ValueError as exc:
+        return _error(exc)
+    wallet.debit(amount)
+    result = plinko.drop(amount)
+    _settle(amount, result["payout"])
+    return jsonify({"ok": True, "balance": wallet.balance, **result})
+
+
+@app.route("/api/yams/roll", methods=["POST"])
+def api_yams_roll():
+    payload = request.get_json(silent=True) or {}
+    try:
+        amount = _bet_amount(payload, "amount")
+    except ValueError as exc:
+        return _error(exc)
+    wallet.debit(amount)
+    result = yams.roll(amount)
+    _settle(amount, result["payout"])
+    return jsonify({"ok": True, "balance": wallet.balance, **result})
+
+
+@app.route("/api/loto/play", methods=["POST"])
+def api_loto_play():
+    payload = request.get_json(silent=True) or {}
+    try:
+        amount = _bet_amount(payload, "amount")
+    except ValueError as exc:
+        return _error(exc)
+    try:
+        result = loto.play(payload.get("picks"), amount)
+    except ValueError as exc:
+        return _error(exc)
+    wallet.debit(amount)
+    _settle(amount, result["payout"])
+    return jsonify({"ok": True, "balance": wallet.balance, **result})
+
+
+@app.route("/api/flip/play", methods=["POST"])
+def api_flip_play():
+    payload = request.get_json(silent=True) or {}
+    try:
+        amount = _bet_amount(payload, "amount")
+    except ValueError as exc:
+        return _error(exc)
+    try:
+        result = flip.flip(amount, payload.get("choice"))
+    except ValueError as exc:
+        return _error(exc)
+    wallet.debit(amount)
+    _settle(amount, result["payout"])
+    return jsonify({"ok": True, "balance": wallet.balance, **result})
+
+
+@app.route("/api/chifoumi/play", methods=["POST"])
+def api_chifoumi_play():
+    payload = request.get_json(silent=True) or {}
+    try:
+        amount = _bet_amount(payload, "amount")
+    except ValueError as exc:
+        return _error(exc)
+    try:
+        result = rps.play(amount, payload.get("move"))
+    except ValueError as exc:
+        return _error(exc)
+    wallet.debit(amount)
+    _settle(amount, result["payout"])
+    return jsonify({"ok": True, "balance": wallet.balance, **result})
+
+
+@app.route("/api/memory/start", methods=["POST"])
+def api_memory_start():
+    payload = request.get_json(silent=True) or {}
+    try:
+        bet = _bet_amount(payload)
+    except ValueError as exc:
+        return _error(exc)
+    wallet.debit(bet)
+    session["games"] = {"memory": memory.start(bet)}
+    return jsonify({"ok": True, "balance": wallet.balance, **memory.public_view(session["games"]["memory"])})
+
+
+@app.route("/api/memory/pick", methods=["POST"])
+def api_memory_pick():
+    payload = request.get_json(silent=True) or {}
+    try:
+        state = _game_state().get("memory")
+        if state is None:
+            raise ValueError("Lance d'abord une partie.")
+        result = memory.pick(state, payload.get("index"))
+    except ValueError as exc:
+        return _error(exc)
+    if state["phase"] == "done":
+        _settle(state["bet"], state["return"])
+        session["games"] = {}
+    else:
+        session["games"] = {"memory": state}
+    return jsonify({"ok": True, "balance": wallet.balance, **memory.public_view(state), **result})
+
+
+@app.route("/api/memory/cashout", methods=["POST"])
+def api_memory_cashout():
+    try:
+        state = _game_state().get("memory")
+        if state is None:
+            raise ValueError("Lance d'abord une partie.")
+        returned = memory.cashout(state)
+    except ValueError as exc:
+        return _error(exc)
+    _settle(state["bet"], returned)
+    session["games"] = {}
+    return jsonify({"ok": True, "balance": wallet.balance, **memory.public_view(state)})
+
+
+@app.route("/api/horses/race", methods=["POST"])
+def api_horses_race():
+    payload = request.get_json(silent=True) or {}
+    try:
+        amount = _bet_amount(payload, "amount")
+    except ValueError as exc:
+        return _error(exc)
+    try:
+        result = horses.race(payload.get("horse"), amount)
+    except ValueError as exc:
+        return _error(exc)
+    wallet.debit(amount)
+    _settle(amount, result["payout"])
+    return jsonify({"ok": True, "balance": wallet.balance, **result})
+
+
+@app.route("/api/crash/play", methods=["POST"])
+def api_crash_play():
+    payload = request.get_json(silent=True) or {}
+    try:
+        amount = _bet_amount(payload, "amount")
+    except ValueError as exc:
+        return _error(exc)
+    try:
+        result = minis.crash(payload.get("target"), amount)
+    except ValueError as exc:
+        return _error(exc)
+    wallet.debit(amount)
+    _settle(amount, result["payout"])
+    return jsonify({"ok": True, "balance": wallet.balance, **result})
+
+
+@app.route("/api/scratch/play", methods=["POST"])
+def api_scratch_play():
+    payload = request.get_json(silent=True) or {}
+    try:
+        amount = _bet_amount(payload, "amount")
+    except ValueError as exc:
+        return _error(exc)
+    wallet.debit(amount)
+    result = minis.scratch(amount)
+    _settle(amount, result["payout"])
+    return jsonify({"ok": True, "balance": wallet.balance, **result})
+
+
+@app.route("/api/roue/play", methods=["POST"])
+def api_roue_play():
+    payload = request.get_json(silent=True) or {}
+    try:
+        amount = _bet_amount(payload, "amount")
+    except ValueError as exc:
+        return _error(exc)
+    wallet.debit(amount)
+    result = minis.fortune(amount)
+    _settle(amount, result["payout"])
+    return jsonify({"ok": True, "balance": wallet.balance, **result})
+
+
+@app.route("/api/craps/play", methods=["POST"])
+def api_craps_play():
+    payload = request.get_json(silent=True) or {}
+    try:
+        amount = _bet_amount(payload, "amount")
+    except ValueError as exc:
+        return _error(exc)
+    try:
+        result = minis.craps(payload.get("side"), amount)
+    except ValueError as exc:
+        return _error(exc)
+    wallet.debit(amount)
+    _settle(amount, result["payout"])
+    return jsonify({"ok": True, "balance": wallet.balance, **result})
+
+
+@app.route("/api/mines/play", methods=["POST"])
+def api_mines_play():
+    payload = request.get_json(silent=True) or {}
+    try:
+        amount = _bet_amount(payload, "amount")
+    except ValueError as exc:
+        return _error(exc)
+    pick = payload.get("pick")
+    if isinstance(pick, str) and pick.isdigit():
+        pick = int(pick)
+    try:
+        result = minis.mines(pick, amount)
+    except ValueError as exc:
+        return _error(exc)
+    wallet.debit(amount)
+    _settle(amount, result["payout"])
+    return jsonify({"ok": True, "balance": wallet.balance, **result})
+
+
+@app.route("/api/pflash/play", methods=["POST"])
+def api_pflash_play():
+    payload = request.get_json(silent=True) or {}
+    try:
+        amount = _bet_amount(payload, "amount")
+    except ValueError as exc:
+        return _error(exc)
+    try:
+        result = minis.poker_flash(payload.get("choice"), amount)
+    except ValueError as exc:
+        return _error(exc)
+    wallet.debit(amount)
+    _settle(amount, result["payout"])
+    return jsonify({"ok": True, "balance": wallet.balance, **result})
+
+
+@app.route("/api/defi7/play", methods=["POST"])
+def api_defi7_play():
+    payload = request.get_json(silent=True) or {}
+    try:
+        amount = _bet_amount(payload, "amount")
+    except ValueError as exc:
+        return _error(exc)
+    try:
+        result = minis.dice7(payload.get("choice"), amount)
+    except ValueError as exc:
+        return _error(exc)
+    wallet.debit(amount)
+    _settle(amount, result["payout"])
+    return jsonify({"ok": True, "balance": wallet.balance, **result})
+
+
+@app.route("/api/parimp/play", methods=["POST"])
+def api_parimp_play():
+    payload = request.get_json(silent=True) or {}
+    try:
+        amount = _bet_amount(payload, "amount")
+    except ValueError as exc:
+        return _error(exc)
+    try:
+        result = minis.parimp(payload.get("choice"), amount)
+    except ValueError as exc:
+        return _error(exc)
+    wallet.debit(amount)
+    _settle(amount, result["payout"])
+    return jsonify({"ok": True, "balance": wallet.balance, **result})
+
+
+@app.route("/api/flipper/launch", methods=["POST"])
+def api_flipper_launch():
+    payload = request.get_json(silent=True) or {}
+    try:
+        amount = _bet_amount(payload, "amount")
+    except ValueError as exc:
+        return _error(exc)
+    try:
+        result = flipper.launch(payload.get("power"), amount)
+    except ValueError as exc:
+        return _error(exc)
+    wallet.debit(amount)
+    _settle(amount, result["payout"])
+    return jsonify({"ok": True, "balance": wallet.balance, **result})
 
 
 @app.route("/api/shop", methods=["GET"])

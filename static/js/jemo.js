@@ -170,6 +170,204 @@ const Jemo = (() => {
       "ENORME ! {amount} jetons d'un coup ! J'appelle la sécurité… pour t'escorter vers la sortie VIP !",
       "{amount} jetons ! Je sors le champagne (fictif) !",
     ],
+    bonus_streak: [
+      "Série de {streak} jours de visite ! Le bonus monte, monte… à {streak} jours il est DOUBLÉ !",
+      "{streak} jours d'affilée ! La maison te considère presque comme de la famille.",
+    ],
+    devine_win: [
+      "Trouvé ! Mon nombre n'avait aucun secret pour toi.",
+      "Bravo ! Cerveau decalculateur ! Le prochain sera plus dur, je le promets.",
+    ],
+    devine_lose: [
+      "Raté ! Mon nombre était bien caché. On retente ?",
+      "Perdu ! Je garde mon secret… pour cette fois.",
+    ],
+    des_win: [
+      "Tes dés sont chauds ! Bien joué.",
+      "Le total le plus fort, et de loin ! Encaisse.",
+    ],
+    des_lose: [
+      "Mes dés sont fidèles au croupier ! Désolé… enfin un peu.",
+      "Perdu ! Les dés n'ont aucune mémoire, ni pitié.",
+    ],
+    des_push: ["Égalité parfaite ! Tout le monde reprend ses dés."],
+    plinko_win: [
+      "La bille t'aime ! Belle trajectoire.",
+      "Les clous ont décidé de te gâter !",
+    ],
+    plinko_edge: [
+      "LE BORD ! ×15 ! Je n'y croyais plus !",
+      "La case magique ! Tout le casino applaudit la bille !",
+    ],
+    plinko_lose: [
+      "Le centre… le centre est radin. Retente !",
+      "La bille a choisi la misère. Ça tourne, ça tourne !",
+    ],
+    yams_win: [
+      "Belle combinaison ! Le hasard te sourit.",
+      "Ces dés dorés te portent chance, on dirait !",
+    ],
+    yams_big: [
+      "INCROYABLE ! Même les croupiers se lèvent pour voir !",
+      "La combinaison du siècle ! Garde ces dés précieusement !",
+    ],
+    yams_lose: [
+      "Aucune combinaison… les dés sont têtus aujourd'hui.",
+      "Rien du tout ! Le prochain lancer sera le bon, tu verras.",
+    ],
+    loto_win: [
+      "Des bons numéros ! Le loto te sourit !",
+      "Coche, tire, gagne : quelle formule gagnante !",
+    ],
+    loto_lose: [
+      "Pas ton tirage… les numéros sont farceurs.",
+      "Presque ! Enfin, presque, c'est pas gagné, hein.",
+    ],
+    flip_win: [
+      "La pièce te répond ! Bien vu.",
+      "Pile ou face, tu connais la chanson : gagné !",
+    ],
+    flip_lose: [
+      "L'autre côté ! La pièce est partagée 50-50, promis.",
+      "Raté ! Même moi je ne sais jamais de quel côté elle va tomber.",
+    ],
+    chifoumi_win: [
+      "Tu as lu dans mon jeu ! Chapeau.",
+      "Pierre battue, feuille battue… je m'incline !",
+    ],
+    chifoumi_lose: [
+      "Et hop, point pour Jemo ! Le chifoumi, ça ne se bidouille pas.",
+      "Ma main était plus rapide ! Revanche ?",
+    ],
+    chifoumi_push: ["Même idée tous les deux ! Grands esprits."],
+    memory_win: [
+      "Toutes les paires ! Quelle mémoire ! Chapeau bas.",
+      "Mémoire d'acier ! Rien ne t'échappe.",
+    ],
+    memory_cashout: [
+      "Encaissé ! Savoir s'arrêter avec ses paires, c'est malin.",
+      "Belle moisson de paires ! À bientôt pour une revanche.",
+    ],
+    horses_win: [
+      "Ton cheval gagne ! Le jockey te fait un clin d'œil.",
+      "Première place ! Tu as l'œil pour les purs-sangs.",
+    ],
+    horses_lose: [
+      "Ce n'était pas le bon cheval… la prochaine course est proche !",
+      "Mon favori a gagné, désolé ! Rejoue, le peloton repart.",
+    ],
+    crash_win: [
+      "La fusée a tenu le choc ! Objectif ×{target} atteint, nerves d'acier !",
+      "Atterrissage réussi… enfin, pas d'atterrissage, justement ! Encaisse !",
+    ],
+    crash_boom: [
+      "BOUM ! Explosée avant ton objectif… le ciel garde les jetons.",
+      "La fusée a choisi de partir en fumée. Ça arrive aux meilleures agences spatiales !",
+    ],
+    scratch_win: [
+      "Trois symboles identiques ! Le grattage est généreux ce soir.",
+      "Bien gratté ! La pièce de 1 centime n'a jamais autant rapporté.",
+    ],
+    scratch_jackpot: [
+      "TROIS DIAMANTS ! ×50 ! Tout le casino a entendu ton grattage !",
+      "Le ticket en or ! Même les gratte-ciel sont jaloux de ce grattage !",
+    ],
+    scratch_lose: [
+      "Aucune combinaison… l'encre était têtue.",
+      "Rien du tout… la cire d'argent n'a rien voulu savoir. Retente un ticket !",
+    ],
+    roue_win: [
+      "La roue s'arrête sur un segment gagnant ! Bien joué !",
+      "Segment payant ! La fortune tourne pour toi ce soir.",
+    ],
+    roue_big: [
+      "×8 !! LA ROUE TE COURONNE ! Même le 0 est venu applaudir !",
+      "Le segment magique ! Je n'avais jamais vu la roue aussi généreuse !",
+    ],
+    roue_lose: [
+      "Rien, nada, zéro… c'est ça, la petite sœur de la roulette.",
+      "Le segment rouge du suspense… Retente, elle finit toujours par tourner !",
+    ],
+    craps_win: [
+      "Gagnant sur la ligne ! Les dés roulent pour toi.",
+      "La table de craps t'applaudit ! Bien joué.",
+    ],
+    craps_lose: [
+      "Sept out ! La table soupire… reviens sur la ligne !",
+      "Le redoutable 7 est passé par là. Rejoue, les dés n'ont pas de mémoire !",
+    ],
+    craps_push: [
+      "Douze en Ne passe pas : barre aux dés, mise remboursée !",
+      "Le 12, l'ennemi des deux camps. Personne ne gagne, personne ne pleure.",
+    ],
+    mines_safe: [
+      "Case sûre ! Tu as le toucher d'un prospecteur d'or.",
+      "Ni vue ni connue, la mine était ailleurs ! Encaisse.",
+    ],
+    mines_boom: [
+      "BOUUM ! Une mine… le champ garde tes jetons.",
+      "Aïe ! La case piégée. Heureusement, c'est fictif, sinon ça ferait mal !",
+    ],
+    pflash_win: [
+      "La bonne combinaison ! Ton pari a bien vieilli.",
+      "Tu paries, les cartes obéissent. Quel flair !",
+    ],
+    pflash_lose: [
+      "Pas la combinaison espérée… les cartes font les farceuses.",
+      "Si proche ! Enfin, non, mais presque. Retente !",
+    ],
+    defi7_win: [
+      "Sept, tout simplement ! Les dés t'obéissent.",
+      "Le 7, le chiffre magique des dés ! Bien parié.",
+    ],
+    defi7_lose: [
+      "Pas la bonne zone… les dés n'ont ni mémoire ni pitié.",
+      "Le 7 t'a échappé ! C'est le chiffre le plus capricieux, paraît-il.",
+    ],
+    parimp_win: [
+      "Bonne parité ! Une fois sur deux ça marche, et cette fois c'était la bonne !",
+      "Pair ou impair, tu as l'œil !",
+    ],
+    parimp_lose: [
+      "Mauvaise parité ! L'autre fois sur deux, c'est le jeu.",
+      "Raté d'un reste de division euclidienne ! Retente !",
+    ],
+    flipper_win: [
+      "La boule a adoré ton ressort ! Bonus encaissé.",
+      "Bumpers bien malmenés ! Le flipper te sourit.",
+    ],
+    flipper_jackpot: [
+      "JACKPOT FLIPPER ! 9 bumpers défoncés ! La salle d'arcade te salue !",
+      "TILT ! Enfin presque : le jackpot du flipper est à toi !",
+    ],
+    flipper_lose: [
+      "Droite dans le couloir vide… la boule a choisi le chaos.",
+      "Zéro bumper au mauvais endroit ! Rejoue, le ressort est avec toi.",
+    ],
+    prize: [
+      "PRIX SURPRISE ! {amount} jetons tombés du plafond ! Profite !",
+      "La maison est de bonne humeur : {amount} jetons pour toi, gratuitement !",
+    ],
+    trophy: [
+      "Trophée débloqué : {name} ! Il va briller dans ta vitrine.",
+      "Bravo ! Le trophée {name} est à toi, tu peux être fier !",
+    ],
+    profile_saved: [
+      "Bienvenue officiellement, {name} ! Ce pseudo te va très bien.",
+      "{name}… noté au registre des grands joueurs !",
+    ],
+    tips: [
+      "LE SAVIEZ-TU ? Le 0 de la roulette n'est ni rouge ni noir : c'est lui qui fait vivre la maison !",
+      "CONSEIL DE CROUPIER : au blackjack, le croupier s'arrête à 17 — reste sur ta carte en dessous de 17 quand il montre un 6.",
+      "ANECDOTE : le plus gros jackpot de l'histoire a été payé en 35 annuités. Ici, c'est immédiat… mais en jetons fictifs !",
+      "CONSEIL : réclame ton bonus 🎁 chaque jour — au 3e jour d'affilée, il est DOUBLÉ !",
+      "LE SAVIEZ-TU ? Au Plinko, la bille tombe le plus souvent au centre : vise les bords pour les gros multiplicateurs !",
+      "ANECDOTE : le Yam's s'appelle ainsi depuis 1954, du cri de victoire des inventeurs… « Yahtzee ! »",
+      "CONSEIL : au Hi-Lo, l'égalité est POUR toi. Encaisse (E) après deux bonnes réponses, c'est la sagesse !",
+      "ANECDOTE : les cartes à jouer d'aujourd'hui viennent du tarot français du XVe siècle. Le roi de cœur qui se plante une épée dans la tête, tu connais ?",
+      "CONSEIL : essaie un nouveau jeu chaque jour — les trophées 🏆 adorent les curieux !",
+      "LE SAVIEZ-TU ? Au Memory ici, chaque paire encaissée vaut un tiers de la mise. Le Memory complet paie le double !",
+    ],
   };
 
   function pick(event) {
@@ -194,8 +392,12 @@ const Jemo = (() => {
   }
 
   function say(event, vars) {
-    let line = pick(event);
-    if (!line) return;
+    /* Mode anglais : le cerveau IA fournit la réplique traduite. */
+    let line = window.JemoBrain ? JemoBrain.event(event, vars) : null;
+    if (!line) {
+      line = pick(event);
+      if (!line) return;
+    }
     if (vars) {
       for (const [key, value] of Object.entries(vars)) {
         line = line.replaceAll(`{${key}}`, value);
@@ -371,6 +573,89 @@ const Jemo = (() => {
         "Je jure sur ma couronne (fictive) : tout est aléatoire ici. La chance, elle, fait un peu ce qu'elle veut…",
       ],
     },
+    {
+      test: /(devine|nombre secret|devinette|chiffre secret)/,
+      replies: [
+        "« Devine le chiffre » 🔢 : je pense à un nombre entre 1 et 50, tu as 7 essais et je te dis « plus haut » ou « plus bas ». Trouvé au 1er essai : ×5 ! Au dernier : ×2.",
+      ],
+    },
+    {
+      test: /(de(s|z)|des |dé|dés|dice)/,
+      replies: [
+        "Le Duel de dés ⚄ : toi et moi lançons 2 dés chacun, le total le plus fort gagne ×2 — et un DOUBLE chez toi paie ×3 ! En cas d'égalité, mise remboursée.",
+        "Yam's Express 🎲 : 5 dés, un lancer. Double paire ×1, brelan ×2, suite ×4, full ×5, carré ×10… et le fameux YAMS ×30 !",
+      ],
+    },
+    {
+      test: /(solitaire|golf)/,
+      replies: [
+        "Solitaire Casino ⛳ : enchaîne les cartes du haut des colonnes juste au-dessus ou en dessous de la carte visible (l'As suit le Roi !). Bloqué ? Le talon change la carte visible. Table vidée : ×5 !",
+      ],
+    },
+    {
+      test: /plinko/,
+      replies: [
+        "Plinko 🔻 : la bille rebondit dans 8 rangées de clous. Le centre paie ×0,2 (radin, je sais), les bords ×15 ! Plus tu vises loin, plus c'est risqué.",
+      ],
+    },
+    {
+      test: /(loto|loterie|tirage)/,
+      replies: [
+        "Loto Express 🎱 : coche 5 numéros parmi 30, je tire 5 numéros. 2 bons = ×3, 3 bons = ×12, 4 bons = ×100 et le carton plein = ×500 !",
+      ],
+    },
+    {
+      test: /(pile|face|piece qui tourne|lancer une piece)/,
+      replies: [
+        "Pile ou Face 🪙 : choisis ton côté, je lance la pièce. Bon côté = ×2, c'est simple, c'est classique, c'est efficace !",
+      ],
+    },
+    {
+      test: /(chifoumi|pierre|feuille|ciseaux)/,
+      replies: [
+        "Chifoumi ✂️ : pierre-feuille-ciseaux contre moi. Gagné ×2, égalité remboursée. Et non, je ne regarde pas ta main, je n'ai pas d'yeux… enfin, si, mais je triche pas !",
+      ],
+    },
+    {
+      test: /memory|paires/,
+      replies: [
+        "Memory 🧠 : 12 cartes cachées, 6 paires à retrouver. Chaque paire encaissée vaut un tiers de la mise, et le Memory complet paie le DOUBLE ! Encaisse quand tu veux.",
+      ],
+    },
+    {
+      test: /(cheval|chevaux|course|hippiq|jockey)/,
+      replies: [
+        "Course de chevaux 🏇 : 6 partants, touche la ligne de ton favori, mise… et que le meilleur gagne ! Ton cheval vainqueur : ×5,5 !",
+      ],
+    },
+    {
+      test: /(trophee|trophy|recompense|medaille)/,
+      replies: [
+        "Les trophées 🏆 : première partie, série de 5 victoires, jackpot, Memory parfait, cheval gagnant… Le bouton 🏆 en haut ouvre ta vitrine. Collectionne-les tous !",
+      ],
+    },
+    {
+      test: /(plein ecran|fullscreen|agrandi)/,
+      replies: [
+        "Le bouton ⛶ en haut passe le casino en PLEIN ÉCRAN. Encore plus grand, encore plus beau !",
+      ],
+    },
+    {
+      test: /(profil|pseudo|prenom|avatar)/,
+      replies: [
+        "Ton profil : ton pseudo s'affiche en haut à côté du coffre. Touche-le pour changer d'avatar emoji ! Tu peux le définir à ta première visite.",
+      ],
+    },
+    {
+      test: /(menu|liste des jeux|tous les jeux)/,
+      replies: [
+        "Le bouton 🎲 en haut ouvre le grand menu : 17 jeux au total ! Blackjack, roulette, poker, Plinko, Yam's, Memory, courses de chevaux… De quoi ne jamais s'ennuyer !",
+      ],
+    },
+    {
+      test: /(anecdote|le saviez|savoir|histoire du casino|culture)/,
+      replies: ["__TIP__"],
+    },
   ];
 
   const FALLBACKS = [
@@ -380,11 +665,19 @@ const Jemo = (() => {
   ];
 
   function respond(text) {
+    /* 1) Cerveau IA local bilingue (intentions scorées, mémoire, calculs…). */
+    if (window.JemoBrain) {
+      const brainReply = JemoBrain.respond(text);
+      if (brainReply) return brainReply;
+    }
+    /* 2) Filet de sécurité : les règles historiques du croupier. */
     const t = normalize(text);
     for (const rule of REPLIES) {
       if (rule.test.test(t)) {
         const reply = pickFrom(rule.replies);
-        return reply === "__WALLET__" ? walletSummary() : reply;
+        if (reply === "__WALLET__") return walletSummary();
+        if (reply === "__TIP__") return pickFrom(pools.tips);
+        return reply;
       }
     }
     return pickFrom(FALLBACKS);
@@ -417,7 +710,7 @@ const Jemo = (() => {
     chatPanel.classList.toggle("hidden", !show);
     if (show && !greeted) {
       greeted = true;
-      addMsg("jemo", "Coucou ! 🎩 Je suis Jemo, ton croupier qui parle ! Demande-moi les règles d'un jeu, ton solde, un conseil… ou une blague !");
+      addMsg("jemo", window.JemoBrain ? JemoBrain.greeting() : "Coucou ! 🎩 Je suis Jemo, ton croupier qui parle ! Demande-moi les règles d'un jeu, ton solde, un conseil… ou une blague !");
     }
     if (show && window.matchMedia("(hover: hover)").matches && chatInput) chatInput.focus();
   }
@@ -437,6 +730,19 @@ const Jemo = (() => {
       }
     }, 350 + Math.random() * 350);
   }
+
+  /* Conseil ou anecdote du moment, toutes les 100 secondes si personne ne me lit */
+  let tipIndex = Math.floor(Math.random() * pools.tips.length);
+  setInterval(() => {
+    if (document.hidden) return;
+    const jemo = document.getElementById("jemo");
+    if (jemo && jemo.classList.contains("speaking")) return;
+    const chatPanel = document.getElementById("jemo-chat");
+    if (chatPanel && !chatPanel.classList.contains("hidden")) return;
+    tipIndex = (tipIndex + 1) % pools.tips.length;
+    const enTip = window.JemoBrain ? JemoBrain.tip() : null;
+    show(enTip || pools.tips[tipIndex]);
+  }, 100000);
 
   document.querySelector(".jemo-avatar")?.addEventListener("click", () => toggleChat());
   document.getElementById("jemo-close")?.addEventListener("click", () => toggleChat(false));

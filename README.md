@@ -1,12 +1,15 @@
 # 🎰 Casino Quest Live
 
-Casino **fictif** jouable sur tablette **et ordinateur** : blackjack, baccarat, poker
-vidéo, roulette (européenne **et américaine**), **Duel** (bataille + Uno contre Jemo),
-**machine à sous** et **Hi-Lo**, avec un portefeuille multi-devises
-**sans aucune valeur réelle** (🎩 jetons, 🪙 pièces, 💎 diamants), une **banque** pour
-faire les échanges, une **boutique** d'objets cosmétiques, un **bonus quotidien** et le
-croupier **Jemo** qui commente vos coups. L'application s'installe sur l'écran d'accueil
-de la tablette comme une vraie app (PWA).
+Casino **fictif** jouable sur tablette **et ordinateur** : **28 jeux** — blackjack,
+baccarat, poker vidéo, roulette (européenne et américaine), Duel (bataille + Uno),
+machine à sous, Hi-Lo, Plinko, Yam's, Loto, Memory, courses de chevaux, Crash 🚀,
+Grattage 🎟️, Roue de la fortune 🎡, Craps 🎯, Mines 💣, Poker flash 🃏, Défi 7 7️⃣,
+Pair ou impair 🔢, Flipper 🕹️ et plus — avec un portefeuille multi-devises
+**sans aucune valeur réelle** (🎩 jetons, 🪙 pièces, 💎 diamants), une **banque**, une
+**boutique** (8 objets), un **bonus quotidien doublé en série de visites**, des
+**trophées** 🏆, un **profil joueur**, des **prix surprise** et le croupier **Jemo**,
+assistant conversationnel bilingue (FR/EN 🌐) à IA locale. L'application s'installe sur
+l'écran d'accueil de la tablette comme une vraie app (PWA).
 
 ## Tester tout de suite sans serveur
 
@@ -55,9 +58,29 @@ L'app s'ouvre alors en plein écran avec sa propre icône, comme une application
 | ⚔️ Duel | Bataille + Uno contre Jemo : Jokers, batailles et couleur atout |
 | 🎰 Machine à sous | 3 rouleaux animés : paires de 🍒 ×2 jusqu'au jackpot 3×💎 ×100 |
 | ⬆️ Hi-Lo | Plus haute ou plus basse : chaque bonne réponse ×1,85, encaissez quand vous voulez |
+| 🔢 Devine | Trouve le nombre de Jemo (1-50, 7 essais) : ×5 au premier coup |
+| ⚅ Duel de dés | 2 dés contre Jemo : victoire ×2, double ×3 |
+| ⛳ Solitaire Golf | Chaînez ±1 sur la carte visible, table vidée ×5 |
+| 🔻 Plinko | La bille rebondit : bords ×15, centre ×0,2 |
+| 🎲 Yam's Express | 5 dés, un lancer : Yams ×30, carré ×10, full ×5 |
+| 🎱 Loto Express | 5 numéros sur 30 : carton plein ×500 |
+| 🪙 Pile ou Face | Le bon côté ×2 |
+| ✂️ Chifoumi | Pierre-feuille-ciseaux contre Jemo, gagné ×2 |
+| 🧠 Memory | 6 paires : chacune vaut ⅓ de la mise, tout finir double |
+| 🏇 Chevaux | 6 partants, ton favori gagne ×5,5 |
+| 🚀 Crash | La fusée monte : atteins ton objectif ×1,5 à ×5 avant l'explosion |
+| 🎟️ Grattage | 3 cases à gratter : 3 💎 = ×50 |
+| 🎡 Roue de la fortune | 16 segments, jusqu'à ×8 |
+| 🎯 Craps | Les vraies règles : passe / ne passe pas |
+| 💣 Mines | 9 cases, 3 mines : case sûre ×1,4 |
+| 🃏 Poker flash | Parie la combinaison de 5 cartes : couleur ×25 |
+| 7️⃣ Défi 7 | Plus de 7, moins de 7, ou 7 exact ×5 |
+| 🔢 Pair ou impair | Nombre de 1 à 20 : bon côté ×2 |
+| 🕹️ Flipper | Boule animée, 12 bumpers bonus, jackpot si 9+ défonnés |
 | 🏦 Banque | Échanges 1 🪙 = 10 🎩 et 1 💎 = 100 🎩 |
-| 🛍️ Boutique | Objets cosmétiques : badge VIP, couronne de Jemo, thèmes Or et Néon |
-| 🎁 Bonus quotidien | +200 🎩 offerts une fois par jour (bouton 🎁 en haut) |
+| 🛍️ Boutique | 8 objets : badge VIP, couronne de Jemo, 4 thèmes, 😎 porte-bonheur, 🎲 dés dorés |
+| 🎁 Bonus quotidien | +200 🎩/jour ; au 3ᵉ jour d'affilée, il est DOUBLÉ |
+| 🏆 Trophées | 15 trophées à collectionner (bouton 🏆 en haut) |
 
 ## Version ordinateur et tablette
 
@@ -79,10 +102,25 @@ principale, `T` tirer, `R` rester, `D` doubler, `1-5` garder une carte au poker,
 
 ## Jemo, l'assistant conversationnel
 
-Touchez l'avatar de Jemo (en bas à gauche) pour ouvrir une **fenêtre de discussion** :
-il répond en français aux questions sur les règles des jeux, votre solde, la banque,
-la boutique, le bonus quotidien, et il donne des conseils ou des blagues. Tout
-fonctionne hors ligne (aucun service externe), dans l'app comme dans `standalone.html`.
+Touchez l'avatar de Jemo (en bas à gauche) pour ouvrir une **fenêtre de discussion**.
+Son **IA locale (JemoBrain)** répond aux questions sur les règles des **28 jeux**, votre
+solde, la banque, la boutique, le bonus ; elle fait les **calculs** (« combien font 12×35 »),
+lance un dé, donne conseils, anecdotes et blagues, et se souvient de votre prénom.
+Tout fonctionne **hors ligne** (aucun service externe), dans l'app comme dans `standalone.html`.
+
+## Mode anglais 🌐
+
+Le bouton **🌐 EN** dans la barre du haut bascule instantanément toute l'application —
+interface, messages et Jemo — en anglais. Recliquez pour revenir au français ; la
+langue choisie est mémorisée d'une visite à l'autre.
+
+## Trophées, profil et prix surprise
+
+- **Trophées 🏆** : première partie, série de victoires, jackpot, Memory parfait,
+  jackpot grattage, roi du flipper… à collectionner dans la vitrine.
+- **Profil** : touchez votre pseudo en haut pour changer d'avatar emoji.
+- **Prix surprise** : à certains moments, la maison fait tomber des jetons du plafond
+  (chances doublées avec les lunettes 😎 de la boutique).
 
 ## Verrou PIN (hébergement en ligne)
 

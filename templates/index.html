@@ -17,10 +17,15 @@
   <header id="topbar">
     <h1>🎰 Casino Quest Live</h1>
     <div id="wallet">
+      <span id="player-name" class="player-name hidden"></span>
       <span id="vip-badge" class="hidden">🎖️</span>
       <span id="coffre">💎0 🪙0</span>
       <span id="balance">…</span> 🎩
       <button id="btn-stats" class="btn small" title="Statistiques">📊</button>
+      <button id="btn-trophies" class="btn small" title="Trophées">🏆</button>
+      <button id="btn-menu" class="btn small" title="Menu des jeux">🎲</button>
+      <button id="btn-fullscreen" class="btn small" title="Plein écran">⛶</button>
+      <button id="btn-lang" class="btn small" title="English mode">🌐 EN</button>
       <button id="btn-recharge" class="btn small">+1000</button>
       <button id="btn-bonus" class="btn small bonus-btn" title="Bonus quotidien">🎁</button>
     </div>
@@ -31,6 +36,18 @@
     <span>Plus gros gain : <b id="stat-biggest">0</b></span>
     <span>Série en cours : <b id="stat-streak">0</b></span>
     <span>Meilleure série : <b id="stat-best">0</b></span>
+  </div>
+
+  <div id="trophies-panel" class="stats-panel hidden"></div>
+
+  <div id="games-menu" class="games-menu hidden">
+    <div class="games-menu-card">
+      <div class="games-menu-head">
+        <span>🎲 Tous les jeux du casino</span>
+        <button type="button" id="games-menu-close" class="jemo-close" title="Fermer">✕</button>
+      </div>
+      <div id="games-grid" class="games-grid"></div>
+    </div>
   </div>
 
   <div id="kbd-legend">
@@ -53,6 +70,25 @@
     <button class="tab" data-game="duel">⚔️ Duel</button>
     <button class="tab" data-game="slots">🎰 Machine à sous</button>
     <button class="tab" data-game="hilo">⬆️ Hi-Lo</button>
+    <button class="tab" data-game="devine">🔢 Devine</button>
+    <button class="tab" data-game="des">⚄ Dés</button>
+    <button class="tab" data-game="golf">⛳ Solitaire</button>
+    <button class="tab" data-game="plinko">🔻 Plinko</button>
+    <button class="tab" data-game="yams">🎲 Yam's</button>
+    <button class="tab" data-game="loto">🎱 Loto</button>
+    <button class="tab" data-game="flip">🪙 Pile ou Face</button>
+    <button class="tab" data-game="chifoumi">✂️ Chifoumi</button>
+    <button class="tab" data-game="memory">🧠 Memory</button>
+    <button class="tab" data-game="chevaux">🏇 Chevaux</button>
+    <button class="tab" data-game="crash">🚀 Crash</button>
+    <button class="tab" data-game="grattage">🎟️ Grattage</button>
+    <button class="tab" data-game="roue">🎡 Roue</button>
+    <button class="tab" data-game="craps">🎯 Craps</button>
+    <button class="tab" data-game="mines">💣 Mines</button>
+    <button class="tab" data-game="pflash">🃏 Poker flash</button>
+    <button class="tab" data-game="defi7">7️⃣ Défi 7</button>
+    <button class="tab" data-game="parimp">🔢 Pair ou impair</button>
+    <button class="tab" data-game="flipper">🕹️ Flipper</button>
     <button class="tab" data-game="banque">🏦 Banque</button>
     <button class="tab" data-game="boutique">🛍️ Boutique</button>
   </nav>
@@ -254,6 +290,231 @@
       </div>
     </section>
 
+    <section id="game-crash" class="game">
+      <div class="table">
+        <div id="cr-message" class="message">Choisis ton objectif de multiplicateur, lance la fusée… et prie pour qu'elle ne explose pas avant !</div>
+        <div class="crash-arena">
+          <div class="crash-stars">✦ · ✧ · ✦ · ✧ · ✦</div>
+          <div id="cr-rocket" class="crash-rocket">🚀</div>
+          <div id="cr-boom" class="crash-boom hidden">💥</div>
+          <div id="cr-mult" class="crash-mult">×1.00</div>
+        </div>
+      </div>
+      <div class="controls" id="cr-controls">
+        <div class="bet-row">
+          <span>Mise :</span>
+          <button class="chip" data-chip="10">10</button>
+          <button class="chip" data-chip="25">25</button>
+          <button class="chip" data-chip="50">50</button>
+          <button class="chip" data-chip="100">100</button>
+          <span class="bet-amount" id="cr-bet">0</span>
+        </div>
+        <div class="bet-row">
+          <button class="btn primary crash-target" data-target="x15">×1,5</button>
+          <button class="btn primary crash-target selected" data-target="x2">×2</button>
+          <button class="btn primary crash-target" data-target="x3">×3</button>
+          <button class="btn primary crash-target" data-target="x5">×5</button>
+        </div>
+        <button id="cr-launch" class="btn primary">Décoller !</button>
+      </div>
+    </section>
+
+    <section id="game-grattage" class="game">
+      <div class="table">
+        <div id="gr-message" class="message">Trois symboles identiques font gagner : la 💎 paie ×50 !</div>
+        <div class="scratch-strip">
+          <div class="scratch-card"><div class="scratch-value" id="gr-val-0">❓</div><div class="scratch-cover">✨</div></div>
+          <div class="scratch-card"><div class="scratch-value" id="gr-val-1">❓</div><div class="scratch-cover">✨</div></div>
+          <div class="scratch-card"><div class="scratch-value" id="gr-val-2">❓</div><div class="scratch-cover">✨</div></div>
+        </div>
+      </div>
+      <div class="controls" id="gr-controls">
+        <div class="bet-row">
+          <span>Mise :</span>
+          <button class="chip" data-chip="10">10</button>
+          <button class="chip" data-chip="25">25</button>
+          <button class="chip" data-chip="50">50</button>
+          <button class="chip" data-chip="100">100</button>
+          <span class="bet-amount" id="gr-bet">0</span>
+        </div>
+        <button id="gr-buy" class="btn primary">Acheter un ticket 🎟️</button>
+        <div class="paytable"><span>3×🍒 ×3</span><span>3×🍋 ×5</span><span>3×🔔 ×12</span><span>3×💎 ×50</span></div>
+      </div>
+    </section>
+
+    <section id="game-roue" class="game">
+      <div class="table">
+        <div id="rw-message" class="message">16 segments, des gains jusqu'à ×8 : tourne la roue de la fortune !</div>
+        <div class="fortune-wrap">
+          <div id="rw-wheel" class="fortune-wheel"></div>
+          <div class="fortune-pointer">▼</div>
+          <div id="rw-result" class="fortune-result hidden">×0</div>
+        </div>
+      </div>
+      <div class="controls" id="rw-controls">
+        <div class="bet-row">
+          <span>Mise :</span>
+          <button class="chip" data-chip="10">10</button>
+          <button class="chip" data-chip="25">25</button>
+          <button class="chip" data-chip="50">50</button>
+          <button class="chip" data-chip="100">100</button>
+          <span class="bet-amount" id="rw-bet">0</span>
+        </div>
+        <button id="rw-spin" class="btn primary">Tourner la roue !</button>
+        <div class="paytable slot-paytable"><span>×0</span><span>×0,5</span><span>×1</span><span>×2</span><span>×3</span><span>×8</span></div>
+      </div>
+    </section>
+
+    <section id="game-craps" class="game">
+      <div class="table">
+        <div id="cp-message" class="message">Les vraies règles du craps : 7 ou 11 au premier lancer = gagné en Passe !</div>
+        <div class="craps-arena">
+          <div id="cp-dice" class="dice-row"></div>
+          <div id="cp-point" class="craps-point"></div>
+          <div id="cp-rolls" class="craps-rolls"></div>
+        </div>
+      </div>
+      <div class="controls" id="cp-controls">
+        <div class="bet-row">
+          <span>Mise :</span>
+          <button class="chip" data-chip="10">10</button>
+          <button class="chip" data-chip="25">25</button>
+          <button class="chip" data-chip="50">50</button>
+          <button class="chip" data-chip="100">100</button>
+          <span class="bet-amount" id="cp-bet">0</span>
+        </div>
+        <div class="bet-row">
+          <button id="cp-pass" class="btn primary">Passe ✅</button>
+          <button id="cp-dont" class="btn primary">Ne passe pas 🚫</button>
+        </div>
+        <div class="paytable"><span>Victoire ×2</span><span>12 en Ne passe pas : remboursé</span></div>
+      </div>
+    </section>
+
+    <section id="game-mines" class="game">
+      <div class="table">
+        <div id="mn-message" class="message">9 cases, 3 mines cachées : creuse une case sûre et gagne ×1,4 !</div>
+        <div id="mn-grid" class="mines-grid"></div>
+      </div>
+      <div class="controls" id="mn-controls">
+        <div class="bet-row">
+          <span>Mise :</span>
+          <button class="chip" data-chip="10">10</button>
+          <button class="chip" data-chip="25">25</button>
+          <button class="chip" data-chip="50">50</button>
+          <button class="chip" data-chip="100">100</button>
+          <span class="bet-amount" id="mn-bet">0</span>
+        </div>
+        <div class="paytable"><span>Case sûre ×1,4</span><span>6 cases sûres sur 9</span></div>
+      </div>
+    </section>
+
+    <section id="game-pflash" class="game">
+      <div class="table">
+        <div id="pf-message" class="message">Parie sur la combinaison de tes 5 cartes : la Couleur paie ×25 !</div>
+        <div id="pf-hand" class="cards big pflash-hand"></div>
+        <div id="pf-label" class="pf-label"></div>
+      </div>
+      <div class="controls" id="pf-controls">
+        <div class="bet-row">
+          <span>Mise :</span>
+          <button class="chip" data-chip="10">10</button>
+          <button class="chip" data-chip="25">25</button>
+          <button class="chip" data-chip="50">50</button>
+          <button class="chip" data-chip="100">100</button>
+          <span class="bet-amount" id="pf-bet">0</span>
+        </div>
+        <div class="bet-row">
+          <button class="btn primary pf-btn" data-choice="paire">Paire ×2</button>
+          <button class="btn primary pf-btn" data-choice="double_paire">D. paire ×3</button>
+          <button class="btn primary pf-btn" data-choice="brelan">Brelan ×5</button>
+          <button class="btn primary pf-btn" data-choice="quinte">Quinte ×20</button>
+          <button class="btn primary pf-btn" data-choice="couleur">Couleur ×25</button>
+        </div>
+      </div>
+    </section>
+
+    <section id="game-defi7" class="game">
+      <div class="table">
+        <div id="d7-message" class="message">Deux dés : plus de 7, moins de 7, ou le 7 exact qui paie ×5 !</div>
+        <div class="dice-arena">
+          <div id="d7-dice" class="dice-row big"></div>
+          <div id="d7-total" class="d7-total"></div>
+        </div>
+      </div>
+      <div class="controls" id="d7-controls">
+        <div class="bet-row">
+          <span>Mise :</span>
+          <button class="chip" data-chip="10">10</button>
+          <button class="chip" data-chip="25">25</button>
+          <button class="chip" data-chip="50">50</button>
+          <button class="chip" data-chip="100">100</button>
+          <span class="bet-amount" id="d7-bet">0</span>
+        </div>
+        <div class="bet-row">
+          <button class="btn primary d7-btn" data-choice="more">Plus de 7 ⬆️</button>
+          <button class="btn primary d7-btn" data-choice="less">Moins de 7 ⬇️</button>
+          <button class="btn primary d7-btn" data-choice="exact">Exactement 7 🎯 ×5</button>
+        </div>
+      </div>
+    </section>
+
+    <section id="game-parimp" class="game">
+      <div class="table">
+        <div id="pi-message" class="message">Un nombre de 1 à 20 sera tiré : pair ou impair ? ×2 !</div>
+        <div class="parimp-arena">
+          <div id="pi-num" class="parimp-num">?</div>
+          <div id="pi-verdict" class="parimp-verdict"></div>
+        </div>
+      </div>
+      <div class="controls" id="pi-controls">
+        <div class="bet-row">
+          <span>Mise :</span>
+          <button class="chip" data-chip="10">10</button>
+          <button class="chip" data-chip="25">25</button>
+          <button class="chip" data-chip="50">50</button>
+          <button class="chip" data-chip="100">100</button>
+          <span class="bet-amount" id="pi-bet">0</span>
+        </div>
+        <div class="bet-row">
+          <button id="pi-pair" class="btn primary">Pair 🟢</button>
+          <button id="pi-impair" class="btn primary">Impair 🟣</button>
+        </div>
+      </div>
+    </section>
+
+    <section id="game-flipper" class="game">
+      <div class="table">
+        <div id="fp-message" class="message">Lance la boule avec la puissance choisie : chaque bumper touché ajoute un bonus, tout défonner = JACKPOT !</div>
+        <div id="fp-table" class="flipper-table">
+          <div class="flipper-lanes">
+            <div class="flipper-lane" data-lane="0"><span>0</span></div>
+            <div class="flipper-lane" data-lane="1"><span>×1</span></div>
+            <div class="flipper-lane" data-lane="2"><span>×2</span></div>
+            <div class="flipper-lane" data-lane="3"><span>×1</span></div>
+            <div class="flipper-lane" data-lane="4"><span>0</span></div>
+          </div>
+        </div>
+      </div>
+      <div class="controls" id="fp-controls">
+        <div class="bet-row">
+          <span>Mise :</span>
+          <button class="chip" data-chip="10">10</button>
+          <button class="chip" data-chip="25">25</button>
+          <button class="chip" data-chip="50">50</button>
+          <button class="chip" data-chip="100">100</button>
+          <span class="bet-amount" id="fp-bet">0</span>
+        </div>
+        <div class="bet-row">
+          <button class="btn primary fp-power" data-power="douce">Ressort doux</button>
+          <button class="btn primary fp-power selected" data-power="moyenne">Ressort moyen</button>
+          <button class="btn primary fp-power" data-power="puissante">Ressort fort</button>
+        </div>
+        <button id="fp-launch" class="btn primary">Lancer la boule !</button>
+        <div class="paytable"><span>Centre ×2</span><span>Bumper +3 %</span><span>9+ bumpers = JACKPOT ×5</span></div>
+      </div>
+    </section>
+
     <section id="game-banque" class="game">
       <div class="table">
         <div id="bn-message" class="message">Bienvenue à la banque : 1 🪙 = 10 🎩, 1 💎 = 100 🎩.</div>
@@ -279,6 +540,229 @@
         <div id="sh-items" class="shop-grid"></div>
       </div>
     </section>
+
+    <section id="game-devine" class="game">
+      <div class="table">
+        <div id="dv-message" class="message">Jemo pense à un nombre entre 1 et 50. Trouve-le en 7 essais : plus tu vas vite, plus tu gagnes (×5 au 1er essai) !</div>
+        <div class="devine-arena">
+          <div id="dv-face" class="devine-jemo">🤔</div>
+          <div id="dv-history" class="devine-history"></div>
+        </div>
+      </div>
+      <div class="controls" id="dv-controls">
+        <div class="bet-row">
+          <span>Mise :</span>
+          <button class="chip" data-chip="10">10</button>
+          <button class="chip" data-chip="25">25</button>
+          <button class="chip" data-chip="50">50</button>
+          <button class="chip" data-chip="100">100</button>
+          <span class="bet-amount" id="dv-bet">0</span>
+        </div>
+        <div class="bet-row">
+          <input id="dv-input" class="num-input" type="number" min="1" max="50" placeholder="1-50" inputmode="numeric">
+          <button id="dv-start" class="btn primary">Commencer</button>
+          <button id="dv-guess" class="btn primary hidden">Deviner</button>
+        </div>
+      </div>
+    </section>
+
+    <section id="game-des" class="game">
+      <div class="table">
+        <div id="dd-message" class="message">Deux dés contre deux dés de Jemo : le total le plus fort gagne ×2 (×3 avec un double) !</div>
+        <div class="dice-arena">
+          <div class="dice-hand">
+            <span class="label">Toi <b id="dd-player-total"></b></span>
+            <div id="dd-player" class="dice-row"></div>
+          </div>
+          <div class="dice-hand">
+            <span class="label">Jemo <b id="dd-jemo-total"></b></span>
+            <div id="dd-jemo" class="dice-row"></div>
+          </div>
+        </div>
+      </div>
+      <div class="controls" id="dd-controls">
+        <div class="bet-row">
+          <span>Mise :</span>
+          <button class="chip" data-chip="10">10</button>
+          <button class="chip" data-chip="25">25</button>
+          <button class="chip" data-chip="50">50</button>
+          <button class="chip" data-chip="100">100</button>
+          <span class="bet-amount" id="dd-bet">0</span>
+        </div>
+        <button id="dd-roll" class="btn primary">Lancer les dés !</button>
+        <div class="paytable"><span>Victoire ×2</span><span>Double ×3</span><span>Égalité : remboursé</span></div>
+      </div>
+    </section>
+
+    <section id="game-golf" class="game">
+      <div class="table">
+        <div id="gf-message" class="message">Vide les 5 colonnes : chaque carte jouée doit être juste au-dessus ou en dessous de la carte visible !</div>
+        <div class="golf-waste-row">
+          <div id="gf-waste" class="cards"></div>
+          <button id="gf-stock" class="btn small">Talon <b id="gf-stock-count">26</b></button>
+          <span class="label">Dégagées <b id="gf-cleared">0</b>/25 · En jeu <b id="gf-potential">0</b> 🎩</span>
+        </div>
+        <div id="gf-columns" class="golf-columns"></div>
+      </div>
+      <div class="controls" id="gf-controls">
+        <div class="bet-row">
+          <span>Mise :</span>
+          <button class="chip" data-chip="10">10</button>
+          <button class="chip" data-chip="25">25</button>
+          <button class="chip" data-chip="50">50</button>
+          <button class="chip" data-chip="100">100</button>
+          <span class="bet-amount" id="gf-bet">0</span>
+        </div>
+        <div class="bet-row">
+          <button id="gf-start" class="btn primary">Distribuer</button>
+          <button id="gf-cashout" class="btn hidden">💰 Encaisser</button>
+        </div>
+      </div>
+    </section>
+
+    <section id="game-plinko" class="game">
+      <div class="table">
+        <div id="pl-message" class="message">La bille rebondit dans les clous : les bords paient ×15, le centre presque rien !</div>
+        <div id="pl-board" class="plinko-board"></div>
+      </div>
+      <div class="controls" id="pl-controls">
+        <div class="bet-row">
+          <span>Mise :</span>
+          <button class="chip" data-chip="10">10</button>
+          <button class="chip" data-chip="25">25</button>
+          <button class="chip" data-chip="50">50</button>
+          <button class="chip" data-chip="100">100</button>
+          <span class="bet-amount" id="pl-bet">0</span>
+        </div>
+        <button id="pl-drop" class="btn primary">Lâcher la bille !</button>
+        <div class="paytable slot-paytable"><span>×15</span><span>×4</span><span>×1</span><span>×0,5</span><span>×0,2</span></div>
+      </div>
+    </section>
+
+    <section id="game-yams" class="game">
+      <div class="table">
+        <div id="ym-message" class="message">5 dés, un lancer : vise le Yam's (5 dés identiques, ×30) !</div>
+        <div id="ym-dice" class="dice-row big"></div>
+      </div>
+      <div class="controls" id="ym-controls">
+        <div class="bet-row">
+          <span>Mise :</span>
+          <button class="chip" data-chip="10">10</button>
+          <button class="chip" data-chip="25">25</button>
+          <button class="chip" data-chip="50">50</button>
+          <button class="chip" data-chip="100">100</button>
+          <span class="bet-amount" id="ym-bet">0</span>
+        </div>
+        <button id="ym-roll" class="btn primary">Lancer les 5 dés !</button>
+        <div class="paytable"><span>Yams ×30</span><span>Carré ×10</span><span>Full ×5</span><span>Suite ×4</span><span>Brelan ×2</span><span>Double paire ×1</span></div>
+      </div>
+    </section>
+
+    <section id="game-loto" class="game">
+      <div class="table">
+        <div id="lo-message" class="message">Coche 5 numéros, puis lance le tirage : 5 bons numéros = ×500 !</div>
+        <div id="lo-grid" class="loto-grid"></div>
+        <div id="lo-drawn" class="message"></div>
+      </div>
+      <div class="controls" id="lo-controls">
+        <div class="bet-row">
+          <span>Mise :</span>
+          <button class="chip" data-chip="10">10</button>
+          <button class="chip" data-chip="25">25</button>
+          <button class="chip" data-chip="50">50</button>
+          <button class="chip" data-chip="100">100</button>
+          <span class="bet-amount" id="lo-bet">0</span>
+        </div>
+        <button id="lo-play" class="btn primary" disabled>Tirage !</button>
+      </div>
+    </section>
+
+    <section id="game-flip" class="game">
+      <div class="table">
+        <div id="fl-message" class="message">Pile ou face ? Trouve le bon côté : ×2 !</div>
+        <div id="fl-coin" class="coin">🎩</div>
+      </div>
+      <div class="controls" id="fl-controls">
+        <div class="bet-row">
+          <span>Mise :</span>
+          <button class="chip" data-chip="10">10</button>
+          <button class="chip" data-chip="25">25</button>
+          <button class="chip" data-chip="50">50</button>
+          <button class="chip" data-chip="100">100</button>
+          <span class="bet-amount" id="fl-bet">0</span>
+        </div>
+        <div class="bet-row">
+          <button id="fl-pile" class="btn primary">Pile</button>
+          <button id="fl-face" class="btn primary">Face</button>
+        </div>
+      </div>
+    </section>
+
+    <section id="game-chifoumi" class="game">
+      <div class="table">
+        <div id="cf-message" class="message">Pierre, feuille ou ciseaux contre Jemo : gagné ×2, égalité remboursée !</div>
+        <div class="rps-arena">
+          <div id="cf-player" class="rps-hand">❓</div>
+          <span class="vs">VS</span>
+          <div id="cf-jemo" class="rps-hand">❓</div>
+        </div>
+      </div>
+      <div class="controls" id="cf-controls">
+        <div class="bet-row">
+          <span>Mise :</span>
+          <button class="chip" data-chip="10">10</button>
+          <button class="chip" data-chip="25">25</button>
+          <button class="chip" data-chip="50">50</button>
+          <button class="chip" data-chip="100">100</button>
+          <span class="bet-amount" id="cf-bet">0</span>
+        </div>
+        <div class="bet-row">
+          <button class="btn primary rps-btn" data-move="pierre">✊ Pierre</button>
+          <button class="btn primary rps-btn" data-move="feuille">✋ Feuille</button>
+          <button class="btn primary rps-btn" data-move="ciseaux">✌️ Ciseaux</button>
+        </div>
+      </div>
+    </section>
+
+    <section id="game-memory" class="game">
+      <div class="table">
+        <div id="mm-message" class="message">Retrouve les 6 paires de cartes : ×2 si tu vas au bout !</div>
+        <div class="memory-status">Paires <b id="mm-pairs">0</b>/6 · En jeu <b id="mm-potential">0</b> 🎩</div>
+        <div id="mm-grid" class="memory-grid"></div>
+      </div>
+      <div class="controls" id="mm-controls">
+        <div class="bet-row">
+          <span>Mise :</span>
+          <button class="chip" data-chip="10">10</button>
+          <button class="chip" data-chip="25">25</button>
+          <button class="chip" data-chip="50">50</button>
+          <button class="chip" data-chip="100">100</button>
+          <span class="bet-amount" id="mm-bet">0</span>
+        </div>
+        <div class="bet-row">
+          <button id="mm-start" class="btn primary">Distribuer</button>
+          <button id="mm-cashout" class="btn hidden">💰 Encaisser</button>
+        </div>
+      </div>
+    </section>
+
+    <section id="game-chevaux" class="game">
+      <div class="table">
+        <div id="ch-message" class="message">Choisis ton cheval, mise, et que la course commence !</div>
+        <div id="ch-track" class="race-track"></div>
+      </div>
+      <div class="controls" id="ch-controls">
+        <div class="bet-row">
+          <span>Mise :</span>
+          <button class="chip" data-chip="10">10</button>
+          <button class="chip" data-chip="25">25</button>
+          <button class="chip" data-chip="50">50</button>
+          <button class="chip" data-chip="100">100</button>
+          <span class="bet-amount" id="ch-bet">0</span>
+        </div>
+        <button id="ch-race" class="btn primary" disabled>Course !</button>
+      </div>
+    </section>
   </main>
 
   <div id="jemo" class="jemo">
@@ -297,12 +781,27 @@
       <span id="jemo-text">Bienvenue au Casino Quest Live ! Je suis Jemo, ton croupier attitré. Installe-toi, la table est à toi…</span>
     </div>
     <div class="jemo-avatar" title="Ouvrir la discussion avec Jemo">
-      <span class="jemo-face">🎩</span>
+      <span class="jemo-face">
+        <svg class="jemo-svg" viewBox="0 0 64 64" aria-hidden="true">
+          <g class="jemo-crown"><path d="M20 14 L26 20 L32 12 L38 20 L44 14 L42 22 L22 22 Z" /></g>
+          <circle class="jemo-head" cx="32" cy="36" r="22" />
+          <g class="jemo-eyes"><circle cx="24" cy="32" r="2.6" /><circle cx="40" cy="32" r="2.6" /></g>
+          <path class="jemo-mouth" d="M24 43 Q32 50 40 43" />
+          <g class="jemo-shades">
+            <rect x="18" y="28" width="12" height="7" rx="3" />
+            <rect x="34" y="28" width="12" height="7" rx="3" />
+            <line x1="30" y1="31" x2="34" y2="31" />
+          </g>
+          <path class="jemo-bowtie" d="M20 56 L29 60 L29 68 L20 64 Z M44 56 L35 60 L35 68 L44 64 Z" />
+        </svg>
+      </span>
       <span class="jemo-name">Jemo</span>
     </div>
   </div>
 
+  <script src="{{ url_for('static', filename='js/i18n.js') }}"></script>
   <script src="{{ url_for('static', filename='js/sfx.js') }}"></script>
+  <script src="{{ url_for('static', filename='js/jemo_brain.js') }}"></script>
   <script src="{{ url_for('static', filename='js/jemo.js') }}"></script>
   <script src="{{ url_for('static', filename='js/app.js') }}"></script>
   <script>
